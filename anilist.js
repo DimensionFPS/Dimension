@@ -6,6 +6,7 @@
   var ANILIST_USER = 'DimensionFPS';
   var API = 'https://graphql.anilist.co';
   var CACHE_KEY = 'anilist:' + ANILIST_USER + ':v1';
+  var NOTES_KEY = 'dimension:anime-notes:v1';
   var PAGE_SIZE = 48;
   var STALE_MS = 5 * 60 * 1000; // re-sync when the tab is revisited after this long
 
@@ -98,6 +99,16 @@
   function writeCache(entries) {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), entries: entries })); } catch (e) { /* storage full or blocked */ }
   }
+  function readNotes() {
+    try { var n = JSON.parse(localStorage.getItem(NOTES_KEY)); return n && typeof n === 'object' ? n : {}; }
+    catch (e) { return {}; }
+  }
+  var animeNotes = readNotes();
+  function saveNote(mediaId, value) {
+    animeNotes[mediaId] = value;
+    try { localStorage.setItem(NOTES_KEY, JSON.stringify(animeNotes)); return true; }
+    catch (e) { return false; }
+  }
 
   /* ---------- rendering ---------- */
   function renderStats() {
@@ -157,10 +168,7 @@
 
   function card(e) {
     var m = e.media, title = titleOf(e);
-    var a = el('a', 'al-card');
-    a.href = m.siteUrl;
-    a.target = '_blank';
-    a.rel = 'noopener';
+    var a = el('article', 'al-card');
     a.title = title;
 
     var cover = el('div', 'al-cover');
@@ -183,13 +191,35 @@
     }
 
     var info = el('div', 'al-info');
-    info.appendChild(el('h4', null, title));
+    var titleLink = el('a', 'al-title-link', title);
+    titleLink.href = m.siteUrl;
+    titleLink.target = '_blank';
+    titleLink.rel = 'noopener';
+    var titleHeading = el('h4', null);
+    titleHeading.appendChild(titleLink);
+    info.appendChild(titleHeading);
     var eps = m.episodes ? Math.min(e.progress, m.episodes) + ' / ' + m.episodes + ' eps' : e.progress + ' eps';
     if (e.status === 'COMPLETED' && m.episodes) eps = m.episodes + ' eps';
     info.appendChild(el('p', null, [fmtFormat(m.format), eps].filter(Boolean).join(' · ')));
 
     a.appendChild(cover);
     a.appendChild(info);
+
+    var notes = el('div', 'al-notes');
+    notes.appendChild(el('label', 'al-notes-label', 'My notes'));
+    var textarea = el('textarea', 'al-notes-input');
+    textarea.setAttribute('aria-label', 'Personal notes for ' + title);
+    textarea.setAttribute('placeholder', 'Thoughts, favorite moments, characters, etc…');
+    textarea.value = animeNotes[m.id] || '';
+    var status = el('span', 'al-notes-status', 'Saved locally');
+    textarea.addEventListener('input', function () {
+      var saved = saveNote(m.id, textarea.value);
+      status.textContent = saved ? 'Saved locally' : 'Could not save (storage unavailable)';
+      status.classList.toggle('unsaved', !saved);
+    });
+    notes.appendChild(textarea);
+    notes.appendChild(status);
+    a.appendChild(notes);
     return a;
   }
 
