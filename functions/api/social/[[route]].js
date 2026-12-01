@@ -81,10 +81,13 @@ export async function onRequest({ request, env, params }) {
   const incoming = new URL(request.url);
   const redirect = new URL('/api/social/' + platform + '/callback', incoming.origin).href;
   const cookieName = '__Host-dimension-' + platform;
-  const result = outcome => {
+  const result = (outcome, status) => {
     const url = new URL('/members/', incoming.origin);
     url.searchParams.set('connection', outcome);
     url.searchParams.set('platform', platform);
+    if (Number.isInteger(status) && status >= 100 && status <= 599) {
+      url.searchParams.set('status', String(status));
+    }
     return new Response(null, { status: 303, headers: {
       Location: url.href, 'Set-Cookie': cookie(cookieName, '', 0),
       'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer'
@@ -154,7 +157,7 @@ export async function onRequest({ request, env, params }) {
   let step = 'redeem';
   const failed = (status, outcome = step + '-failed') => {
     console.warn('Social connection callback failed', platform, step, status);
-    return result(outcome);
+    return result(outcome, platform === 'tiktok' && step === 'token' ? status : undefined);
   };
 
   try {
@@ -171,12 +174,26 @@ export async function onRequest({ request, env, params }) {
       grant_type: 'authorization_code', redirect_uri: redirect
     });
     if (platform === 'youtube') form.set('code_verifier', pending.verifier);
-    const tokenResponse = await fetch(provider.token, { method: 'POST', body: form, redirect: 'manual' });
+    const tokenResponse = await fetch(provider.token, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+      body: form.toString(),
+      redirect: 'manual'
+    });
     const tokenData = await tokenResponse.json().catch(() => null);
     if (platform === 'tiktok') {
       if (tokenData?.error === 'invalid_client') return failed(tokenResponse.status, 'tiktok-invalid-client');
       if (tokenData?.error === 'invalid_grant') return failed(tokenResponse.status, 'tiktok-invalid-grant');
       if (tokenData?.error === 'invalid_scope') return failed(tokenResponse.status, 'tiktok-invalid-scope');
+      if (tokenData?.error === 'invalid_request') {
+        const redirectMismatch = tokenData.error_description === 'Redirect_uri is not matched with the uri when requesting code.';
+        return failed(tokenResponse.status, redirectMismatch ? 'tiktok-redirect-mismatch' : 'tiktok-invalid-request');
+      }
+      if (tokenData?.error === 'unauthorized_client') return failed(tokenResponse.status, 'tiktok-unauthorized-client');
+      if (tokenData?.error === 'server_error' || tokenData?.error === 'temporarily_unavailable') {
+        return failed(tokenResponse.status, 'tiktok-token-unavailable');
+      }
+      if (tokenData === null) return failed(tokenResponse.status, 'tiktok-token-format');
     }
     const token = tokenData?.access_token;
     if (!tokenResponse.ok || typeof token !== 'string' || !token) return failed(tokenResponse.status);

@@ -80,6 +80,7 @@
       const query = new URLSearchParams(location.search);
       const outcome = query.get('connection');
       const platform = query.get('platform');
+      const tokenStatus = query.get('status');
       if (!outcome || !Object.hasOwn(platforms, platform)) return;
       history.replaceState(null, '', location.pathname);
       const label = platforms[platform].label;
@@ -96,9 +97,17 @@
         'tiktok-invalid-client': 'TikTok rejected the sandbox credentials. Check that the client key and secret are from the same sandbox.',
         'tiktok-invalid-grant': 'TikTok rejected the authorization code. Start a new connection and check the sandbox redirect URI if it happens again.',
         'tiktok-invalid-scope': 'TikTok rejected the requested scopes. Check user.info.basic and user.info.profile in the sandbox.',
+        'tiktok-redirect-mismatch': 'TikTok rejected the token request because the callback URL did not match the authorization request.',
+        'tiktok-invalid-request': 'TikTok rejected the token request as invalid.',
+        'tiktok-unauthorized-client': 'TikTok did not authorize this app to exchange codes. Check Login Kit in the sandbox.',
+        'tiktok-token-unavailable': 'TikTok reported a temporary token service error. Try connecting again.',
+        'tiktok-token-format': 'TikTok returned an unreadable token response.',
         'already-connected': 'That account is connected to another member profile.'
       };
-      status.textContent = Object.hasOwn(messages, outcome) ? messages[outcome] : 'Could not verify this account. Try again.';
+      const message = Object.hasOwn(messages, outcome) ? messages[outcome] : 'Could not verify this account. Try again.';
+      status.textContent = platform === 'tiktok' && /^[1-5][0-9]{2}$/.test(tokenStatus)
+        ? message + ' (HTTP ' + tokenStatus + ')'
+        : message;
     }).catch(() => {
       if (current === active) status.textContent = 'Could not load your connections. Try refreshing.';
     });
