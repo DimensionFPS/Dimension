@@ -89,6 +89,13 @@
         expired: 'This connection request expired. Try again.',
         unavailable: label + ' is not configured on the preview yet.',
         'no-profile': 'The provider did not return a single profile. Try the account or channel you want to link.',
+        'redeem-failed': 'Could not retrieve the connection request. Try connecting again.',
+        'token-failed': label + ' did not return an access token. Try connecting again.',
+        'profile-failed': 'Could not look up your ' + label + ' profile. Try connecting again.',
+        'save-failed': 'Could not save the verified connection. Try connecting again.',
+        'tiktok-invalid-client': 'TikTok rejected the sandbox credentials. Check that the client key and secret are from the same sandbox.',
+        'tiktok-invalid-grant': 'TikTok rejected the authorization code. Start a new connection and check the sandbox redirect URI if it happens again.',
+        'tiktok-invalid-scope': 'TikTok rejected the requested scopes. Check user.info.basic and user.info.profile in the sandbox.',
         'already-connected': 'That account is connected to another member profile.'
       };
       status.textContent = Object.hasOwn(messages, outcome) ? messages[outcome] : 'Could not verify this account. Try again.';

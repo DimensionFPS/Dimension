@@ -151,31 +151,45 @@ export async function onRequest({ request, env, params }) {
     .find(value => value.startsWith(cookieName + '='))?.slice(cookieName.length + 1);
   if (!/^[a-f0-9]{64}$/.test(state) || state !== stored) return result('expired');
 
+  let step = 'redeem';
+  const failed = (status, outcome = step + '-failed') => {
+    console.warn('Social connection callback failed', platform, step, status);
+    return result(outcome);
+  };
+
   try {
     const requestResult = await rpc(env, 'dimension_redeem_social', { target: platform, hashed_state: await stateHash(state) });
-    if (!requestResult.ok) return result('failed');
+    if (!requestResult.ok) return failed(requestResult.status);
     const pending = await requestResult.json();
     if (!pending?.owner || !pending.verifier) return result('expired');
     const code = incoming.searchParams.get('code');
     if (!code || incoming.searchParams.has('error')) return result('cancelled');
 
+    step = 'token';
     const form = new URLSearchParams({
       [provider.clientParam]: key.id, client_secret: key.secret, code,
       grant_type: 'authorization_code', redirect_uri: redirect
     });
     if (platform === 'youtube') form.set('code_verifier', pending.verifier);
     const tokenResponse = await fetch(provider.token, { method: 'POST', body: form, redirect: 'manual' });
-    if (!tokenResponse.ok) return result('failed');
-    const token = (await tokenResponse.json()).access_token;
-    if (typeof token !== 'string' || !token) return result('failed');
+    const tokenData = await tokenResponse.json().catch(() => null);
+    if (platform === 'tiktok') {
+      if (tokenData?.error === 'invalid_client') return failed(tokenResponse.status, 'tiktok-invalid-client');
+      if (tokenData?.error === 'invalid_grant') return failed(tokenResponse.status, 'tiktok-invalid-grant');
+      if (tokenData?.error === 'invalid_scope') return failed(tokenResponse.status, 'tiktok-invalid-scope');
+    }
+    const token = tokenData?.access_token;
+    if (!tokenResponse.ok || typeof token !== 'string' || !token) return failed(tokenResponse.status);
 
+    step = 'profile';
     const profile = await providerProfile(platform, token);
+    step = 'save';
     const saved = await rpc(env, 'dimension_finish_social', {
       member_id: pending.owner, target: platform, external_id: profile.id, destination: profile.url
     });
     if (saved.status === 409) return result('already-connected');
-    return result(saved.ok ? 'connected' : 'failed');
+    return saved.ok ? result('connected') : failed(saved.status);
   } catch (error) {
-    return result(error.message === 'profile' ? 'no-profile' : 'failed');
+    return failed('exception', error.message === 'profile' ? 'no-profile' : undefined);
   }
 }
