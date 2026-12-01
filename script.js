@@ -4,6 +4,14 @@
   function enterSite(){if(!entry||entry.classList.contains('leave'))return;entry.classList.add('leave');document.body.classList.add('entered');setTimeout(function(){entry.remove()},850)}
   if(entry){entry.addEventListener('click',enterSite);entry.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();enterSite()}})}
   var glow=document.querySelector('.glow'),win=document.getElementById('win'),nav=document.getElementById('nav');
+  var audio=document.getElementById('bg-audio'),fileInput=document.getElementById('music-file'),playBtn=document.getElementById('music-play'),trackTitle=document.getElementById('music-title'),trackSubtitle=document.getElementById('music-subtitle'),musicUrl=null;
+  if(audio&&fileInput){
+    fileInput.addEventListener('change',function(){var file=fileInput.files&&fileInput.files[0];if(!file)return;if(file.type!=='audio/mpeg'&&!file.name.toLowerCase().endsWith('.mp3')){trackTitle.textContent='Please select an MP3 file';trackSubtitle.textContent='Only MP3 audio is supported';return;}if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=URL.createObjectURL(file);audio.src=musicUrl;trackTitle.textContent=file.name.replace(/\\.mp3$/i,'');trackSubtitle.textContent='Uploaded locally • background music';playBtn.disabled=false;playBtn.textContent='▶';audio.pause();});
+    playBtn.addEventListener('click',function(){if(!audio.src)return;if(audio.paused){audio.play().catch(function(){trackSubtitle.textContent='Press play again to start audio';});}else audio.pause();});
+    audio.addEventListener('play',function(){playBtn.textContent='Ⅱ';playBtn.setAttribute('aria-label','Pause');});audio.addEventListener('pause',function(){playBtn.textContent='▶';playBtn.setAttribute('aria-label','Play');});
+    audio.addEventListener('ended',function(){playBtn.textContent='▶';});
+    window.addEventListener('beforeunload',function(){if(musicUrl)URL.revokeObjectURL(musicUrl);});
+  }
   var mx=innerWidth/2,my=innerHeight/3,gx=mx,gy=my,rx=0,ry=0,tx=0,ty=0;
   addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;tx=(my/innerHeight-.5)*-12;ty=(mx/innerWidth-.5)*16});
   function tick(){
