@@ -117,9 +117,6 @@
     for(var i=0;i<46;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,v:Math.random()*.4+.15,s:Math.random()*6.28});
     (function d(){cx.clearRect(0,0,W,H);P.forEach(function(p){p.y-=p.v;p.s+=.01;p.x+=Math.sin(p.s)*.3;var dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;if(d2<14400&&d2>1){var q=Math.sqrt(d2),f=(1-q/120)*2.2;p.x+=dx/q*f;p.y+=dy/q*f}if(p.y<-5){p.y=H+5;p.x=Math.random()*W}cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fillStyle='rgba(190,120,255,'+(.15+p.r*.12)+')';cx.fill()});requestAnimationFrame(d)})()}
 
-  var hc=document.getElementById('hero-copy');
-  if(hc)hc.addEventListener('click',function(){try{navigator.clipboard.writeText('@dimensiongfx')}catch(e){}hc.textContent='Copied!';setTimeout(function(){hc.textContent='Copy username'},1600)});
-
   var btn=document.getElementById('copy'),chip=btn.querySelector('em');
   btn.addEventListener('click',function(){try{navigator.clipboard.writeText('@dimensiongfx')}catch(e){}chip.textContent='COPIED';setTimeout(function(){chip.textContent='COPY TAG'},1600)});
 
