@@ -324,8 +324,7 @@ h2{font-size:clamp(2rem,5vw,3.4rem)}
 .music-actions{display:flex;align-items:center;gap:10px}
 .music-play{width:38px;height:38px;border-radius:50%;border:0;background:var(--accent);color:white;display:grid;place-items:center;cursor:pointer;font-weight:800}
 .music-play:disabled{opacity:.45;cursor:not-allowed}
-.music-upload{cursor:pointer;padding:9px 13px;border-radius:999px;border:1px solid rgba(255,62,134,.4);background:rgba(255,62,134,.09);font-size:.76rem;font-weight:700;white-space:nowrap}
-.music-upload:hover{background:rgba(255,62,134,.18)}
+.music-upload{cursor:default;padding:9px 13px;border-radius:999px;border:1px solid rgba(255,62,134,.4);background:rgba(255,62,134,.09);font-size:.76rem;font-weight:700;white-space:nowrap;color:inherit}
 .music-controls{grid-column:1/-1}
 .music-controls audio{width:100%;height:32px;accent-color:var(--accent)}
 @media(max-width:600px){.music-player{grid-template-columns:1fr;gap:12px}.music-actions{justify-content:flex-start}.music-section{padding:14px 0 24px}}
