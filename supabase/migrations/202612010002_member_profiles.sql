@@ -122,24 +122,7 @@ create policy dimension_avatar_upload on storage.objects for insert to authentic
   bucket_id = 'dimension-avatars'
   and (select public.dimension_is_invited())
   and owner_id = (select auth.uid())::text
-  and name ~ '^[0-9a-f-]{36}\.(jpg|png|webp)
-);
-create policy dimension_avatar_owner_read on storage.objects for select to authenticated using (
-  bucket_id = 'dimension-avatars' and owner_id = (select auth.uid())::text
-  and (select public.dimension_is_invited())
-);
-create policy dimension_avatar_visitor_read on storage.objects for select to anon, authenticated using (
-  bucket_id = 'dimension-avatars'
-  and storage.allow_any_operation(array['object.get_authenticated','object.get_authenticated_info'])
-  and public.dimension_avatar_is_published(name)
-);
-create policy dimension_avatar_owner_delete on storage.objects for delete to authenticated using (
-  bucket_id = 'dimension-avatars' and owner_id = (select auth.uid())::text
-  and (select public.dimension_is_invited()) and not public.dimension_avatar_in_use(name)
-);
-
-commit;
-
+  and name ~ '^[0-9a-f-]{36}[.](jpg|png|webp)$'
 );
 create policy dimension_avatar_owner_read on storage.objects for select to authenticated using (
   bucket_id = 'dimension-avatars' and owner_id = (select auth.uid())::text
