@@ -121,6 +121,8 @@ h2{font-size:clamp(2rem,4.4vw,3.3rem);letter-spacing:-.04em;line-height:1.08;mar
 .tagcopy:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(168,85,247,.35)}
 .tagcopy em{font-style:normal;font-family:var(--sans);font-size:.7rem;font-weight:800;background:var(--accent);padding:5px 10px;border-radius:7px;margin-left:12px}
 footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:.85rem;padding:30px 24px 50px}
+.site-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px}
+.site-legal a{color:var(--accent2);text-decoration:underline}
 
 .soc{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.chip{display:inline-block;font-style:normal;font-size:.7rem;font-weight:800;background:var(--accent);padding:5px 10px;border-radius:7px;margin-top:16px}
 .bars>.soc{padding:26px}

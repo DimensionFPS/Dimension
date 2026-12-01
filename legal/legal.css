@@ -1,0 +1,24 @@
+main.legal-page {
+  max-width: 760px;
+  margin: clamp(24px, 6vw, 72px) auto;
+  padding-bottom: 48px;
+}
+
+.legal-page h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.legal-page p,
+.legal-page ul {
+  margin-top: 0;
+}
+
+.legal-page ul {
+  padding-inline-start: 1.25rem;
+  color: #d4c7e6;
+}
+
+.legal-page li + li {
+  margin-top: 0.75rem;
+}

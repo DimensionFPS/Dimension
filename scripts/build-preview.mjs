@@ -28,7 +28,7 @@ try {
     }
   }
 
-  for (const folder of ['images', 'members']) {
+  for (const folder of ['images', 'members', 'legal']) {
     await cp(join(root, folder), join(stage, folder), {
       recursive: true,
       filter: async (source) => {

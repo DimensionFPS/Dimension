@@ -17,6 +17,7 @@ button:hover:not(:disabled){background:#382254}
 a{color:#d6adff}
 .member-nav{display:flex;justify-content:space-between;align-items:center;gap:16px}
 main.member-editor-page{max-width:690px}
+.member-legal{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:24px;font-size:.875rem}
 .member-editor{margin:36px 0 64px;padding-top:26px;border-top:1px solid #3b2b53}
 .member-editor h2{margin:0 0 16px}
 .member-editor label{display:block;margin:16px 0 4px;font-weight:650}
