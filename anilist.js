@@ -193,7 +193,13 @@
     a.appendChild(cover);
     a.appendChild(info);
 
-    if (e.notes && e.notes.trim()) {\n      var note = el('div', 'al-list-note');\n      note.appendChild(el('span', 'al-list-note-icon', '✎'));\n      note.appendChild(el('p', null, e.notes));\n      a.appendChild(note);\n    }\n    return a;
+    if (e.notes && e.notes.trim()) {
+      var note = el('div', 'al-list-note');
+      note.appendChild(el('span', 'al-list-note-icon', '✎'));
+      note.appendChild(el('p', null, e.notes));
+      a.appendChild(note);
+    }
+    return a;
   }
 
   function renderGrid() {
