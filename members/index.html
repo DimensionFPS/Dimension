@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Member sign-in | Dimension</title>
+  <link rel="stylesheet" href="/members/members.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script defer src="/members/config.js"></script>
+  <script defer src="/members/sign-in.js"></script>
+</head>
+<body>
+  <header><a class="brand" href="/">Dimension</a></header>
+  <main>
+    <h1>Member sign-in</h1>
+    <p>Use the Discord account that received your invite.</p>
+    <button id="sign-in" type="button" disabled>Sign in with Discord</button>
+    <button id="sign-out" type="button" hidden>Sign out</button>
+    <p id="status" role="status" aria-live="polite"></p>
+    <noscript><p>Enable JavaScript to sign in with Discord.</p></noscript>
+  </main>
+</body>
+</html>
