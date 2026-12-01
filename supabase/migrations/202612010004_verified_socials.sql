@@ -74,7 +74,7 @@ as $$
   where owner_id = (select auth.uid()) and platform = target and (select public.dimension_is_invited());
   delete from dimension_private.social_oauth_requests
   where owner_id = (select auth.uid()) and platform = target and (select public.dimension_is_invited());
-$;
+$$;
 
 create function public.dimension_begin_social(target text, hashed_state text, code_verifier text)
 returns void language plpgsql security definer set search_path = ''
