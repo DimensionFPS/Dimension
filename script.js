@@ -49,12 +49,33 @@
       visualCtx.stroke();
     }
   }
-  if(audio&&volume){
-    audio.volume=Number(volume.value);
-    volume.addEventListener('input',function(){audio.volume=Number(volume.value);});
-  }
-  if(volumeButton){
-    volumeButton.addEventListener('click',function(){volumeButton.focus();});
+  if(audio&&volume&&volumeButton){
+    var lastAudibleVolume=Number(volume.value);
+    audio.volume=lastAudibleVolume;
+
+    function updateVolumeControl(){
+      var silent=audio.muted||audio.volume===0;
+      volumeButton.setAttribute('aria-pressed',String(silent));
+      volume.style.setProperty('--volume-level',(audio.volume*100)+'%');
+    }
+    volume.addEventListener('input',function(){
+      audio.volume=Number(volume.value);
+      if(audio.volume>0)lastAudibleVolume=audio.volume;
+      audio.muted=false;
+      updateVolumeControl();
+    });
+    volumeButton.addEventListener('click',function(){
+      if(audio.volume===0){
+        audio.volume=lastAudibleVolume;
+        volume.value=String(lastAudibleVolume);
+        audio.muted=false;
+      }else{
+        audio.muted=!audio.muted;
+      }
+      volumeButton.focus();
+      updateVolumeControl();
+    });
+    updateVolumeControl();
   }
   var mx=innerWidth/2,my=innerHeight/3,gx=mx,gy=my,rx=0,ry=0,tx=0,ty=0;
   addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;tx=(my/innerHeight-.5)*-12;ty=(mx/innerWidth-.5)*16});
