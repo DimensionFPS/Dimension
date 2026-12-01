@@ -17,6 +17,7 @@
     signIn.hidden = Boolean(session);
     signIn.disabled = false;
     signOut.hidden = !session;
+    window.dimensionEditor.close();
     if (!session) return;
 
     const { data: invited, error } = await client.rpc('dimension_is_invited');
@@ -25,6 +26,8 @@
       : invited
         ? 'Your Discord account is invited and signed in.'
         : 'This Discord account does not have an active invite.';
+
+    if (invited && !error) await window.dimensionEditor.open(client);
   }
 
   signIn.addEventListener('click', async () => {

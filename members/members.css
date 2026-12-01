@@ -12,3 +12,38 @@ button:disabled{opacity:.6;cursor:default}
 button:hover:not(:disabled){background:#382254}
 :focus-visible{outline:2px solid #d6adff;outline-offset:4px}
 #status{min-height:1.6em}
+
+[hidden]{display:none!important}
+a{color:#d6adff}
+.member-nav{display:flex;justify-content:space-between;align-items:center;gap:16px}
+main.member-editor-page{max-width:690px}
+.member-editor{margin:36px 0 64px;padding-top:26px;border-top:1px solid #3b2b53}
+.member-editor h2{margin:0 0 16px}
+.member-editor label{display:block;margin:16px 0 4px;font-weight:650}
+.member-editor input,.member-editor textarea{
+  display:block;width:100%;min-width:0;padding:9px 12px;border:1px solid #4f3a6e;border-radius:9px;
+  background:#120c1c;color:inherit;font:inherit;
+}
+.member-editor small{display:block;margin-top:5px;color:#c7b4df}
+.member-editor fieldset{border:0;padding:0;margin:22px 0 18px}
+.member-editor legend{font-weight:650;margin-bottom:8px}
+.link-fields{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2fr);gap:8px}
+.member-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#remove-avatar{margin-top:8px}
+#profile-preview{margin-top:25px;padding:24px;border:1px solid #3b2b53;border-radius:18px}
+main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bottom:72px}
+.member-profile-header{text-align:center}
+.member-avatar{
+  display:block;width:104px;height:104px;object-fit:cover;margin:0 auto 16px;border:3px solid #eee0ff;border-radius:50%;
+  box-shadow:0 0 30px rgba(168,85,247,.55);
+}
+.member-profile-name{margin:0;color:#f1e2ff;overflow-wrap:anywhere;text-shadow:0 0 18px rgba(168,85,247,.46)}
+.member-links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:20px}
+.member-links a{
+  border:1px solid #64478a;border-radius:999px;background:#20122f;color:#eadcff;text-decoration:none;
+  min-height:40px;padding:7px 15px;overflow-wrap:anywhere;
+}
+.member-links a:hover{background:#3d2454}
+.member-about{margin:clamp(34px,8vw,75px) auto 0}
+.member-about h2{margin:0 0 10px}
+.member-about p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}

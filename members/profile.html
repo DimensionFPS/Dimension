@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Member profile | Dimension</title>
+  <link rel="stylesheet" href="/members/members.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script defer src="/members/config.js"></script>
+  <script defer src="/members/profile-view.js"></script>
+  <script defer src="/members/public-profile.js"></script>
+</head>
+<body>
+  <header class="member-nav"><a class="brand" href="/">Dimension</a><a href="/members/">Member sign-in</a></header>
+  <main class="member-page">
+    <p id="profile-status" role="status">Loading profile…</p>
+    <article class="member-profile" id="member-profile" hidden aria-label="Member profile"></article>
+    <noscript><p>Enable JavaScript to view this profile.</p></noscript>
+  </main>
+</body>
+</html>
