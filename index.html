@@ -39,9 +39,14 @@
           <div class="dc-body">
             <div class="profile-music" id="music">
               <div class="music-controls">
-                <button class="music-play" id="music-play" type="button" aria-label="Play">▶</button>
-                <input class="music-progress" id="music-progress" type="range" min="0" max="100" value="0" aria-label="Music progress">
-                <input class="music-volume" id="music-volume" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume">
+                <button class="music-volume-button" id="music-volume-button" type="button" aria-label="Adjust music volume" aria-controls="music-volume">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 5 6 9H3v6h3l5 4V5zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+                  </svg>
+                </button>
+                <div class="music-volume-panel">
+                  <input class="music-volume" id="music-volume" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Music volume">
+                </div>
               </div>
               <audio id="bg-audio" src="music.mp3" preload="metadata" loop></audio>
             </div>
