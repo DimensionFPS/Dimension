@@ -148,3 +148,18 @@ main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bott
 }
 @keyframes member-name-rainbow{to{background-position:100% 50%}}
 @media(prefers-reduced-motion:reduce){.member-profile-name{animation:none}}
+
+.member-links a{
+  width:38px;height:38px;min-height:0;padding:0;display:grid;place-items:center;
+  border-color:#e6d6ff32;background:#ffffff12;color:#fff;
+}
+.member-links a:hover{background:#7638b8;box-shadow:0 0 16px #a855f76b}
+.social-icon{display:inline-grid;place-items:center;width:18px;height:18px;flex:none}
+.social-icon svg{display:block}
+.connection-help,.member-editor #connection-status{font-size:.85rem;margin:0 0 10px}
+.connection-list{display:grid;gap:6px}
+.connection-row,.connection-platform{display:flex;align-items:center;gap:10px}
+.connection-row{justify-content:space-between;padding:6px 0}
+.connection-row button{min-height:36px;padding:4px 11px;font-size:.85rem}
+.member-editor #connection-status{margin:6px 0 0}
+#connection-status:empty{display:none}

@@ -1,0 +1,159 @@
+const endpoints = {
+  youtube: {
+    authorize: 'https://accounts.google.com/o/oauth2/v2/auth',
+    token: 'https://oauth2.googleapis.com/token',
+    clientParam: 'client_id',
+    scope: 'https://www.googleapis.com/auth/youtube.readonly'
+  },
+  tiktok: {
+    authorize: 'https://www.tiktok.com/v2/auth/authorize/',
+    token: 'https://open.tiktokapis.com/v2/oauth/token/',
+    clientParam: 'client_key',
+    scope: 'user.info.basic,user.info.profile'
+  }
+};
+
+const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+const random = () => hex(crypto.getRandomValues(new Uint8Array(32)));
+const digest = input => crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+const stateHash = async state => hex(new Uint8Array(await digest(state)));
+const challenge = async verifier => btoa(String.fromCharCode(...new Uint8Array(await digest(verifier))))
+  .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+
+function credentials(env, platform) {
+  return platform === 'youtube'
+    ? { id: env.YOUTUBE_CLIENT_ID, secret: env.YOUTUBE_CLIENT_SECRET }
+    : { id: env.TIKTOK_CLIENT_KEY, secret: env.TIKTOK_CLIENT_SECRET };
+}
+
+function rpc(env, name, body, userAuth) {
+  const headers = { 'content-type': 'application/json' };
+  if (userAuth) {
+    headers.apikey = env.SUPABASE_PUBLISHABLE_KEY;
+    headers.authorization = userAuth;
+  } else {
+    headers.apikey = env.SUPABASE_SERVER_KEY;
+    if (!headers.apikey.startsWith('sb_secret_')) headers.authorization = 'Bearer ' + headers.apikey;
+  }
+  return fetch(new URL('/rest/v1/rpc/' + name, env.SUPABASE_URL), {
+    method: 'POST', headers, body: JSON.stringify(body), redirect: 'error'
+  });
+}
+
+function cookie(name, value, age) {
+  return name + '=' + value + '; Max-Age=' + age + '; Path=/; Secure; HttpOnly; SameSite=Lax';
+}
+
+function json(data, status = 200, extra = {}) {
+  return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...extra } });
+}
+
+async function providerProfile(platform, token) {
+  const headers = { authorization: 'Bearer ' + token };
+  if (platform === 'youtube') {
+    const response = await fetch('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true', { headers, redirect: 'error' });
+    if (!response.ok) throw new Error('profile');
+    const data = await response.json();
+    const id = data.items?.[0]?.id;
+    if (data.items?.length !== 1 || data.nextPageToken || typeof id !== 'string' || !/^UC[A-Za-z0-9_-]{22}$/.test(id)) {
+      throw new Error('profile');
+    }
+    return { id, url: 'https://www.youtube.com/channel/' + id };
+  }
+  const response = await fetch('https://open.tiktokapis.com/v2/user/info/?fields=open_id,username', { headers, redirect: 'error' });
+  if (!response.ok) throw new Error('profile');
+  const { data, error } = await response.json();
+  const user = data?.user;
+  if (error?.code !== 'ok' || typeof user?.open_id !== 'string' || !user.open_id ||
+      typeof user.username !== 'string' || !/^[A-Za-z0-9_.]{1,64}$/.test(user.username)) throw new Error('profile');
+  return { id: user.open_id, url: 'https://www.tiktok.com/@' + user.username };
+}
+
+export async function onRequest({ request, env, params }) {
+  const [platform, action, ...extra] = params.route || [];
+  if (!Object.hasOwn(endpoints, platform) || !['start', 'callback'].includes(action) || extra.length) {
+    return json({ error: 'Unknown connection route.' }, 404);
+  }
+
+  const provider = endpoints[platform];
+  const key = credentials(env, platform);
+  const configured = key.id && key.secret && env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SUPABASE_SERVER_KEY;
+  const incoming = new URL(request.url);
+  const redirect = new URL('/api/social/' + platform + '/callback', incoming.origin).href;
+  const cookieName = '__Host-dimension-' + platform;
+  const result = outcome => {
+    const url = new URL('/members/', incoming.origin);
+    url.searchParams.set('connection', outcome);
+    url.searchParams.set('platform', platform);
+    return new Response(null, { status: 303, headers: {
+      Location: url.href, 'Set-Cookie': cookie(cookieName, '', 0),
+      'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer'
+    } });
+  };
+
+  if (action === 'start') {
+    if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
+    const authorization = request.headers.get('authorization');
+    if (!authorization?.startsWith('Bearer ') || request.headers.get('origin') !== incoming.origin) {
+      return json({ error: 'Sign in again to connect an account.' }, 401);
+    }
+    if (!configured) return json({ error: 'This platform is not configured on the preview yet.' }, 503);
+
+    try {
+      const state = random();
+      const verifier = random();
+      const response = await rpc(env, 'dimension_begin_social', {
+        target: platform, hashed_state: await stateHash(state), code_verifier: verifier
+      }, authorization);
+      if (!response.ok) return json({ error: 'An active invite is required to connect an account.' }, 403);
+      const url = new URL(provider.authorize);
+      url.search = new URLSearchParams({
+        [provider.clientParam]: key.id, response_type: 'code', scope: provider.scope,
+        redirect_uri: redirect, state
+      }).toString();
+      if (platform === 'youtube') {
+        url.searchParams.set('code_challenge', await challenge(verifier));
+        url.searchParams.set('code_challenge_method', 'S256');
+        url.searchParams.set('prompt', 'select_account');
+      }
+      return json({ url: url.href }, 200, { 'Set-Cookie': cookie(cookieName, state, 600) });
+    } catch {
+      return json({ error: 'Could not start the connection. Try again.' }, 502);
+    }
+  }
+
+  if (request.method !== 'GET') return json({ error: 'Use GET.' }, 405);
+  if (!configured) return result('unavailable');
+  const state = incoming.searchParams.get('state') || '';
+  const stored = (request.headers.get('cookie') || '').split(';').map(value => value.trim())
+    .find(value => value.startsWith(cookieName + '='))?.slice(cookieName.length + 1);
+  if (!/^[a-f0-9]{64}$/.test(state) || state !== stored) return result('expired');
+
+  try {
+    const requestResult = await rpc(env, 'dimension_redeem_social', { target: platform, hashed_state: await stateHash(state) });
+    if (!requestResult.ok) return result('failed');
+    const pending = await requestResult.json();
+    if (!pending?.owner || !pending.verifier) return result('expired');
+    const code = incoming.searchParams.get('code');
+    if (!code || incoming.searchParams.has('error')) return result('cancelled');
+
+    const form = new URLSearchParams({
+      [provider.clientParam]: key.id, client_secret: key.secret, code,
+      grant_type: 'authorization_code', redirect_uri: redirect
+    });
+    if (platform === 'youtube') form.set('code_verifier', pending.verifier);
+    const tokenResponse = await fetch(provider.token, { method: 'POST', body: form, redirect: 'error' });
+    if (!tokenResponse.ok) return result('failed');
+    const token = (await tokenResponse.json()).access_token;
+    if (typeof token !== 'string' || !token) return result('failed');
+
+    const profile = await providerProfile(platform, token);
+    const saved = await rpc(env, 'dimension_finish_social', {
+      member_id: pending.owner, target: platform, external_id: profile.id, destination: profile.url
+    });
+    if (saved.status === 409) return result('already-connected');
+    return result(saved.ok ? 'connected' : 'failed');
+  } catch (error) {
+    return result(error.message === 'profile' ? 'no-profile' : 'failed');
+  }
+}

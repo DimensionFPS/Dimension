@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="/members/members.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
   <script defer src="/members/config.js"></script>
+  <script defer src="/members/social-icons.js"></script>
   <script defer src="/members/profile-view.js"></script>
+  <script defer src="/members/social-editor.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
   <script defer src="/members/music-upload.js"></script>
   <script defer src="/members/editor.js"></script>
@@ -57,15 +59,10 @@
 
           </fieldset>
           <fieldset class="editor-group">
-            <legend>Social links</legend>
-            <div class="link-fields">
-              <input aria-label="First link label" placeholder="Label" maxlength="24">
-              <input aria-label="First link URL" placeholder="https://" type="url" maxlength="350">
-              <input aria-label="Second link label" placeholder="Label" maxlength="24">
-              <input aria-label="Second link URL" placeholder="https://" type="url" maxlength="350">
-              <input aria-label="Third link label" placeholder="Label" maxlength="24">
-              <input aria-label="Third link URL" placeholder="https://" type="url" maxlength="350">
-            </div>
+            <legend>Verified socials</legend>
+            <p class="connection-help">Connect your accounts to show their icons. Changes appear on your published profile right away. Save your draft before leaving to connect YouTube or TikTok.</p>
+            <div id="social-connections" class="connection-list"></div>
+            <p id="connection-status" role="status"></p>
           </fieldset>
 
           <div class="member-actions">

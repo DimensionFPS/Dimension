@@ -1,13 +1,4 @@
 (() => {
-  function httpsLink(value) {
-    try {
-      const url = new URL(value);
-      return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
-    } catch {
-      return null;
-    }
-  }
-
   function render(container, profile, avatarUrl) {
     const header = document.createElement('div');
     header.className = 'member-profile-header';
@@ -25,14 +16,17 @@
 
     const links = document.createElement('div');
     links.className = 'member-links';
-    for (const link of profile.links || []) {
-      const href = httpsLink(link.url);
-      if (!href) continue;
+    const { platforms, icon, href } = window.dimensionSocialIcons;
+    for (const [platform, { label }] of Object.entries(platforms)) {
+      const destination = href(platform, profile.connections?.[platform]);
+      if (!destination) continue;
       const anchor = document.createElement('a');
-      anchor.href = href;
+      anchor.href = destination;
       anchor.target = '_blank';
       anchor.rel = 'noopener noreferrer';
-      anchor.textContent = link.label;
+      anchor.setAttribute('aria-label', label);
+      anchor.title = label;
+      anchor.append(icon(platform));
       links.append(anchor);
     }
     if (links.childElementCount) header.append(links);
@@ -57,5 +51,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { httpsLink, render, loadAvatar };
+  window.dimensionProfile = { render, loadAvatar };
 })();

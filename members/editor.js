@@ -12,7 +12,6 @@
   const trackInput = document.getElementById('track');
   const removeTrack = document.getElementById('remove-track');
   const removePhoto = document.getElementById('remove-avatar');
-  const linkFields = [...form.querySelectorAll('.link-fields input')];
   const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   let state = null;
   let previewUrl = null;
@@ -21,6 +20,7 @@
 
   function close() {
     state = null;
+    window.dimensionSocialEditor.close();
     editor.hidden = true;
     preview.hidden = true;
     publicLink.hidden = true;
@@ -54,10 +54,6 @@
         username.value = data.username;
         displayName.value = data.draft.name;
         bio.value = data.draft.bio;
-        (data.draft.links || []).forEach((link, index) => {
-          linkFields[index * 2].value = link.label;
-          linkFields[index * 2 + 1].value = link.url;
-        });
       }
       updateLinks(data);
       removePhoto.hidden = !data?.draft.avatar;
@@ -65,6 +61,11 @@
       status.textContent = '';
       editor.hidden = false;
       refreshSavedPhoto(current);
+      window.dimensionSocialEditor.open(client, connections => {
+        if (state !== current) return;
+        current.connections = connections;
+        renderPreview();
+      });
     } catch {
       document.getElementById('status').textContent = 'Signed in, but the profile editor could not load. Ask the site owner to check the profile setup.';
     }
@@ -72,18 +73,9 @@
 
   function readForm() {
     if (!form.reportValidity()) return null;
-    const links = [];
-    for (let i = 0; i < linkFields.length; i += 2) {
-      const label = linkFields[i].value.trim();
-      const url = linkFields[i + 1].value.trim();
-      if (!label && !url) continue;
-      const href = window.dimensionProfile.httpsLink(url);
-      if (!label || !href) throw new Error('Each social link needs a label and an HTTPS URL.');
-      links.push({ label, url: href });
-    }
     const avatar = state.removeAvatar ? null : state.profile?.draft.avatar || null;
     const track = state.removeTrack ? null : state.profile?.draft.track || null;
-    return { name: displayName.value.trim(), bio: bio.value.trim(), links, avatar, track };
+    return { name: displayName.value.trim(), bio: bio.value.trim(), avatar, track };
   }
 
   function selectedPhoto() {
@@ -136,16 +128,10 @@
 
   function renderPreview() {
     if (!state) return;
-    const links = [];
-    for (let i = 0; i < linkFields.length; i += 2) {
-      const label = linkFields[i].value.trim();
-      const url = window.dimensionProfile.httpsLink(linkFields[i + 1].value.trim());
-      if (label && url) links.push({ label, url });
-    }
     window.dimensionProfile.render(preview, {
       name: displayName.value.trim() || 'Your display name',
       bio: bio.value.trim(),
-      links
+      connections: state.connections
     }, state.removeAvatar ? null : previewUrl || savedPhotoUrl);
   }
 
