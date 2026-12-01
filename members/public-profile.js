@@ -24,10 +24,18 @@
       return;
     }
 
-    const avatar = await window.dimensionProfile.loadAvatar(client, profile.avatar).catch(() => null);
+    const [avatar, track] = await Promise.all([
+      window.dimensionProfile.loadAvatar(client, profile.avatar).catch(() => null),
+      profile.track ? client.storage.from('dimension-tracks').createSignedUrl(profile.track, 900).catch(() => null) : null
+    ]);
     window.dimensionProfile.render(container, profile, avatar);
     document.title = profile.name + ' | Dimension';
     status.hidden = true;
+    if (track?.data?.signedUrl) window.dimensionMusicPlayer.prepare(container, track.data.signedUrl);
+    else if (profile.track) {
+      status.textContent = 'The profile music is unavailable.';
+      status.hidden = false;
+    }
   }
 
   showProfile().catch(() => { status.textContent = 'Could not load this profile. Please try again.'; });

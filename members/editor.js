@@ -9,6 +9,8 @@
   const displayName = document.getElementById('display-name');
   const bio = document.getElementById('bio');
   const fileInput = document.getElementById('avatar');
+  const trackInput = document.getElementById('track');
+  const removeTrack = document.getElementById('remove-track');
   const removePhoto = document.getElementById('remove-avatar');
   const linkFields = [...form.querySelectorAll('.link-fields input')];
   const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -36,7 +38,7 @@
   }
 
   async function open(client) {
-    const current = { client, profile: null, removeAvatar: false };
+    const current = { client, profile: null, removeAvatar: false, removeTrack: false };
     state = current;
     try {
       const { data, error } = await client.rpc('dimension_my_profile');
@@ -54,6 +56,7 @@
       }
       updateLinks(data);
       removePhoto.hidden = !data?.draft.avatar;
+      removeTrack.hidden = !data?.draft.track;
       status.textContent = '';
       editor.hidden = false;
     } catch {
@@ -73,7 +76,8 @@
       links.push({ label, url: href });
     }
     const avatar = state.removeAvatar ? null : state.profile?.draft.avatar || null;
-    return { name: displayName.value.trim(), bio: bio.value.trim(), links, avatar };
+    const track = state.removeTrack ? null : state.profile?.draft.track || null;
+    return { name: displayName.value.trim(), bio: bio.value.trim(), links, avatar, track };
   }
 
   function selectedPhoto() {
@@ -88,6 +92,20 @@
     if (!state) return;
     if (fileInput.files.length) state.removeAvatar = false;
     removePhoto.hidden = !fileInput.files.length && !state.profile?.draft.avatar;
+  });
+
+  trackInput.addEventListener('change', () => {
+    if (!state) return;
+    if (trackInput.files.length) state.removeTrack = false;
+    removeTrack.hidden = !trackInput.files.length && !state.profile?.draft.track;
+  });
+
+  removeTrack.addEventListener('click', () => {
+    if (!state) return;
+    state.removeTrack = true;
+    trackInput.value = '';
+    removeTrack.hidden = true;
+    status.textContent = 'Track marked for removal. Save your draft or publish when ready.';
   });
 
   removePhoto.addEventListener('click', () => {
@@ -123,19 +141,30 @@
     if (!state || form.inert) return;
     const current = state;
     const bucket = current.client.storage.from('dimension-avatars');
+    const tracks = current.client.storage.from('dimension-tracks');
     let uploaded = null;
+    let uploadedTrack = null;
     try {
       const details = action === 'unpublish' ? null : readForm();
       if (!details && action !== 'unpublish') return;
       form.inert = true;
       status.textContent = 'Saving…';
       const file = details && selectedPhoto();
+      const track = details && trackInput.files[0];
+      if (track) await window.dimensionMusicUpload.checkFile(track);
       if (file) {
         const path = crypto.randomUUID() + '.' + extensions[file.type];
         const { error } = await bucket.upload(path, file, { cacheControl: '60', contentType: file.type });
         if (error) throw new Error('Could not upload that photo.');
         uploaded = path;
         details.avatar = path;
+      }
+
+      if (track) {
+        uploadedTrack = await window.dimensionMusicUpload.upload(current.client, track, percent => {
+          status.textContent = 'Uploading music… ' + percent + '%';
+        });
+        details.track = uploadedTrack;
       }
 
       const { data, error } = await current.client.rpc('dimension_save_profile', {
@@ -151,13 +180,18 @@
       }
 
       const abandonedPhotos = new Set([current.profile?.draft.avatar, current.profile?.publicAvatar]);
+      const abandonedTracks = new Set([current.profile?.draft.track, current.profile?.publicTrack]);
       current.profile = data;
       uploaded = null;
+      uploadedTrack = null;
       if (state !== current) return;
       if (action !== 'unpublish') {
         current.removeAvatar = false;
         fileInput.value = '';
         removePhoto.hidden = !data?.draft.avatar;
+        current.removeTrack = false;
+        trackInput.value = '';
+        removeTrack.hidden = !data?.draft.track;
       }
       if (data) username.value = data.username;
       updateLinks(data);
@@ -168,8 +202,12 @@
       abandonedPhotos.delete(data?.draft.avatar);
       abandonedPhotos.delete(data?.publicAvatar);
       if (abandonedPhotos.size) void bucket.remove([...abandonedPhotos]).catch(() => {});
+      for (const path of abandonedTracks) {
+        if (path && path !== data?.draft.track && path !== data?.publicTrack) void tracks.remove([path]).catch(() => {});
+      }
     } catch (error) {
       if (uploaded) void bucket.remove([uploaded]).catch(() => {});
+      if (uploadedTrack) void tracks.remove([uploadedTrack]).catch(() => {});
       if (state === current) status.textContent = error.message;
     } finally {
       form.inert = false;
