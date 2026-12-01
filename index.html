@@ -48,6 +48,23 @@
   <a class="scroll" href="#socials" aria-label="Scroll to socials"><i></i></a>
   </header>
 
+  <section class="music-section wrap" id="music" aria-label="Background music player">
+    <div class="music-player">
+      <div class="music-info">
+        <div class="music-art" aria-hidden="true">♫</div>
+        <div class="music-meta"><span class="music-label">BACKGROUND MUSIC</span><strong id="music-title">No track selected</strong><small id="music-subtitle">Upload an MP3 from your device</small></div>
+      </div>
+      <div class="music-actions">
+        <button class="music-play" id="music-play" type="button" aria-label="Play" disabled>▶</button>
+        <label class="music-upload" for="music-file">＋ Upload MP3</label>
+        <input id="music-file" type="file" accept="audio/mpeg,.mp3" hidden>
+      </div>
+      <div class="music-controls">
+        <audio id="bg-audio" controls preload="none"></audio>
+      </div>
+    </div>
+  </section>
+
   <section id="socials">
     <div class="rv"><p class="eyebrow">// SOCIALS</p><h2>Find Dimension</h2></div>
     <div class="bars">
