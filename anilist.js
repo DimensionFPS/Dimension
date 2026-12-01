@@ -5,8 +5,7 @@
 
   var ANILIST_USER = 'DimensionFPS';
   var API = 'https://graphql.anilist.co';
-  var CACHE_KEY = 'anilist:' + ANILIST_USER + ':v1';
-  var NOTES_KEY = 'dimension:anime-notes:v1';
+  var CACHE_KEY = 'anilist:' + ANILIST_USER + ':v2';
   var PAGE_SIZE = 48;
   var STALE_MS = 5 * 60 * 1000; // re-sync when the tab is revisited after this long
 
@@ -33,7 +32,7 @@
     'query($u:String,$c:Int){' +
     'MediaListCollection(userName:$u,type:ANIME,forceSingleCompletedList:true,chunk:$c,perChunk:500){' +
     'hasNextChunk ' +
-    'lists{entries{status score(format:POINT_10_DECIMAL) progress updatedAt ' +
+    'lists{entries{status score(format:POINT_10_DECIMAL) progress updatedAt notes ' +
     'media{id siteUrl format episodes title{romaji english native} coverImage{large color}}}}' +
     '}}';
 
@@ -99,17 +98,6 @@
   function writeCache(entries) {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), entries: entries })); } catch (e) { /* storage full or blocked */ }
   }
-  function readNotes() {
-    try { var n = JSON.parse(localStorage.getItem(NOTES_KEY)); return n && typeof n === 'object' ? n : {}; }
-    catch (e) { return {}; }
-  }
-  var animeNotes = readNotes();
-  function saveNote(mediaId, value) {
-    animeNotes[mediaId] = value;
-    try { localStorage.setItem(NOTES_KEY, JSON.stringify(animeNotes)); return true; }
-    catch (e) { return false; }
-  }
-
   /* ---------- rendering ---------- */
   function renderStats() {
     var list = state.entries, done = 0, eps = 0, sum = 0, scored = 0;
@@ -205,22 +193,7 @@
     a.appendChild(cover);
     a.appendChild(info);
 
-    var notes = el('div', 'al-notes');
-    notes.appendChild(el('label', 'al-notes-label', 'My notes'));
-    var textarea = el('textarea', 'al-notes-input');
-    textarea.setAttribute('aria-label', 'Personal notes for ' + title);
-    textarea.setAttribute('placeholder', 'Thoughts, favorite moments, characters, etc…');
-    textarea.value = animeNotes[m.id] || '';
-    var status = el('span', 'al-notes-status', 'Saved locally');
-    textarea.addEventListener('input', function () {
-      var saved = saveNote(m.id, textarea.value);
-      status.textContent = saved ? 'Saved locally' : 'Could not save (storage unavailable)';
-      status.classList.toggle('unsaved', !saved);
-    });
-    notes.appendChild(textarea);
-    notes.appendChild(status);
-    a.appendChild(notes);
-    return a;
+    if (e.notes && e.notes.trim()) {\n      var note = el('div', 'al-list-note');\n      note.appendChild(el('span', 'al-list-note-icon', '✎'));\n      note.appendChild(el('p', null, e.notes));\n      a.appendChild(note);\n    }\n    return a;
   }
 
   function renderGrid() {
