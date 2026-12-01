@@ -8,17 +8,14 @@
 
   var USER_ID = '712331491333636160';
   var API = 'https://api.lanyard.rest/v1/users/' + USER_ID;
-  var AVATAR_CDN = 'https://cdn.discordapp.com/avatars/' + USER_ID + '/';
   var LANYARD_INVITE = 'https://discord.gg/lanyard';
 
-  // ==== CUSTOM IMAGES (set to null to use Discord's) ====
-  var CUSTOM_AVATAR_URL = 'images/avatar.gif';
+  // Set to null to use Discord's banner.
   var CUSTOM_BANNER_URL = 'images/banner.webp';
 
   var $ = function (sel) { return document.querySelector(sel); };
 
   /* ---------- Elements to update ---------- */
-  var heroAvatar = $('.dc-av');
   var heroUsername = $('.dc-body h3');
   var heroDiscriminator = $('.dc-user');
   var heroStatus = $('.dc-sec p');
@@ -32,7 +29,6 @@
     username: 'dimensiongfx',
     globalName: 'Dimension',
     discriminator: '0',
-    avatar: null,
     banner: null,
     accentColor: null
   };
@@ -108,25 +104,6 @@
     }
   }
 
-  function setAvatar(avatarHash, discriminator) {
-    // Use custom avatar if provided
-    if (CUSTOM_AVATAR_URL) {
-      heroAvatar.innerHTML = '<img src="' + CUSTOM_AVATAR_URL + '" alt="Dimension" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
-      return;
-    }
-
-    if (!avatarHash) {
-      var defaultIdx = (discriminator || 0) % 5;
-      heroAvatar.innerHTML = '<img src="https://cdn.discordapp.com/embed/avatars/' + defaultIdx + '.png" alt="Dimension" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
-      return;
-    }
-
-    var isAnimated = avatarHash.startsWith('a_');
-    var ext = isAnimated ? 'gif' : 'png';
-    var url = AVATAR_CDN + avatarHash + '.' + ext + '?size=256';
-    heroAvatar.innerHTML = '<img src="' + url + '" alt="Dimension" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
-  }
-
   function setUsername(username, globalName, discriminator) {
     var displayName = globalName || username;
     if (heroUsername) heroUsername.textContent = displayName;
@@ -198,7 +175,6 @@
 
     if (discord) {
       setUsername(discord.username, discord.global_name, discord.discriminator);
-      setAvatar(discord.avatar, discord.discriminator);
       // Always call setBanner to handle custom banner
       setBanner(discord.banner, discord.accent_color);
     }
@@ -221,7 +197,7 @@
 
   /* ---------- Boot ---------- */
   function init() {
-    if (!heroAvatar || !heroUsername) return;
+    if (!heroUsername) return;
     fetchProfile().then(render);
     setInterval(function () { fetchProfile().then(render); }, 60000);
   }
