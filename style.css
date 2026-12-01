@@ -139,12 +139,12 @@ h1 em{background-image:linear-gradient(90deg,var(--accent),var(--accent2),var(--
 .hub::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(168,85,247,.2),transparent 70%)}
 .hub:hover::before{opacity:1}
 .chip{transition:transform .35s var(--ease)}.hub:hover .chip{transform:translateX(6px)}
-.rv{filter:blur(8px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease)}.rv.in{filter:none}
-#anime > .rv{text-align:center}
-@media(prefers-reduced-motion:reduce){.rv{filter:none}.prog,#fx,.scroll{display:none}}
+.anime-intro{text-align:center}
+@media(prefers-reduced-motion:reduce){.prog,#fx,.scroll{display:none}}
 /* scroll reveal */
-.rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.rv.in{opacity:1;transform:none}
+.scroll-reveal .rv{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--reveal-delay,0ms)}
+.scroll-reveal .rv.in,.scroll-reveal .rv:focus-within{opacity:1;transform:none}
+.scroll-reveal .rv:focus-within{transition:none}
 
 @media(max-width:860px){
   .hero,.grid2{grid-template-columns:1fr}.hero{padding-top:120px}
@@ -153,7 +153,7 @@ h1 em{background-image:linear-gradient(90deg,var(--accent),var(--accent2),var(--
 @media(max-width:860px){.hof{flex-direction:column;align-items:flex-start}.rank{width:100%}.stats{grid-template-columns:1fr 1fr}.bars,.hubs{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}
-  h1 .ln span,.fade,.l,.rv{opacity:1;transform:none}.glow{display:none}
+  h1 .ln span,.fade,.l,.scroll-reveal .rv{opacity:1;transform:none}.glow{display:none}
 }
 
 /* ---- extra animations ---- */
@@ -309,10 +309,9 @@ body::before{display:none}
 .profile-icons a{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:.85rem;transition:.25s}
 .profile-icons a:hover{transform:translateY(-3px);background:var(--accent);box-shadow:0 0 18px rgba(168,85,247,.6)}
 .scroll{display:none}
-#about,#anime,footer{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s}
-body.entered #about,body.entered #anime,body.entered footer{opacity:1;transform:none}
-body.entered #anime{transition-delay:.2s}
-#about{padding:0 0 clamp(40px,7vw,80px)}
+footer{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s}
+body.entered footer{opacity:1;transform:none}
+#about{margin-block-start:clamp(52px,8vw,112px);padding:0 0 clamp(65px,9vw,130px)}
 .about-content{max-width:600px;margin:0 auto}
 #about h2{margin:0 0 18px;text-align:left}
 .about-content p{margin:0;color:rgba(255,255,255,.82);line-height:1.75}
