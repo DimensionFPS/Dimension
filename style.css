@@ -238,9 +238,6 @@ footer{animation:in 1s var(--ease) both 1.4s}
 .dc-body{padding:12px 22px 24px}
 .dc-body h3{margin:0;font-size:1.55rem;letter-spacing:-.03em;line-height:1.2}
 .dc-user{margin:2px 0 18px;font-family:var(--mono);font-size:.9rem;color:var(--accent2)}
-.dc-sec{padding:13px 16px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--line);margin-bottom:16px}
-.dc-sec span{display:block;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
-.dc-sec p{margin:0;font-weight:600;font-size:.95rem}
 .dc-btn{width:100%;font:inherit;font-weight:700;color:#fff;cursor:pointer;padding:8px 14px;border:0;border-radius:9px;background:var(--accent);box-shadow:0 8px 26px rgba(168,85,247,.35);transition:transform .3s var(--ease),box-shadow .3s;font-size:.85rem}
 .dc-btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(168,85,247,.5)}
 .float:hover{animation-play-state:paused}
@@ -288,12 +285,16 @@ nav{justify-content:space-between;padding:12px 22px}
 @keyframes avatarGlow{50%{box-shadow:0 0 0 12px rgba(255,55,130,.1),0 0 45px rgba(255,55,130,.9),0 0 110px rgba(255,55,130,.45)}}
 .dc-body{padding:0 20px 20px}
 .dc-body h3{font-size:2rem;letter-spacing:.01em;text-shadow:0 2px 20px #000}
-.dc-user{margin:3px 0 12px;color:rgba(255,255,255,.78);font-family:var(--sans);font-size:.9rem}
+.dc-user{margin:3px 0 4px;color:rgba(255,255,255,.78);font-family:var(--sans);font-size:.9rem}
+.dc-status{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 12px;color:rgba(255,255,255,.78);font-size:.8rem}
+.dc-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--status-color,#80848e)}
+.dc-status[data-presence="online"]{--status-color:#3ba55c}
+.dc-status[data-presence="idle"]{--status-color:#faa61a}
+.dc-status[data-presence="dnd"]{--status-color:#ed4245}
 .profile-follow{margin:0 0 12px;color:rgba(255,255,255,.72);font-size:.82rem}
 .profile-icons{display:flex;justify-content:center;gap:12px;margin-bottom:20px}
 .profile-icons a{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:.85rem;transition:.25s}
 .profile-icons a:hover{transform:translateY(-3px);background:var(--accent);box-shadow:0 0 18px rgba(255,62,134,.6)}
-.dc-sec{display:none}
 .dc-btn{width:auto;min-width:160px;padding:9px 22px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);box-shadow:none}
 .dc-btn:hover{background:rgba(255,62,134,.25);box-shadow:0 0 25px rgba(255,62,134,.2)}
 .scroll{display:none}
