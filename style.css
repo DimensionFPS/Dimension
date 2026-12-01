@@ -236,7 +236,6 @@ footer{animation:in 1s var(--ease) both 1.4s}
 .dc-av img{display:block;width:100%;height:100%;object-fit:cover}
 .dc-body{padding:12px 22px 24px}
 .dc-body h3{margin:0;font-size:1.55rem;letter-spacing:-.03em;line-height:1.2}
-.dc-user{margin:2px 0 18px;font-family:var(--mono);font-size:.9rem;color:var(--accent2)}
 .float:hover{animation-play-state:paused}
 /* the Discord card sits flat so its button is always easy to click */
 .win.dcwin{transform:none;transform-style:flat}
@@ -296,8 +295,7 @@ body::before{display:none}
   to{filter:drop-shadow(0 0 10px rgba(129,221,255,.78))}
 }
 @media(prefers-reduced-motion:reduce){.profile-name{animation:none}}
-.dc-user{margin:3px 0 4px;color:rgba(255,255,255,.78);font-family:var(--sans);font-size:.9rem}
-.dc-status{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 12px;color:rgba(255,255,255,.78);font-size:.8rem}
+.dc-status{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 12px;color:rgba(255,255,255,.78);font-size:.8rem}
 .dc-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--status-color,#80848e)}
 .dc-status[data-presence="online"]{--status-color:#3ba55c}
 .dc-status[data-presence="idle"]{--status-color:#faa61a}
