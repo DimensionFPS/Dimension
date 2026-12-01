@@ -36,7 +36,7 @@ function rpc(env, name, body, userAuth) {
     if (!headers.apikey.startsWith('sb_secret_')) headers.authorization = 'Bearer ' + headers.apikey;
   }
   return fetch(new URL('/rest/v1/rpc/' + name, env.SUPABASE_URL), {
-    method: 'POST', headers, body: JSON.stringify(body), redirect: 'error'
+    method: 'POST', headers, body: JSON.stringify(body), redirect: 'manual'
   });
 }
 
@@ -51,7 +51,7 @@ function json(data, status = 200, extra = {}) {
 async function providerProfile(platform, token) {
   const headers = { authorization: 'Bearer ' + token };
   if (platform === 'youtube') {
-    const response = await fetch('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true', { headers, redirect: 'error' });
+    const response = await fetch('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true', { headers, redirect: 'manual' });
     if (!response.ok) throw new Error('profile');
     const data = await response.json();
     const id = data.items?.[0]?.id;
@@ -60,7 +60,7 @@ async function providerProfile(platform, token) {
     }
     return { id, url: 'https://www.youtube.com/channel/' + id };
   }
-  const response = await fetch('https://open.tiktokapis.com/v2/user/info/?fields=open_id,username', { headers, redirect: 'error' });
+  const response = await fetch('https://open.tiktokapis.com/v2/user/info/?fields=open_id,username', { headers, redirect: 'manual' });
   if (!response.ok) throw new Error('profile');
   const { data, error } = await response.json();
   const user = data?.user;
@@ -164,7 +164,7 @@ export async function onRequest({ request, env, params }) {
       grant_type: 'authorization_code', redirect_uri: redirect
     });
     if (platform === 'youtube') form.set('code_verifier', pending.verifier);
-    const tokenResponse = await fetch(provider.token, { method: 'POST', body: form, redirect: 'error' });
+    const tokenResponse = await fetch(provider.token, { method: 'POST', body: form, redirect: 'manual' });
     if (!tokenResponse.ok) return result('failed');
     const token = (await tokenResponse.json()).access_token;
     if (typeof token !== 'string' || !token) return result('failed');
