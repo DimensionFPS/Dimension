@@ -17,54 +17,70 @@
 <body>
   <header class="member-nav"><a class="brand" href="/">Dimension</a></header>
   <main class="member-editor-page">
-    <h1>Member sign-in</h1>
-    <p>Use the Discord account that received your invite.</p>
-    <button id="sign-in" type="button" disabled>Sign in with Discord</button>
-    <button id="sign-out" type="button" hidden>Sign out</button>
-    <p id="status" role="status" aria-live="polite"></p>
+    <section class="member-access" aria-label="Member access">
+      <div>
+        <h1>Member sign-in</h1>
+        <p class="member-access-intro">Use the Discord account that received your invite.</p>
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="member-access-actions">
+        <button id="sign-in" type="button" disabled>Sign in with Discord</button>
+        <button id="sign-out" type="button" hidden>Sign out</button>
+      </div>
+    </section>
     <section id="editor" class="member-editor" hidden aria-labelledby="editor-title">
       <h2 id="editor-title">Your profile</h2>
-      <form id="profile-form">
-        <label for="username">Username</label>
-        <input id="username" name="username" maxlength="24" pattern="[a-z0-9][a-z0-9_\-]{2,23}" autocapitalize="none" spellcheck="false" required>
-        <small>Your link will be /u/username. The username stays fixed after your first save.</small>
-        <label for="display-name">Display name</label>
-        <input id="display-name" name="display-name" maxlength="64" required>
-        <label for="bio">About me</label>
-        <textarea id="bio" name="bio" rows="5" maxlength="1200"></textarea>
+      <div class="editor-layout">
+        <form id="profile-form">
+          <fieldset class="editor-group">
+            <legend>Profile details</legend>
+          <label for="username">Username</label>
+          <input id="username" name="username" maxlength="24" pattern="[a-z0-9][a-z0-9_\-]{2,23}" autocapitalize="none" spellcheck="false" required>
+          <small>Your link will be /u/username. The username stays fixed after your first save.</small>
+          <label for="display-name">Display name</label>
+          <input id="display-name" name="display-name" maxlength="64" required>
+          <label for="bio">About me</label>
+          <textarea id="bio" name="bio" rows="5" maxlength="1200"></textarea>
 
-        <label for="avatar">Profile photo</label>
-        <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp">
-        <small>JPG, PNG, or WebP up to 5 MB.</small>
-        <button id="remove-avatar" type="button" hidden>Remove photo</button>
+          </fieldset>
+          <fieldset class="editor-group">
+            <legend>Photo and music</legend>
+          <label for="avatar">Profile photo</label>
+          <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp">
+          <small>JPG, PNG, or WebP up to 5 MB.</small>
+          <button id="remove-avatar" type="button" hidden>Remove photo</button>
 
-        <label for="track">Background music</label>
-        <input id="track" type="file" accept=".mp3,audio/mpeg">
-        <small>One MP3 up to 30 MB. Music begins when visitors click to enter.</small>
-        <button id="remove-track" type="button" hidden>Remove track</button>
+          <label for="track">Background music</label>
+          <input id="track" type="file" accept=".mp3,audio/mpeg">
+          <small>One MP3 up to 30 MB. Music begins when visitors click to enter.</small>
+          <button id="remove-track" type="button" hidden>Remove track</button>
 
-        <fieldset>
-          <legend>Social links</legend>
-          <div class="link-fields">
-            <input aria-label="First link label" placeholder="Label" maxlength="24">
-            <input aria-label="First link URL" placeholder="https://" type="url" maxlength="350">
-            <input aria-label="Second link label" placeholder="Label" maxlength="24">
-            <input aria-label="Second link URL" placeholder="https://" type="url" maxlength="350">
-            <input aria-label="Third link label" placeholder="Label" maxlength="24">
-            <input aria-label="Third link URL" placeholder="https://" type="url" maxlength="350">
+          </fieldset>
+          <fieldset class="editor-group">
+            <legend>Social links</legend>
+            <div class="link-fields">
+              <input aria-label="First link label" placeholder="Label" maxlength="24">
+              <input aria-label="First link URL" placeholder="https://" type="url" maxlength="350">
+              <input aria-label="Second link label" placeholder="Label" maxlength="24">
+              <input aria-label="Second link URL" placeholder="https://" type="url" maxlength="350">
+              <input aria-label="Third link label" placeholder="Label" maxlength="24">
+              <input aria-label="Third link URL" placeholder="https://" type="url" maxlength="350">
+            </div>
+          </fieldset>
+
+          <div class="member-actions">
+             <button type="submit" value="draft">Save draft</button>
+            <button type="submit" value="publish">Publish</button>
+            <button type="button" id="unpublish-profile" hidden>Unpublish</button>
+            <a id="public-profile-link" target="_blank" rel="noopener" hidden>Open public profile</a>
           </div>
-        </fieldset>
-
-        <div class="member-actions">
-          <button type="button" id="preview-profile">Preview</button>
-          <button type="submit" value="draft">Save draft</button>
-          <button type="submit" value="publish">Publish</button>
-          <button type="button" id="unpublish-profile" hidden>Unpublish</button>
-          <a id="public-profile-link" target="_blank" rel="noopener" hidden>Open public profile</a>
-        </div>
-      </form>
-      <p id="editor-status" role="status"></p>
-      <article id="profile-preview" class="member-profile" hidden aria-label="Private profile preview"></article>
+          <p id="editor-status" role="status"></p>
+        </form>
+        <aside class="editor-preview" aria-labelledby="preview-title">
+          <h3 id="preview-title">Private preview</h3>
+          <article id="profile-preview" class="member-profile" aria-label="Profile preview"></article>
+        </aside>
+      </div>
     </section>
     <noscript><p>Enable JavaScript to sign in with Discord.</p></noscript>
   </main>

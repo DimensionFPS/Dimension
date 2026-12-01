@@ -94,11 +94,20 @@
       audio.addEventListener('playing', draw, { once: true });
     }
 
+    const nav = document.querySelector('.member-nav');
     profile.hidden = true;
+    nav.inert = true;
+    document.body.classList.add('member-entry-active');
     enter.hidden = false;
+    enter.focus({ preventScroll: true });
     enter.addEventListener('click', () => {
-      enter.hidden = true;
+      enter.classList.add('leaving');
+      enter.disabled = true;
+      nav.inert = false;
+      document.body.classList.remove('member-entry-active');
       profile.hidden = false;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) enter.hidden = true;
+      else window.setTimeout(() => { enter.hidden = true; }, 650);
       const heading = profile.querySelector('h1');
       heading.tabIndex = -1;
       heading.focus();

@@ -16,6 +16,8 @@
   const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   let state = null;
   let previewUrl = null;
+  let savedPhotoUrl = null;
+  let photoRequest = 0;
 
   function close() {
     state = null;
@@ -27,6 +29,9 @@
     username.readOnly = false;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null;
+    if (savedPhotoUrl) URL.revokeObjectURL(savedPhotoUrl);
+    savedPhotoUrl = null;
+    photoRequest++;
   }
 
   function updateLinks(profile) {
@@ -59,6 +64,7 @@
       removeTrack.hidden = !data?.draft.track;
       status.textContent = '';
       editor.hidden = false;
+      refreshSavedPhoto(current);
     } catch {
       document.getElementById('status').textContent = 'Signed in, but the profile editor could not load. Ask the site owner to check the profile setup.';
     }
@@ -92,6 +98,15 @@
     if (!state) return;
     if (fileInput.files.length) state.removeAvatar = false;
     removePhoto.hidden = !fileInput.files.length && !state.profile?.draft.avatar;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    try {
+      const file = selectedPhoto();
+      if (file) previewUrl = URL.createObjectURL(file);
+    } catch (error) {
+      status.textContent = error.message;
+    }
+    renderPreview();
   });
 
   trackInput.addEventListener('change', () => {
@@ -113,28 +128,43 @@
     state.removeAvatar = true;
     fileInput.value = '';
     removePhoto.hidden = true;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    renderPreview();
     status.textContent = 'Photo marked for removal. Save your draft or publish when ready.';
   });
 
-  document.getElementById('preview-profile').addEventListener('click', async () => {
+  function renderPreview() {
     if (!state) return;
-    const current = state;
-    try {
-      const details = readForm();
-      if (!details) return;
-      const file = selectedPhoto();
-      const avatar = file ? URL.createObjectURL(file) : await window.dimensionProfile.loadAvatar(current.client, details.avatar);
-      if (state !== current) {
-        if (avatar) URL.revokeObjectURL(avatar);
-        return;
-      }
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      previewUrl = avatar;
-      window.dimensionProfile.render(preview, details, avatar);
-      status.textContent = 'Private preview.';
-    } catch (error) {
-      status.textContent = error.message;
+    const links = [];
+    for (let i = 0; i < linkFields.length; i += 2) {
+      const label = linkFields[i].value.trim();
+      const url = window.dimensionProfile.httpsLink(linkFields[i + 1].value.trim());
+      if (label && url) links.push({ label, url });
     }
+    window.dimensionProfile.render(preview, {
+      name: displayName.value.trim() || 'Your display name',
+      bio: bio.value.trim(),
+      links
+    }, state.removeAvatar ? null : previewUrl || savedPhotoUrl);
+  }
+
+  async function refreshSavedPhoto(current) {
+    const request = ++photoRequest;
+    if (savedPhotoUrl) URL.revokeObjectURL(savedPhotoUrl);
+    savedPhotoUrl = null;
+    renderPreview();
+    const url = await window.dimensionProfile.loadAvatar(current.client, current.profile?.draft.avatar).catch(() => null);
+    if (state !== current || request !== photoRequest) {
+      if (url) URL.revokeObjectURL(url);
+      return;
+    }
+    savedPhotoUrl = url;
+    renderPreview();
+  }
+
+  form.addEventListener('input', event => {
+    if (event.target !== fileInput) renderPreview();
   });
 
   async function save(action) {
@@ -189,6 +219,9 @@
         current.removeAvatar = false;
         fileInput.value = '';
         removePhoto.hidden = !data?.draft.avatar;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        refreshSavedPhoto(current);
         current.removeTrack = false;
         trackInput.value = '';
         removeTrack.hidden = !data?.draft.track;
