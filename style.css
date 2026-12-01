@@ -311,7 +311,7 @@ body::before{display:none}
 .scroll{display:none}
 footer{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s}
 body.entered footer{opacity:1;transform:none}
-#about{margin-block-start:clamp(52px,8vw,112px);padding:0 0 clamp(65px,9vw,130px)}
+#about{margin-block-start:clamp(52px,8vw,112px);padding:0 0 clamp(112px,14vw,190px)}
 .about-content{max-width:600px;margin:0 auto}
 #about h2{margin:0 0 18px;text-align:left}
 .about-content p{margin:0;color:rgba(255,255,255,.82);line-height:1.75}
