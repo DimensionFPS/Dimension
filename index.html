@@ -6,6 +6,21 @@
 <title>Dimension — Content Creator &amp; Gamer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+  function clearInitialFragment() {
+    if (location.hash) {
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
+  }
+
+  clearInitialFragment();
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) clearInitialFragment();
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  });
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>

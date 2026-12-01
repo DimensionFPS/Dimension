@@ -42,7 +42,7 @@
       var angle=k/bars*Math.PI*2-Math.PI/2;
       var x=Math.cos(angle),y=Math.sin(angle);
       var tip=radius+2+volume*12;
-      visualCtx.strokeStyle='rgba(255,'+(70+Math.floor(volume*130))+','+(130+Math.floor(volume*100))+','+(0.45+volume*.55)+')';
+      visualCtx.strokeStyle='rgba('+(168+Math.floor(volume*33))+','+(85+Math.floor(volume*77))+',247,'+(0.45+volume*.55)+')';
       visualCtx.beginPath();
       visualCtx.moveTo(cx+x*radius,cy+y*radius);
       visualCtx.lineTo(cx+x*tip,cy+y*tip);
