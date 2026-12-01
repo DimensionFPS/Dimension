@@ -99,13 +99,33 @@ export async function onRequest({ request, env, params }) {
     }
     if (!configured) return json({ error: 'This platform is not configured on the preview yet.' }, 503);
 
+    let step = 'state';
+    const errors = {
+      state: 'Could not create a secure connection request. Try refreshing the page.',
+      supabase: 'Cloudflare could not reach Supabase. Check SUPABASE_URL in the Pages Production environment.',
+      provider: 'Could not prepare the provider sign-in URL. Try refreshing the page.',
+      cookie: 'Could not save the verification cookie. Try refreshing the page.'
+    };
+
     try {
       const state = random();
       const verifier = random();
+      const hashedState = await stateHash(state);
+      step = 'supabase';
       const response = await rpc(env, 'dimension_begin_social', {
-        target: platform, hashed_state: await stateHash(state), code_verifier: verifier
+        target: platform, hashed_state: hashedState, code_verifier: verifier
       }, authorization);
-      if (!response.ok) return json({ error: 'An active invite is required to connect an account.' }, 403);
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
+          return json({ error: 'Supabase rejected the session or invite. Sign out and sign in again.' }, 403);
+        }
+        if (response.status === 404) {
+          return json({ error: 'Supabase could not find the verified socials setup. Check that the migration ran in this preview project.' }, 503);
+        }
+        console.warn('Social connection request rejected', platform, response.status);
+        return json({ error: 'Supabase could not save the connection request (HTTP ' + response.status + ').' }, 502);
+      }
+      step = 'provider';
       const url = new URL(provider.authorize);
       url.search = new URLSearchParams({
         [provider.clientParam]: key.id, response_type: 'code', scope: provider.scope,
@@ -116,9 +136,11 @@ export async function onRequest({ request, env, params }) {
         url.searchParams.set('code_challenge_method', 'S256');
         url.searchParams.set('prompt', 'select_account');
       }
+      step = 'cookie';
       return json({ url: url.href }, 200, { 'Set-Cookie': cookie(cookieName, state, 600) });
-    } catch {
-      return json({ error: 'Could not start the connection. Try again.' }, 502);
+    } catch (error) {
+      console.warn('Social connection start failed', platform, step, error?.name || 'Error');
+      return json({ error: errors[step] }, 502);
     }
   }
 
