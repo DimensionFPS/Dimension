@@ -117,10 +117,7 @@
     for(var i=0;i<46;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,v:Math.random()*.4+.15,s:Math.random()*6.28});
     (function d(){cx.clearRect(0,0,W,H);P.forEach(function(p){p.y-=p.v;p.s+=.01;p.x+=Math.sin(p.s)*.3;var dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;if(d2<14400&&d2>1){var q=Math.sqrt(d2),f=(1-q/120)*2.2;p.x+=dx/q*f;p.y+=dy/q*f}if(p.y<-5){p.y=H+5;p.x=Math.random()*W}cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fillStyle='rgba(190,120,255,'+(.15+p.r*.12)+')';cx.fill()});requestAnimationFrame(d)})()}
 
-  var btn=document.getElementById('copy'),chip=btn.querySelector('em');
-  btn.addEventListener('click',function(){try{navigator.clipboard.writeText('@dimensiongfx')}catch(e){}chip.textContent='COPIED';setTimeout(function(){chip.textContent='COPY TAG'},1600)});
-
-  /* 3D card tilt, click ripple, copy confetti */
+  /* 3D card tilt and click ripple */
   if(!rm){
     document.querySelectorAll('.hub').forEach(function(h){
       h.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')h.classList.add('tilting')});
@@ -132,15 +129,6 @@
       el.addEventListener('pointerdown',function(e){var r=el.getBoundingClientRect(),s=document.createElement('span');
         s.className='rip';s.style.left=(e.clientX-r.left)+'px';s.style.top=(e.clientY-r.top)+'px';el.appendChild(s);
         s.addEventListener('animationend',function(){s.remove()})});
-    });
-    document.getElementById('copy').addEventListener('click',function(e){
-      var cols=['#a855f7','#c9a2ff','#818cf8','#ffffff','#e879f9'];
-      for(var i=0;i<22;i++){var c=document.createElement('i'),a=Math.random()*6.283,d=60+Math.random()*90;
-        c.className='confetti';c.style.left=e.clientX+'px';c.style.top=e.clientY+'px';c.style.background=cols[i%cols.length];
-        document.body.appendChild(c);
-        c.animate([{transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},
-          {transform:'translate(calc(-50% + '+Math.cos(a)*d+'px),calc(-50% + '+(Math.sin(a)*d+40)+'px)) rotate('+(Math.random()*540-270)+'deg)',opacity:0}],
-          {duration:700+Math.random()*500,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=(function(n){return function(){n.remove()}})(c);}
     });
   }
 })();
