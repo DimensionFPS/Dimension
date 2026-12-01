@@ -277,6 +277,25 @@ body::before{display:none}
 @keyframes avatarGlow{50%{box-shadow:0 0 0 12px rgba(168,85,247,.1),0 0 45px rgba(168,85,247,.9),0 0 110px rgba(168,85,247,.45)}}
 .dc-body{padding:0 20px 20px}
 .dc-body h3,#anime h2{font-family:var(--sans);font-size:2rem;font-weight:700;line-height:1.2;letter-spacing:.01em;text-shadow:0 2px 20px #000}
+.profile-name{
+  display:inline-block;color:#e9d5ff;text-shadow:0 0 12px rgba(192,132,252,.65);
+}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+  .profile-name{
+    background-image:linear-gradient(90deg,
+      #ff8da2 0%,#ffbf81 8.33%,#fff08c 16.67%,#83f6bc 25%,#81ddff 33.33%,#d1adff 41.67%,
+      #ff8da2 50%,#ffbf81 58.33%,#fff08c 66.67%,#83f6bc 75%,#81ddff 83.33%,#d1adff 91.67%,#ff8da2 100%);
+    background-size:200% 100%;-webkit-background-clip:text;background-clip:text;
+    color:transparent;text-shadow:none;filter:drop-shadow(0 0 7px rgba(192,132,252,.62));
+    animation:profile-name-rainbow 6s linear infinite,profile-name-glow 3s ease-in-out infinite alternate;
+  }
+}
+@keyframes profile-name-rainbow{to{background-position:100% 50%}}
+@keyframes profile-name-glow{
+  from{filter:drop-shadow(0 0 6px rgba(192,132,252,.62))}
+  to{filter:drop-shadow(0 0 10px rgba(129,221,255,.78))}
+}
+@media(prefers-reduced-motion:reduce){.profile-name{animation:none}}
 .dc-user{margin:3px 0 4px;color:rgba(255,255,255,.78);font-family:var(--sans);font-size:.9rem}
 .dc-status{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 12px;color:rgba(255,255,255,.78);font-size:.8rem}
 .dc-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--status-color,#80848e)}
