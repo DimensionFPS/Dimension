@@ -80,7 +80,7 @@
       const query = new URLSearchParams(location.search);
       const outcome = query.get('connection');
       const platform = query.get('platform');
-      const tokenStatus = query.get('status');
+      const providerStatus = query.get('status');
       if (!outcome || !Object.hasOwn(platforms, platform)) return;
       history.replaceState(null, '', location.pathname);
       const label = platforms[platform].label;
@@ -102,11 +102,16 @@
         'tiktok-unauthorized-client': 'TikTok did not authorize this app to exchange codes. Check Login Kit in the sandbox.',
         'tiktok-token-unavailable': 'TikTok reported a temporary token service error. Try connecting again.',
         'tiktok-token-format': 'TikTok returned an unreadable token response.',
+        'youtube-api-disabled': 'YouTube Data API v3 is disabled for the Google project used by Vortex. Enable it in Google Cloud and try again.',
+        'youtube-permission': 'Google did not grant access to read your YouTube channel. Reconnect and allow YouTube access on the consent screen.',
+        'youtube-no-channel': 'YouTube found no channel for the account you selected. Retry with the Google account or Brand Account that owns your channel.',
+        'youtube-multiple-channels': 'YouTube returned multiple channels. Retry and select the specific channel or Brand Account you want to link.',
+        'youtube-lookup-failed': 'YouTube could not complete the channel lookup. Try again.',
         'already-connected': 'That account is connected to another member profile.'
       };
       const message = Object.hasOwn(messages, outcome) ? messages[outcome] : 'Could not verify this account. Try again.';
-      status.textContent = platform === 'tiktok' && /^[1-5][0-9]{2}$/.test(tokenStatus)
-        ? message + ' (HTTP ' + tokenStatus + ')'
+      status.textContent = /^[1-5][0-9]{2}$/.test(providerStatus)
+        ? message + ' (HTTP ' + providerStatus + ')'
         : message;
     }).catch(() => {
       if (current === active) status.textContent = 'Could not load your connections. Try refreshing.';

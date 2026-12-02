@@ -52,11 +52,26 @@ async function providerProfile(platform, token) {
   const headers = { authorization: 'Bearer ' + token };
   if (platform === 'youtube') {
     const response = await fetch('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true', { headers, redirect: 'manual' });
-    if (!response.ok) throw new Error('profile');
-    const data = await response.json();
-    const id = data.items?.[0]?.id;
-    if (data.items?.length !== 1 || data.nextPageToken || typeof id !== 'string' || !/^UC[A-Za-z0-9_-]{22}$/.test(id)) {
-      throw new Error('profile');
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      const reason = data?.error?.errors?.[0]?.reason;
+      const details = data?.error?.details;
+      const disabled = reason === 'accessNotConfigured' ||
+        (Array.isArray(details) && details.some(detail => detail?.reason === 'SERVICE_DISABLED'));
+      let outcome = 'youtube-lookup-failed';
+      if (disabled) outcome = 'youtube-api-disabled';
+      else if (reason === 'youtubeSignupRequired' || reason === 'channelNotFound') outcome = 'youtube-no-channel';
+      else if (reason === 'insufficientPermissions' || reason === 'authorizationRequired' || response.status === 401) {
+        outcome = 'youtube-permission';
+      }
+      return { outcome, status: response.status };
+    }
+    if (!Array.isArray(data?.items)) return { outcome: 'youtube-lookup-failed', status: response.status };
+    if (data.nextPageToken || data.items.length > 1) return { outcome: 'youtube-multiple-channels' };
+    if (data.items.length === 0) return { outcome: 'youtube-no-channel' };
+    const id = data.items[0]?.id;
+    if (typeof id !== 'string' || !/^UC[A-Za-z0-9_-]{22}$/.test(id)) {
+      return { outcome: 'youtube-lookup-failed', status: response.status };
     }
     return { id, url: 'https://www.youtube.com/channel/' + id };
   }
@@ -157,7 +172,8 @@ export async function onRequest({ request, env, params }) {
   let step = 'redeem';
   const failed = (status, outcome = step + '-failed') => {
     console.warn('Social connection callback failed', platform, step, status);
-    return result(outcome, platform === 'tiktok' && step === 'token' ? status : undefined);
+    const showStatus = (platform === 'tiktok' && step === 'token') || (platform === 'youtube' && step === 'profile');
+    return result(outcome, showStatus ? status : undefined);
   };
 
   try {
@@ -200,6 +216,7 @@ export async function onRequest({ request, env, params }) {
 
     step = 'profile';
     const profile = await providerProfile(platform, token);
+    if (profile.outcome) return failed(profile.status ?? 'channel-count', profile.outcome);
     step = 'save';
     const saved = await rpc(env, 'dimension_finish_social', {
       member_id: pending.owner, target: platform, external_id: profile.id, destination: profile.url
