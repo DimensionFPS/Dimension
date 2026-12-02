@@ -10,6 +10,23 @@
     element.style.setProperty('--entry-text', luminance >= .179 ? '#000' : '#fff');
   }
 
+  function revealEntry(element, preset) {
+    if (preset === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      element.hidden = true;
+      return;
+    }
+
+    const transform = preset === 'zoom' ? 'scale(1.18)' : preset === 'slide' ? 'translateY(-100%)' : 'none';
+    const animation = element.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform }],
+      { duration: 600, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }
+    );
+    void animation.finished.then(() => {
+      element.hidden = true;
+      animation.cancel();
+    }, () => {});
+  }
+
   function sectionUrl(value) {
     if (typeof value !== 'string' || !/^https:\/\/[^/]/.test(value) || /[\s\\\u0000-\u001f\u007f]/.test(value)) return null;
     try {
@@ -114,5 +131,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, loadAvatar, sectionUrl, setEntryColor };
+  window.dimensionProfile = { render, loadAvatar, sectionUrl, setEntryColor, revealEntry };
 })();

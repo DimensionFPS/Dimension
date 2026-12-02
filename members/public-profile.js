@@ -31,8 +31,9 @@
     window.dimensionProfile.render(container, profile, avatar);
     document.title = profile.name + ' | Dimension';
     status.hidden = true;
-    if (track?.data?.signedUrl) window.dimensionMusicPlayer.prepare(container, track.data.signedUrl, profile.entryBackground);
-    else if (profile.track) {
+    if (track?.data?.signedUrl) {
+      window.dimensionMusicPlayer.prepare(container, track.data.signedUrl, profile.entryBackground, profile.openingAnimation);
+    } else if (profile.track) {
       status.textContent = 'The profile music is unavailable.';
       status.hidden = false;
     }

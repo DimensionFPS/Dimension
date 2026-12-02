@@ -21,6 +21,9 @@
   const entryColorValue = document.getElementById('entry-color-value');
   const entryPreview = document.getElementById('entry-preview');
   const resetEntryColor = document.getElementById('reset-entry-color');
+  const openingAnimation = document.getElementById('opening-animation');
+  const previewOpening = document.getElementById('preview-opening');
+  const entryPreviewName = document.getElementById('entry-preview-name');
   const sectionsEditor = window.dimensionSectionsEditor;
   const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   let state = null;
@@ -70,6 +73,8 @@
         bio.value = data.draft.bio;
       }
       entryBackground.value = data?.draft.entryBackground || entryBackground.defaultValue;
+      openingAnimation.value = data?.draft.openingAnimation || 'fade';
+      if (!openingAnimation.value) openingAnimation.value = 'fade';
       updateEntryPreview();
       sectionsEditor.load(data?.draft.sections);
       updateLinks(data);
@@ -92,16 +97,28 @@
     const avatar = state.removeAvatar ? null : state.profile?.draft.avatar || null;
     const track = state.removeTrack ? null : state.profile?.draft.track || null;
     const sections = sectionsEditor.readForSave();
-    return { name: displayName.value.trim(), bio: bio.value.trim(), avatar, track, sections, entryBackground: entryBackground.value };
+    return {
+      name: displayName.value.trim(), bio: bio.value.trim(), avatar, track, sections,
+      entryBackground: entryBackground.value, openingAnimation: openingAnimation.value
+    };
   }
 
   function updateEntryPreview() {
+    for (const animation of entryPreview.getAnimations()) animation.cancel();
+    entryPreview.hidden = false;
     window.dimensionProfile.setEntryColor(entryPreview, entryBackground.value);
     entryColorValue.value = entryBackground.value;
     resetEntryColor.disabled = entryBackground.value === entryBackground.defaultValue;
   }
 
   entryBackground.addEventListener('input', updateEntryPreview);
+  openingAnimation.addEventListener('change', updateEntryPreview);
+  previewOpening.addEventListener('click', () => {
+    if (entryPreview.getAnimations().length) return;
+    entryPreviewName.textContent = displayName.value.trim() || 'Your profile';
+    entryPreview.hidden = false;
+    window.dimensionProfile.revealEntry(entryPreview, openingAnimation.value);
+  });
   resetEntryColor.addEventListener('click', () => {
     entryBackground.value = entryBackground.defaultValue;
     updateEntryPreview();

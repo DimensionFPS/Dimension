@@ -131,7 +131,6 @@ main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bott
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  transition: opacity .65s ease;
 }
 
 .member-entry:hover:not(:disabled) {
@@ -154,8 +153,8 @@ main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bott
   letter-spacing: .025em;
 }
 
-.member-entry.leaving {
-  opacity: 0;
+.member-entry:disabled {
+  opacity: 1;
   pointer-events: none;
 }
 @media(max-width:700px){
@@ -164,9 +163,6 @@ main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bott
 }
 @media(max-width:480px){
   .member-access{align-items:flex-start;flex-direction:column;padding:17px}
-}
-@media(prefers-reduced-motion:reduce){
-  .member-entry{transition:none}
 }
 
 @supports ((background-clip:text) or (-webkit-background-clip:text)){

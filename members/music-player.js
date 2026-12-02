@@ -1,5 +1,5 @@
 (() => {
-  function prepare(profile, url, entryBackground) {
+  function prepare(profile, url, entryBackground, openingAnimation) {
     const enter = document.getElementById('enter-profile');
     window.dimensionProfile.setEntryColor(enter, entryBackground);
     const status = document.getElementById('profile-status');
@@ -101,13 +101,11 @@
     document.body.classList.add('member-entry-active');
     enter.hidden = false;
     enter.addEventListener('click', () => {
-      enter.classList.add('leaving');
       enter.disabled = true;
       nav.inert = false;
       document.body.classList.remove('member-entry-active');
       profile.hidden = false;
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) enter.hidden = true;
-      else window.setTimeout(() => { enter.hidden = true; }, 650);
+      window.dimensionProfile.revealEntry(enter, openingAnimation);
       const heading = profile.querySelector('h1');
       heading.tabIndex = -1;
       heading.focus();

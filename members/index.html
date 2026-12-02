@@ -52,7 +52,7 @@
         <div class="editor-toolbar">
           <h2 id="editor-title">Customize profile</h2>
           <div class="member-actions">
-            <a id="public-profile-link" target="_blank" rel="noopener" hidden>View public profile</a>
+            <a class="editor-action-link" id="public-profile-link" target="_blank" rel="noopener" hidden>View public profile</a>
             <button type="button" id="unpublish-profile" hidden>Unpublish</button>
             <button type="submit" value="draft">Save draft</button>
             <button type="submit" value="publish">Publish</button>
@@ -112,11 +112,24 @@
                   <output id="entry-color-value" for="entry-background">#100a1c</output>
                   <button type="button" id="reset-entry-color">Reset</button>
                 </div>
+                <label for="opening-animation">Opening animation</label>
+                <select id="opening-animation" aria-describedby="entry-help">
+                  <option value="fade">Fade</option>
+                  <option value="zoom">Zoom</option>
+                  <option value="slide">Slide up</option>
+                  <option value="none">No animation</option>
+                </select>
                 <small id="entry-help">Visitors see this screen when your profile has background music.</small>
               </div>
-              <div class="member-entry-surface editor-entry-preview" id="entry-preview" aria-hidden="true">
-                <span>click to enter...</span>
-              </div>
+              <button class="editor-entry-demo" id="preview-opening" type="button" aria-label="Preview opening animation">
+                <span class="editor-entry-result" aria-hidden="true">
+                  <strong id="entry-preview-name"></strong>
+                  <span>Replay</span>
+                </span>
+                <span class="member-entry-surface editor-entry-preview" id="entry-preview" aria-hidden="true">
+                  <span>click to preview...</span>
+                </span>
+              </button>
             </div>
           </fieldset>
 

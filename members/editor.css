@@ -149,9 +149,12 @@ main.member-editor-page:has(#editor:not([hidden])) {
   padding: 0;
 }
 
-#editor .member-actions a {
-  margin-inline-end: 4px;
-  font-size: .82rem;
+#editor .editor-action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 650;
+  text-decoration: none;
 }
 
 #editor-status {
@@ -413,7 +416,7 @@ main.member-editor-page:has(#editor:not([hidden])) {
   color: #b9b6ca;
 }
 
-:where(.member-editor-page:has(#editor:not([hidden]))) button {
+:where(.member-editor-page:has(#editor:not([hidden]))) :is(button, .editor-action-link) {
   min-height: 36px;
   padding: 5px 11px;
   border: 1px solid #3c3c49;
@@ -423,7 +426,7 @@ main.member-editor-page:has(#editor:not([hidden])) {
   font-size: .82rem;
 }
 
-:where(.member-editor-page:has(#editor:not([hidden]))) button:hover:not(:disabled) {
+:where(.member-editor-page:has(#editor:not([hidden]))) :is(button, .editor-action-link):hover:not(:disabled) {
   background: #333340;
 }
 
@@ -603,13 +606,9 @@ main.member-editor-page:has(#editor:not([hidden])) {
   }
 
   #editor .member-actions {
+    display: grid;
     width: 100%;
-    justify-content: flex-start;
-  }
-
-  #editor .member-actions a {
-    flex-basis: 100%;
-    margin: 0 0 3px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .member-access-actions button {
@@ -650,11 +649,54 @@ main.member-editor-page:has(#editor:not([hidden])) {
   font-variant-numeric: tabular-nums;
 }
 
-.editor-entry-preview {
+#editor label[for="opening-animation"] {
+  margin-top: 13px;
+}
+
+#opening-animation {
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid #343541;
+  border-radius: 8px;
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+  font-size: .875rem;
+}
+
+#editor .editor-entry-demo {
+  position: relative;
   display: grid;
   place-items: center;
-  min-height: 100px;
-  border-radius: 9px;
+  align-self: stretch;
+  min-height: 112px;
+  overflow: hidden;
+  padding: 10px;
+}
+
+.editor-entry-preview {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+}
+
+.editor-entry-result {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.editor-entry-result strong {
+  font-size: 1rem;
+}
+
+.editor-entry-result span {
+  color: var(--muted);
+  font-size: .76rem;
 }
 
 @media (max-width: 520px) {
