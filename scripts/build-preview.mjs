@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +40,19 @@ try {
   }
 
   await readFile(join(stage, 'index.html'));
+
+  const members = join(stage, 'members');
+  const socialEditor = await readFile(join(members, 'social-editor.js'));
+  const socialEditorHash = createHash('sha256').update(socialEditor).digest('hex').slice(0, 12);
+  const versionedSocialEditor = 'social-editor.' + socialEditorHash + '.js';
+  await writeFile(join(members, versionedSocialEditor), socialEditor);
+  const membersPage = join(members, 'index.html');
+  const membersHtml = await readFile(membersPage, 'utf8');
+  await writeFile(membersPage, membersHtml.replace(
+    'src="/members/social-editor.js"',
+    'src="/members/' + versionedSocialEditor + '"'
+  ));
+
   const config = url ? { url, publishableKey } : null;
   await writeFile(join(stage, 'members', 'config.js'), 'window.dimensionMembersConfig = ' + JSON.stringify(config) + ';\n');
 
