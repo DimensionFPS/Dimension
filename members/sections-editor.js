@@ -99,19 +99,14 @@
     function appendLink(link) {
       const item = document.createElement('div');
       item.className = 'profile-section-link-editor';
-      const linkFields = document.createElement('div');
-      linkFields.className = 'profile-section-link-fields';
-      linkFields.append(
-        field('Link label', 'section-link-label', link.label, 40),
-        field('HTTPS URL', 'section-link-url', link.url, 350, 'url')
-      );
+      const linkField = field('HTTPS URL', 'section-link-url', link.url, 350, 'url');
       const removeLink = button('Remove link', () => {
         item.remove();
         addLink.disabled = false;
         addLink.focus();
         notify();
       });
-      item.append(linkFields, removeLink);
+      item.append(linkField, removeLink);
       linkList.append(item);
       addLink.disabled = linkList.children.length >= maxLinks;
       return item;
@@ -137,7 +132,6 @@
       title: row.querySelector('[name="section-title"]').value.trim(),
       body: row.querySelector('[name="section-body"]').value.trim(),
       links: Array.from(row.querySelectorAll('.profile-section-link-editor'), item => ({
-        label: item.querySelector('[name="section-link-label"]').value.trim(),
         url: item.querySelector('[name="section-link-url"]').value.trim()
       }))
     }));
@@ -150,10 +144,10 @@
       if (!body && !links.length) throw new Error('Add text or a link to “' + title + '”.');
       for (const link of links) {
         const url = window.dimensionProfile.sectionUrl(link.url);
-        if (!link.label || !url) {
-          throw new Error('Links in “' + title + '” need a label and a valid HTTPS URL.');
-        }
+        if (!url) throw new Error('Links in “' + title + '” need a valid HTTPS URL.');
         link.url = url;
+        // Supply a display label for older editors that still expect one.
+        link.label = new URL(url).hostname.slice(0, 40);
       }
     }
     return sections;

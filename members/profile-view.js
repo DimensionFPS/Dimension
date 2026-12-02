@@ -57,18 +57,18 @@
       links.className = 'member-section-links';
       for (const link of section.links) {
         const destination = sectionUrl(link?.url);
-        if (!destination || typeof link.label !== 'string' || !link.label.trim()) continue;
+        if (!destination) continue;
+        const { hostname, pathname } = new URL(destination);
         const item = document.createElement('li');
         const anchor = document.createElement('a');
-        anchor.setAttribute('aria-label', link.label);
-        anchor.title = link.label;
+        anchor.setAttribute('aria-label', hostname + (pathname === '/' ? '' : pathname));
         anchor.href = destination;
         anchor.target = '_blank';
         anchor.rel = 'ugc noopener noreferrer';
 
         const initial = document.createElement('span');
         initial.setAttribute('aria-hidden', 'true');
-        initial.textContent = Array.from(link.label.trim())[0].toUpperCase();
+        initial.textContent = hostname.replace(/^www[.]/, '').charAt(0).toUpperCase();
         const favicon = new Image(24, 24);
         favicon.alt = '';
         favicon.loading = 'lazy';
@@ -79,7 +79,6 @@
           initial.hidden = true;
         }, { once: true });
         favicon.addEventListener('error', () => favicon.remove(), { once: true });
-        const hostname = new URL(destination).hostname;
         favicon.src = 'https://icons.duckduckgo.com/ip3/' + encodeURIComponent(hostname) + '.ico';
         anchor.append(initial, favicon);
         item.append(anchor);
@@ -92,6 +91,13 @@
   }
 
   function render(container, profile, avatarUrl) {
+    const tint = profile.sectionIconColor;
+    if (typeof tint === 'string' && /^#[0-9a-f]{6}$/i.test(tint)) {
+      container.style.setProperty('--section-icon-color', tint);
+    } else {
+      container.style.removeProperty('--section-icon-color');
+    }
+
     const header = document.createElement('div');
     header.className = 'member-profile-header';
     if (avatarUrl) {

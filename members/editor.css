@@ -206,8 +206,7 @@ main.member-editor-page:has(#editor:not([hidden])) {
 }
 
 .editor-media-grid,
-.editor-fields,
-.profile-section-link-fields {
+.editor-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 11px 14px;
@@ -478,6 +477,14 @@ main.member-editor-page:has(#editor:not([hidden])) {
   font-size: .85rem;
 }
 
+.editor-section-tint {
+  margin-top: 10px;
+}
+
+#editor .editor-section-tint label {
+  margin: 0;
+}
+
 #profile-sections:not(:empty) {
   display: grid;
   gap: 10px;
@@ -518,7 +525,7 @@ main.member-editor-page:has(#editor:not([hidden])) {
   align-items: end;
 }
 
-.profile-section-link-fields {
+.profile-section-link-editor > label {
   flex: 1 0 min(100%, 260px);
   min-width: 0;
 }
@@ -596,8 +603,7 @@ main.member-editor-page:has(#editor:not([hidden])) {
 
 @media (max-width: 520px) {
   .editor-fields,
-  .editor-media-grid,
-  .profile-section-link-fields {
+  .editor-media-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

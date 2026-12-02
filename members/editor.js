@@ -22,6 +22,7 @@
   const entryPreview = document.getElementById('entry-preview');
   const resetEntryColor = document.getElementById('reset-entry-color');
   const openingAnimation = document.getElementById('opening-animation');
+  const sectionIconColor = document.getElementById('section-icon-color');
   const previewOpening = document.getElementById('preview-opening');
   const entryPreviewName = document.getElementById('entry-preview-name');
   const sectionsEditor = window.dimensionSectionsEditor;
@@ -76,6 +77,7 @@
       openingAnimation.value = data?.draft.openingAnimation || 'fade';
       if (!openingAnimation.value) openingAnimation.value = 'fade';
       updateEntryPreview();
+      sectionIconColor.value = data?.draft.sectionIconColor || sectionIconColor.defaultValue;
       sectionsEditor.load(data?.draft.sections);
       updateLinks(data);
       updateTrackPicker();
@@ -99,7 +101,8 @@
     const sections = sectionsEditor.readForSave();
     return {
       name: displayName.value.trim(), bio: bio.value.trim(), avatar, track, sections,
-      entryBackground: entryBackground.value, openingAnimation: openingAnimation.value
+      entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
+      sectionIconColor: sectionIconColor.value
     };
   }
 
@@ -200,7 +203,8 @@
       name: displayName.value.trim() || 'Your display name',
       bio: bio.value.trim(),
       connections: state.connections,
-      sections: sectionsEditor.read()
+      sections: sectionsEditor.read(),
+      sectionIconColor: sectionIconColor.value
     }, avatarUrl);
   }
 
