@@ -60,10 +60,28 @@
         if (!destination || typeof link.label !== 'string' || !link.label.trim()) continue;
         const item = document.createElement('li');
         const anchor = document.createElement('a');
-        anchor.textContent = link.label;
+        anchor.setAttribute('aria-label', link.label);
+        anchor.title = link.label;
         anchor.href = destination;
         anchor.target = '_blank';
         anchor.rel = 'ugc noopener noreferrer';
+
+        const initial = document.createElement('span');
+        initial.setAttribute('aria-hidden', 'true');
+        initial.textContent = Array.from(link.label.trim())[0].toUpperCase();
+        const favicon = new Image(24, 24);
+        favicon.alt = '';
+        favicon.loading = 'lazy';
+        favicon.decoding = 'async';
+        favicon.referrerPolicy = 'no-referrer';
+        favicon.addEventListener('load', () => {
+          favicon.classList.add('loaded');
+          initial.hidden = true;
+        }, { once: true });
+        favicon.addEventListener('error', () => favicon.remove(), { once: true });
+        const hostname = new URL(destination).hostname;
+        favicon.src = 'https://icons.duckduckgo.com/ip3/' + encodeURIComponent(hostname) + '.ico';
+        anchor.append(initial, favicon);
         item.append(anchor);
         links.append(item);
       }
