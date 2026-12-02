@@ -162,12 +162,51 @@ export async function onRequest({ request, env, params }) {
     }
   }
 
-  if (request.method !== 'GET') return json({ error: 'Use GET.' }, 405);
+  const youtube = platform === 'youtube';
+  const finish = youtube && request.method === 'POST';
+  if (request.method !== 'GET' && !finish) return json({ error: youtube ? 'Use GET or POST.' : 'Use GET.' }, 405);
   if (!configured) return result('unavailable');
-  const state = incoming.searchParams.get('state') || '';
+  if (finish && request.headers.get('origin') !== incoming.origin) {
+    return json({ error: 'Open the connection from Vortex.' }, 403);
+  }
+  let callbackParams = incoming.searchParams;
+  if (finish) {
+    if (request.headers.get('content-type')?.split(';')[0] !== 'application/x-www-form-urlencoded') {
+      return json({ error: 'Use a form submission.' }, 415);
+    }
+    callbackParams = new URLSearchParams(await request.text());
+  }
+
+  const state = callbackParams.get('state') || '';
   const stored = (request.headers.get('cookie') || '').split(';').map(value => value.trim())
     .find(value => value.startsWith(cookieName + '='))?.slice(cookieName.length + 1);
   if (!/^[a-f0-9]{64}$/.test(state) || state !== stored) return result('expired');
+
+  if (youtube && !finish) {
+    // Loading the OAuth return URL must not consume the one-time request.
+    return new Response(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connecting YouTube | Vortex</title>
+  <link rel="stylesheet" href="/members/members.css">
+  <script src="/members/youtube-return.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Connecting YouTube</h1>
+    <form method="post" action="/api/social/youtube/callback"></form>
+    <noscript><p>Enable JavaScript and <a href="/members/">return to Vortex</a> to connect your channel.</p></noscript>
+  </main>
+</body>
+</html>`, { headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Referrer-Policy': 'origin',
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+    } });
+  }
 
   let step = 'redeem';
   const failed = (status, outcome = step + '-failed') => {
@@ -181,8 +220,8 @@ export async function onRequest({ request, env, params }) {
     if (!requestResult.ok) return failed(requestResult.status);
     const pending = await requestResult.json();
     if (!pending?.owner || !pending.verifier) return result('expired');
-    const code = incoming.searchParams.get('code');
-    if (!code || incoming.searchParams.has('error')) return result('cancelled');
+    const code = callbackParams.get('code');
+    if (!code || callbackParams.has('error')) return result('cancelled');
 
     step = 'token';
     const form = new URLSearchParams({
