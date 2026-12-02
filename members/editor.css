@@ -456,7 +456,6 @@ main.member-editor-page:has(#editor:not([hidden])) {
   font-size: .8rem;
 }
 
-.editor-section-toolbar,
 .profile-section-editor-header,
 .profile-section-editor-actions,
 .profile-section-link-editor {
@@ -466,15 +465,14 @@ main.member-editor-page:has(#editor:not([hidden])) {
   gap: 8px;
 }
 
-.editor-section-toolbar,
 .profile-section-editor-header {
   justify-content: space-between;
 }
 
-.editor-section-toolbar p {
-  margin: 0;
-  color: var(--muted);
-  font-size: .85rem;
+#profile-sections:not(:empty) {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
 }
 
 .editor-section-tint {
@@ -485,10 +483,8 @@ main.member-editor-page:has(#editor:not([hidden])) {
   margin: 0;
 }
 
-#profile-sections:not(:empty) {
-  display: grid;
-  gap: 10px;
-  margin-top: 12px;
+#section-settings:has(#profile-sections:empty) .editor-section-tint {
+  display: none;
 }
 
 .profile-section-editor {
