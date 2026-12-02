@@ -81,7 +81,10 @@ main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bott
 .member-access h1{font-size:clamp(1.45rem,4vw,2rem)}
 .member-access p{margin:5px 0 0}
 .member-access #status:empty{display:none}
-.member-editor-page:has(.member-editor:not([hidden])) .member-access-intro{display:none}
+.member-app-info{margin-top:24px;padding:18px 24px;border:1px solid #39294f;border-radius:16px;background:#171021}
+.member-app-info h2{margin:0;font-size:1.2rem}
+.member-app-info p{max-width:70ch;margin:8px 0 0}
+.member-editor-page:has(.member-editor:not([hidden])) :is(.member-access-intro,.member-app-info){display:none}
 .member-editor{padding:0;border:0;margin-top:30px}
 .editor-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
 .member-editor fieldset.editor-group{

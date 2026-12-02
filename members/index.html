@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Member sign-in | Dimension</title>
+  <meta name="description" content="Vortex is an invite-only member profile and link-sharing app. Create a public profile and connect the social accounts you want to share.">
+  <title>Vortex | Member Profiles</title>
   <link rel="stylesheet" href="/members/members.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
   <script defer src="/members/config.js"></script>
@@ -17,12 +17,15 @@
   <script defer src="/members/sign-in.js"></script>
 </head>
 <body>
-  <header class="member-nav"><a class="brand" href="/">Dimension</a></header>
+  <header class="member-nav"><a class="brand" href="/members/">Vortex</a></header>
   <main class="member-editor-page">
     <section class="member-access" aria-label="Member access">
       <div>
-        <h1>Member sign-in</h1>
-        <p class="member-access-intro">Use the Discord account that received your invite.</p>
+        <h1>Vortex</h1>
+        <div class="member-access-intro">
+          <p>Vortex is an invite-only app for creating and sharing a public member profile. Add a bio, photo, music, and verified social links, then share your profile at its own URL.</p>
+          <p>Use the Discord account that received your invite to sign in.</p>
+        </div>
         <p id="status" role="status" aria-live="polite"></p>
       </div>
       <div class="member-access-actions">
@@ -78,6 +81,11 @@
           <article id="profile-preview" class="member-profile" aria-label="Profile preview"></article>
         </aside>
       </div>
+    </section>
+    <section class="member-app-info" aria-labelledby="youtube-use">
+      <h2 id="youtube-use">How Vortex uses YouTube</h2>
+      <p>Connecting YouTube is optional. With your permission, Vortex uses read-only access to the YouTube Data API to find the ID of the channel you authorize and create a verified link to it. The link appears on your profile when you publish it. You can disconnect YouTube in your profile settings.</p>
+      <p>Vortex uses Google APIs only to authorize this connection and look up your YouTube channel ID. Vortex prohibits sharing non-consensual intimate imagery, including AI-generated imagery.</p>
     </section>
     <nav class="member-legal" aria-label="Legal">
       <a href="/legal/terms/">Terms of Service</a>
