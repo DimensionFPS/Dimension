@@ -17,6 +17,10 @@
   const photoAction = document.getElementById('avatar-action');
   const trackStatus = document.getElementById('track-status');
   const trackAction = document.getElementById('track-action');
+  const entryBackground = document.getElementById('entry-background');
+  const entryColorValue = document.getElementById('entry-color-value');
+  const entryPreview = document.getElementById('entry-preview');
+  const resetEntryColor = document.getElementById('reset-entry-color');
   const sectionsEditor = window.dimensionSectionsEditor;
   const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   let state = null;
@@ -32,6 +36,7 @@
     publicLink.hidden = true;
     unpublish.hidden = true;
     form.reset();
+    updateEntryPreview();
     sectionsEditor.load([]);
     username.readOnly = false;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -64,6 +69,8 @@
         displayName.value = data.draft.name;
         bio.value = data.draft.bio;
       }
+      entryBackground.value = data?.draft.entryBackground || entryBackground.defaultValue;
+      updateEntryPreview();
       sectionsEditor.load(data?.draft.sections);
       updateLinks(data);
       updateTrackPicker();
@@ -85,8 +92,21 @@
     const avatar = state.removeAvatar ? null : state.profile?.draft.avatar || null;
     const track = state.removeTrack ? null : state.profile?.draft.track || null;
     const sections = sectionsEditor.readForSave();
-    return { name: displayName.value.trim(), bio: bio.value.trim(), avatar, track, sections };
+    return { name: displayName.value.trim(), bio: bio.value.trim(), avatar, track, sections, entryBackground: entryBackground.value };
   }
+
+  function updateEntryPreview() {
+    window.dimensionProfile.setEntryColor(entryPreview, entryBackground.value);
+    entryColorValue.value = entryBackground.value;
+    resetEntryColor.disabled = entryBackground.value === entryBackground.defaultValue;
+  }
+
+  entryBackground.addEventListener('input', updateEntryPreview);
+  resetEntryColor.addEventListener('click', () => {
+    entryBackground.value = entryBackground.defaultValue;
+    updateEntryPreview();
+    entryBackground.focus();
+  });
 
   function selectedPhoto() {
     const file = fileInput.files[0];

@@ -45,7 +45,7 @@ try {
   const versionedAssets = new Map();
   const pageAssets = {
     'index.html': ['members.css', 'editor.css', 'profile-view.js', 'social-editor.js', 'sections-editor.js', 'editor.js'],
-    'profile.html': ['members.css', 'profile-view.js']
+    'profile.html': ['members.css', 'profile-view.js', 'music-player.js', 'public-profile.js']
   };
   for (const [page, assets] of Object.entries(pageAssets)) {
     const path = join(members, page);

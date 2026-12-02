@@ -1,4 +1,15 @@
 (() => {
+  function setEntryColor(element, value) {
+    const color = typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '#100a1c';
+    const channels = [1, 3, 5].map(index => {
+      const channel = parseInt(color.slice(index, index + 2), 16) / 255;
+      return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+    });
+    const luminance = channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+    element.style.setProperty('--entry-color', color);
+    element.style.setProperty('--entry-text', luminance >= .179 ? '#000' : '#fff');
+  }
+
   function sectionUrl(value) {
     if (typeof value !== 'string' || !/^https:\/\/[^/]/.test(value) || /[\s\\\u0000-\u001f\u007f]/.test(value)) return null;
     try {
@@ -103,5 +114,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, loadAvatar, sectionUrl };
+  window.dimensionProfile = { render, loadAvatar, sectionUrl, setEntryColor };
 })();

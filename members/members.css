@@ -110,25 +110,54 @@ main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bott
 #profile-preview h1{font-size:clamp(1.4rem,3.5vw,2.3rem)}
 #profile-preview .member-about{margin-top:34px}
 .member-entry-active{overflow:hidden}
-.member-entry{
-  position:fixed;inset:0;z-index:50;width:100%;height:100%;padding:0;
-  display:grid;place-items:center;border:0;border-radius:0;overflow:hidden;
-  isolation:isolate;color:#f4edff;
-  background:radial-gradient(ellipse at 48% 40%,#2c1941,#100a1c 59%,#050309 100%);
-  transition:opacity .65s ease;
+.member-entry-surface {
+  --entry-color: #100a1c;
+  --entry-text: #fff;
+  --entry-surface: radial-gradient(ellipse at center, var(--entry-color), color-mix(in srgb, var(--entry-color) 20%, #030306));
+  background: var(--entry-surface, #100a1c);
+  color: var(--entry-text);
 }
-.member-entry:hover:not(:disabled){background:radial-gradient(ellipse at 48% 40%,#2c1941,#100a1c 59%,#050309 100%)}
-.member-entry:focus-visible{outline-offset:-8px}
-.member-entry::before{
-  content:"";position:absolute;inset:-12%;z-index:-1;
-  background:radial-gradient(ellipse at 25% 62%,#7c3aed40,transparent 54%),
-    radial-gradient(ellipse at 75% 32%,#a855f73b,transparent 48%);
-  animation:member-entry-drift 13s ease-in-out infinite alternate;
+
+.member-entry {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transition: opacity .65s ease;
 }
-.member-entry span{font-size:.95rem;letter-spacing:.06em;animation:member-entry-pulse 2.5s ease-in-out infinite}
-.member-entry.leaving{opacity:0;pointer-events:none}
-@keyframes member-entry-drift{to{transform:translate(4%,-4%) scale(1.12)}}
-@keyframes member-entry-pulse{50%{opacity:.48}}
+
+.member-entry:hover:not(:disabled) {
+  background: var(--entry-surface, #100a1c);
+}
+
+.member-entry:focus-visible {
+  outline: none;
+}
+
+.member-entry:focus-visible span {
+  outline: 2px solid currentColor;
+  outline-offset: 7px;
+  border-radius: 2px;
+}
+
+.member-entry-surface span {
+  font-size: .95rem;
+  font-weight: 550;
+  letter-spacing: .025em;
+}
+
+.member-entry.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
 @media(max-width:700px){
   .editor-layout{grid-template-columns:1fr}
   .editor-preview{position:static}
@@ -138,7 +167,6 @@ main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bott
 }
 @media(prefers-reduced-motion:reduce){
   .member-entry{transition:none}
-  .member-entry::before,.member-entry span{animation:none}
 }
 
 @supports ((background-clip:text) or (-webkit-background-clip:text)){

@@ -40,6 +40,7 @@
       <aside class="editor-sidebar">
         <nav aria-label="Profile editor">
           <a href="#media-settings">Photo and music</a>
+          <a href="#entry-settings">Entry screen</a>
           <a href="#profile-settings">Profile details</a>
           <a href="#section-settings">Sections</a>
           <a href="#social-settings">Verified socials</a>
@@ -97,6 +98,24 @@
                   <small id="track-help">MP3 · up to 30 MB. Plays after visitors enter.</small>
                   <button id="remove-track" type="button" hidden>Remove track</button>
                 </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="editor-group" id="entry-settings">
+            <legend>Entry screen</legend>
+            <div class="editor-panel editor-entry-panel">
+              <div class="editor-entry-controls">
+                <label for="entry-background">Background color</label>
+                <div class="editor-color-row">
+                  <input id="entry-background" type="color" value="#100a1c" aria-describedby="entry-help">
+                  <output id="entry-color-value" for="entry-background">#100a1c</output>
+                  <button type="button" id="reset-entry-color">Reset</button>
+                </div>
+                <small id="entry-help">Visitors see this screen when your profile has background music.</small>
+              </div>
+              <div class="member-entry-surface editor-entry-preview" id="entry-preview" aria-hidden="true">
+                <span>click to enter...</span>
               </div>
             </div>
           </fieldset>

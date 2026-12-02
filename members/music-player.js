@@ -1,6 +1,7 @@
 (() => {
-  function prepare(profile, url) {
+  function prepare(profile, url, entryBackground) {
     const enter = document.getElementById('enter-profile');
+    window.dimensionProfile.setEntryColor(enter, entryBackground);
     const status = document.getElementById('profile-status');
     const audio = new Audio();
     audio.crossOrigin = 'anonymous';
@@ -99,7 +100,6 @@
     nav.inert = true;
     document.body.classList.add('member-entry-active');
     enter.hidden = false;
-    enter.focus({ preventScroll: true });
     enter.addEventListener('click', () => {
       enter.classList.add('leaving');
       enter.disabled = true;

@@ -108,6 +108,7 @@ main.member-editor-page:has(#editor:not([hidden])) {
 .editor-sidebar a:is(:hover, :focus-visible),
 #editor:not(:has(:target)) .editor-sidebar a[href="#media-settings"],
 #editor:has(#media-settings:target) a[href="#media-settings"],
+#editor:has(#entry-settings:target) a[href="#entry-settings"],
 #editor:has(#profile-settings:target) a[href="#profile-settings"],
 #editor:has(#section-settings:target) a[href="#section-settings"],
 #editor:has(#social-settings:target) a[href="#social-settings"],
@@ -165,13 +166,14 @@ main.member-editor-page:has(#editor:not([hidden])) {
 
 #editor .editor-layout {
   grid-template-columns: minmax(0, 1fr) minmax(245px, 31%);
-  grid-template-areas: 'media media' 'details preview' 'sections preview' 'social preview';
+  grid-template-areas: 'media media' 'entry preview' 'details preview' 'sections preview' 'social preview';
   align-items: start;
   gap: 18px clamp(14px, 2vw, 25px);
   margin-top: 17px;
 }
 
 #media-settings { grid-area: media; }
+#entry-settings { grid-area: entry; }
 #profile-settings { grid-area: details; }
 #section-settings { grid-area: sections; }
 #social-settings { grid-area: social; }
@@ -552,7 +554,7 @@ main.member-editor-page:has(#editor:not([hidden])) {
 @media (max-width: 930px) {
   #editor .editor-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'media' 'details' 'sections' 'social' 'preview';
+    grid-template-areas: 'media' 'entry' 'details' 'sections' 'social' 'preview';
   }
 
   #editor .editor-preview {
@@ -617,5 +619,46 @@ main.member-editor-page:has(#editor:not([hidden])) {
   #editor .editor-group,
   #editor .editor-preview h3 {
     scroll-margin-top: 16px;
+  }
+}
+
+.editor-entry-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.editor-color-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#editor .editor-color-row input {
+  flex: none;
+  width: 45px;
+  min-height: 36px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.editor-color-row output {
+  color: var(--muted);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.editor-entry-preview {
+  display: grid;
+  place-items: center;
+  min-height: 100px;
+  border-radius: 9px;
+}
+
+@media (max-width: 520px) {
+  .editor-entry-panel {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
