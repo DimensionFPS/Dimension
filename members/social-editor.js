@@ -107,6 +107,9 @@
         'youtube-no-channel': 'YouTube found no channel for the account you selected. Retry with the Google account or Brand Account that owns your channel.',
         'youtube-multiple-channels': 'YouTube returned multiple channels. Retry and select the specific channel or Brand Account you want to link.',
         'youtube-lookup-failed': 'YouTube could not complete the channel lookup. Try again.',
+        'youtube-response-unreadable': 'The YouTube lookup returned a response Vortex could not read.',
+        'youtube-response-unexpected': 'The YouTube lookup returned an unexpected response without a channel list.',
+        'youtube-channel-id-missing': 'The YouTube lookup returned a channel without a valid channel ID.',
         'already-connected': 'That account is connected to another member profile.'
       };
       const message = Object.hasOwn(messages, outcome) ? messages[outcome] : 'Could not verify this account. Try again.';

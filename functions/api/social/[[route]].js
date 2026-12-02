@@ -51,9 +51,12 @@ function json(data, status = 200, extra = {}) {
 async function providerProfile(platform, token) {
   const headers = { authorization: 'Bearer ' + token };
   if (platform === 'youtube') {
-    const response = await fetch('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true', { headers, redirect: 'manual' });
+    const response = await fetch('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true', {
+      headers: { ...headers, Accept: 'application/json' },
+      redirect: 'manual'
+    });
     const data = await response.json().catch(() => null);
-    if (!response.ok) {
+    if (!response.ok || data?.error) {
       const reason = data?.error?.errors?.[0]?.reason;
       const details = data?.error?.details;
       const disabled = reason === 'accessNotConfigured' ||
@@ -66,12 +69,18 @@ async function providerProfile(platform, token) {
       }
       return { outcome, status: response.status };
     }
-    if (!Array.isArray(data?.items)) return { outcome: 'youtube-lookup-failed', status: response.status };
-    if (data.nextPageToken || data.items.length > 1) return { outcome: 'youtube-multiple-channels' };
-    if (data.items.length === 0) return { outcome: 'youtube-no-channel' };
-    const id = data.items[0]?.id;
+    if (!data || typeof data !== 'object') return { outcome: 'youtube-response-unreadable', status: response.status };
+    const { items, nextPageToken, pageInfo } = data;
+    if (nextPageToken || pageInfo?.totalResults > 1 || (Array.isArray(items) && items.length > 1)) {
+      return { outcome: 'youtube-multiple-channels' };
+    }
+    if ((items == null && pageInfo?.totalResults === 0) || (Array.isArray(items) && items.length === 0)) {
+      return { outcome: 'youtube-no-channel' };
+    }
+    if (!Array.isArray(items)) return { outcome: 'youtube-response-unexpected', status: response.status };
+    const id = items[0]?.id;
     if (typeof id !== 'string' || !/^UC[A-Za-z0-9_-]{22}$/.test(id)) {
-      return { outcome: 'youtube-lookup-failed', status: response.status };
+      return { outcome: 'youtube-channel-id-missing', status: response.status };
     }
     return { id, url: 'https://www.youtube.com/channel/' + id };
   }
