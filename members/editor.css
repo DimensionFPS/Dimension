@@ -475,16 +475,51 @@ main.member-editor-page:has(#editor:not([hidden])) {
   margin-top: 12px;
 }
 
-.editor-section-tint {
-  margin-top: 10px;
-}
-
-#editor .editor-section-tint label {
+#editor .editor-link-tint label {
   margin: 0;
 }
 
-#section-settings:has(#profile-sections:empty) .editor-section-tint {
-  display: none;
+.editor-link-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.editor-link-settings section {
+  min-width: 0;
+}
+
+.editor-link-settings h3,
+.editor-section-link-group h4 {
+  margin: 0 0 7px;
+  overflow-wrap: anywhere;
+  font-size: .9rem;
+}
+
+.editor-custom-links-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.editor-custom-links-header h3 {
+  margin: 0;
+}
+
+.editor-section-link-group {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--stroke);
+}
+
+#profile-sections:not(:empty) {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
 }
 
 .profile-section-editor {
@@ -502,19 +537,13 @@ main.member-editor-page:has(#editor:not([hidden])) {
 }
 
 .profile-section-editor-fields,
-.profile-section-links,
 .profile-section-link-list {
   display: grid;
   gap: 8px;
 }
 
-.profile-section-editor-fields,
-.profile-section-links {
+.profile-section-editor-fields {
   margin-top: 10px;
-}
-
-.profile-section-links > button {
-  justify-self: start;
 }
 
 .profile-section-link-editor {
@@ -522,7 +551,7 @@ main.member-editor-page:has(#editor:not([hidden])) {
 }
 
 .profile-section-link-editor > label {
-  flex: 1 0 min(100%, 260px);
+  flex: 1 0 min(100%, 160px);
   min-width: 0;
 }
 

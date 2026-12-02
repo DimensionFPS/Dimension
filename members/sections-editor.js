@@ -2,7 +2,11 @@
   const list = document.getElementById('profile-sections');
   const add = document.getElementById('add-profile-section');
   const maxSections = 8;
-  const maxLinks = 4;
+  const customLinks = document.getElementById('custom-links');
+  const linkGroups = document.getElementById('section-link-groups');
+  const addLink = document.getElementById('add-custom-link');
+  const sectionLinks = new Map();
+  const maxCustomLinks = 8;
 
   function button(label, onClick) {
     const element = document.createElement('button');
@@ -39,6 +43,26 @@
     add.disabled = rows.length >= maxSections;
   }
 
+  function appendLink(container, link, afterRemove) {
+    const item = document.createElement('div');
+    item.className = 'profile-section-link-editor';
+    const linkField = field('HTTPS URL', 'section-link-url', link.url, 350, 'url');
+    const removeLink = button('Remove link', () => {
+      const neighbor = item.nextElementSibling || item.previousElementSibling;
+      item.remove();
+      afterRemove();
+      (neighbor?.querySelector('input') || addLink).focus();
+      notify();
+    });
+    item.append(linkField, removeLink);
+    container.append(item);
+    return linkField.querySelector('input');
+  }
+
+  function updateAddLink() {
+    addLink.disabled = customLinks.childElementCount >= maxCustomLinks;
+  }
+
   function appendSection(section) {
     const row = document.createElement('div');
     row.className = 'profile-section-editor';
@@ -48,7 +72,11 @@
     const bodyField = field('Text', 'section-body', section.body, 1200, 'textarea');
     const titleInput = titleField.querySelector('input');
     const heading = document.createElement('h3');
-    const updateHeading = () => { heading.textContent = titleInput.value.trim() || 'New section'; };
+    const updateHeading = () => {
+      heading.textContent = titleInput.value.trim() || 'New section';
+      const group = sectionLinks.get(row);
+      if (group) group.heading.textContent = 'Links in ' + heading.textContent;
+    };
     updateHeading();
     titleInput.addEventListener('input', updateHeading);
 
@@ -71,6 +99,8 @@
     const remove = button('Remove', () => {
       const neighbor = row.nextElementSibling || row.previousElementSibling;
       row.remove();
+      sectionLinks.get(row)?.element.remove();
+      sectionLinks.delete(row);
       updateOrder();
       (neighbor?.querySelector('[name="section-title"]') || add).focus();
       notify();
@@ -87,71 +117,86 @@
     fields.className = 'profile-section-editor-fields';
     fields.append(titleField, bodyField);
 
-    const links = document.createElement('div');
-    links.className = 'profile-section-links';
-    const linkList = document.createElement('div');
-    linkList.className = 'profile-section-link-list';
-    const addLink = button('Add link', () => {
-      appendLink({}).querySelector('input').focus();
-      notify();
-    });
+    if (Array.isArray(section.links) && section.links.length) {
+      const element = document.createElement('div');
+      element.className = 'editor-section-link-group';
+      const linkHeading = document.createElement('h4');
+      const rows = document.createElement('div');
+      rows.className = 'profile-section-link-list';
+      element.append(linkHeading, rows);
+      linkGroups.append(element);
+      sectionLinks.set(row, { element, heading: linkHeading, rows });
+      updateHeading();
 
-    function appendLink(link) {
-      const item = document.createElement('div');
-      item.className = 'profile-section-link-editor';
-      const linkField = field('HTTPS URL', 'section-link-url', link.url, 350, 'url');
-      const removeLink = button('Remove link', () => {
-        item.remove();
-        addLink.disabled = false;
-        addLink.focus();
-        notify();
-      });
-      item.append(linkField, removeLink);
-      linkList.append(item);
-      addLink.disabled = linkList.children.length >= maxLinks;
-      return item;
+      for (const link of section.links) {
+        appendLink(rows, link, () => {
+          if (rows.childElementCount) return;
+          element.remove();
+          sectionLinks.delete(row);
+        });
+      }
     }
 
-    if (Array.isArray(section.links)) {
-      section.links.slice(0, maxLinks).forEach(appendLink);
-    }
-    links.append(linkList, addLink);
-    row.append(header, fields, links);
+    row.append(header, fields);
     list.append(row);
     return titleInput;
   }
 
-  function load(sections) {
+  function load(sections, links) {
     list.replaceChildren();
+    customLinks.replaceChildren();
+    linkGroups.replaceChildren();
+    sectionLinks.clear();
     if (Array.isArray(sections)) sections.slice(0, maxSections).forEach(appendSection);
+    if (Array.isArray(links)) {
+      for (const link of links.slice(0, maxCustomLinks)) appendLink(customLinks, link, updateAddLink);
+    }
     updateOrder();
+    updateAddLink();
+  }
+
+  function readLinks(container) {
+    return container ? Array.from(container.children, item => ({
+      url: item.querySelector('input').value.trim()
+    })) : [];
   }
 
   function read() {
-    return Array.from(list.children, row => ({
-      title: row.querySelector('[name="section-title"]').value.trim(),
-      body: row.querySelector('[name="section-body"]').value.trim(),
-      links: Array.from(row.querySelectorAll('.profile-section-link-editor'), item => ({
-        url: item.querySelector('[name="section-link-url"]').value.trim()
-      }))
-    }));
+    return {
+      sections: Array.from(list.children, row => ({
+        title: row.querySelector('[name="section-title"]').value.trim(),
+        body: row.querySelector('[name="section-body"]').value.trim(),
+        links: readLinks(sectionLinks.get(row)?.rows)
+      })),
+      customLinks: readLinks(customLinks)
+    };
+  }
+
+  function normalizeLinks(links, errorMessage) {
+    for (const link of links) {
+      const url = window.dimensionProfile.sectionUrl(link.url);
+      if (!url) throw new Error(errorMessage);
+      link.url = url;
+      link.label = new URL(url).hostname.slice(0, 40);
+    }
   }
 
   function readForSave() {
-    const sections = read();
-    for (const { title, body, links } of sections) {
+    const profileLinks = read();
+    for (const { title, body, links } of profileLinks.sections) {
       if (!title) throw new Error('Enter a heading for each profile section.');
-      if (!body && !links.length) throw new Error('Add text or a link to “' + title + '”.');
-      for (const link of links) {
-        const url = window.dimensionProfile.sectionUrl(link.url);
-        if (!url) throw new Error('Links in “' + title + '” need a valid HTTPS URL.');
-        link.url = url;
-        // Supply a display label for older editors that still expect one.
-        link.label = new URL(url).hostname.slice(0, 40);
-      }
+      if (!body && !links.length) throw new Error('Add text to “' + title + '” or remove that section.');
+      normalizeLinks(links, 'Links in “' + title + '” need a valid HTTPS URL.');
     }
-    return sections;
+    normalizeLinks(profileLinks.customLinks, 'Enter a valid HTTPS URL for each custom link.');
+    return profileLinks;
   }
+
+  addLink.addEventListener('click', () => {
+    appendLink(customLinks, {}, updateAddLink).focus();
+    updateAddLink();
+    notify();
+  });
 
   add.addEventListener('click', () => {
     const heading = appendSection({});

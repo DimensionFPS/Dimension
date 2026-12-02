@@ -38,6 +38,39 @@
     }
   }
 
+  function appendCustomLinks(links, customLinks) {
+    if (!Array.isArray(customLinks)) return;
+    for (const link of customLinks) {
+      const destination = sectionUrl(link?.url);
+      if (!destination) continue;
+      const { hostname, pathname } = new URL(destination);
+      const item = document.createElement('li');
+      const anchor = document.createElement('a');
+      anchor.setAttribute('aria-label', hostname + (pathname === '/' ? '' : pathname));
+      anchor.href = destination;
+      anchor.target = '_blank';
+      anchor.rel = 'ugc noopener noreferrer';
+
+      const initial = document.createElement('span');
+      initial.setAttribute('aria-hidden', 'true');
+      initial.textContent = hostname.replace(/^www[.]/, '').charAt(0).toUpperCase();
+      const favicon = new Image(18, 18);
+      favicon.alt = '';
+      favicon.loading = 'lazy';
+      favicon.decoding = 'async';
+      favicon.referrerPolicy = 'no-referrer';
+      favicon.addEventListener('load', () => {
+        favicon.classList.add('loaded');
+        initial.hidden = true;
+      }, { once: true });
+      favicon.addEventListener('error', () => favicon.remove(), { once: true });
+      favicon.src = 'https://icons.duckduckgo.com/ip3/' + encodeURIComponent(hostname) + '.ico';
+      anchor.append(initial, favicon);
+      item.append(anchor);
+      links.append(item);
+    }
+  }
+
   function renderSection(section) {
     if (typeof section?.title !== 'string' || !section.title.trim()) return null;
     const content = document.createElement('section');
@@ -52,40 +85,10 @@
       content.append(body);
     }
 
-    if (Array.isArray(section.links)) {
-      const links = document.createElement('ul');
-      links.className = 'member-section-links';
-      for (const link of section.links) {
-        const destination = sectionUrl(link?.url);
-        if (!destination) continue;
-        const { hostname, pathname } = new URL(destination);
-        const item = document.createElement('li');
-        const anchor = document.createElement('a');
-        anchor.setAttribute('aria-label', hostname + (pathname === '/' ? '' : pathname));
-        anchor.href = destination;
-        anchor.target = '_blank';
-        anchor.rel = 'ugc noopener noreferrer';
-
-        const initial = document.createElement('span');
-        initial.setAttribute('aria-hidden', 'true');
-        initial.textContent = hostname.replace(/^www[.]/, '').charAt(0).toUpperCase();
-        const favicon = new Image(24, 24);
-        favicon.alt = '';
-        favicon.loading = 'lazy';
-        favicon.decoding = 'async';
-        favicon.referrerPolicy = 'no-referrer';
-        favicon.addEventListener('load', () => {
-          favicon.classList.add('loaded');
-          initial.hidden = true;
-        }, { once: true });
-        favicon.addEventListener('error', () => favicon.remove(), { once: true });
-        favicon.src = 'https://icons.duckduckgo.com/ip3/' + encodeURIComponent(hostname) + '.ico';
-        anchor.append(initial, favicon);
-        item.append(anchor);
-        links.append(item);
-      }
-      if (links.childElementCount) content.append(links);
-    }
+    const links = document.createElement('ul');
+    links.className = 'member-links member-section-links';
+    appendCustomLinks(links, section.links);
+    if (links.childElementCount) content.append(links);
 
     return content.childElementCount > 1 ? content : null;
   }
@@ -112,7 +115,7 @@
     title.textContent = profile.name;
     header.append(title);
 
-    const links = document.createElement('div');
+    const links = document.createElement('ul');
     links.className = 'member-links';
     const { platforms, icon, href } = window.dimensionSocialIcons;
     for (const [platform, { label }] of Object.entries(platforms)) {
@@ -125,8 +128,11 @@
       anchor.setAttribute('aria-label', label);
       anchor.title = label;
       anchor.append(icon(platform));
-      links.append(anchor);
+      const item = document.createElement('li');
+      item.append(anchor);
+      links.append(item);
     }
+    appendCustomLinks(links, profile.customLinks);
     if (links.childElementCount) header.append(links);
     container.replaceChildren(header);
 

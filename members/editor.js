@@ -78,7 +78,7 @@
       if (!openingAnimation.value) openingAnimation.value = 'fade';
       updateEntryPreview();
       sectionIconColor.value = data?.draft.sectionIconColor || sectionIconColor.defaultValue;
-      sectionsEditor.load(data?.draft.sections);
+      sectionsEditor.load(data?.draft.sections, data?.draft.customLinks);
       updateLinks(data);
       updateTrackPicker();
       status.textContent = '';
@@ -98,9 +98,9 @@
     if (!form.reportValidity()) return null;
     const avatar = state.removeAvatar ? null : state.profile?.draft.avatar || null;
     const track = state.removeTrack ? null : state.profile?.draft.track || null;
-    const sections = sectionsEditor.readForSave();
+    const { sections, customLinks } = sectionsEditor.readForSave();
     return {
-      name: displayName.value.trim(), bio: bio.value.trim(), avatar, track, sections,
+      name: displayName.value.trim(), bio: bio.value.trim(), avatar, track, sections, customLinks,
       entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
       sectionIconColor: sectionIconColor.value
     };
@@ -203,7 +203,7 @@
       name: displayName.value.trim() || 'Your display name',
       bio: bio.value.trim(),
       connections: state.connections,
-      sections: sectionsEditor.read(),
+      ...sectionsEditor.read(),
       sectionIconColor: sectionIconColor.value
     }, avatarUrl);
   }
