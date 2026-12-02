@@ -12,6 +12,11 @@
   const trackInput = document.getElementById('track');
   const removeTrack = document.getElementById('remove-track');
   const removePhoto = document.getElementById('remove-avatar');
+  const photoThumbnail = document.getElementById('avatar-thumbnail');
+  const photoStatus = document.getElementById('avatar-status');
+  const photoAction = document.getElementById('avatar-action');
+  const trackStatus = document.getElementById('track-status');
+  const trackAction = document.getElementById('track-action');
   const sectionsEditor = window.dimensionSectionsEditor;
   const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   let state = null;
@@ -34,6 +39,8 @@
     if (savedPhotoUrl) URL.revokeObjectURL(savedPhotoUrl);
     savedPhotoUrl = null;
     photoRequest++;
+    updatePhotoPicker(null);
+    updateTrackPicker();
   }
 
   function updateLinks(profile) {
@@ -59,8 +66,7 @@
       }
       sectionsEditor.load(data?.draft.sections);
       updateLinks(data);
-      removePhoto.hidden = !data?.draft.avatar;
-      removeTrack.hidden = !data?.draft.track;
+      updateTrackPicker();
       status.textContent = '';
       editor.hidden = false;
       refreshSavedPhoto(current);
@@ -93,7 +99,6 @@
   fileInput.addEventListener('change', () => {
     if (!state) return;
     if (fileInput.files.length) state.removeAvatar = false;
-    removePhoto.hidden = !fileInput.files.length && !state.profile?.draft.avatar;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null;
     try {
@@ -108,14 +113,14 @@
   trackInput.addEventListener('change', () => {
     if (!state) return;
     if (trackInput.files.length) state.removeTrack = false;
-    removeTrack.hidden = !trackInput.files.length && !state.profile?.draft.track;
+    updateTrackPicker();
   });
 
   removeTrack.addEventListener('click', () => {
     if (!state) return;
     state.removeTrack = true;
     trackInput.value = '';
-    removeTrack.hidden = true;
+    updateTrackPicker();
     status.textContent = 'Track marked for removal. Save your draft or publish when ready.';
   });
 
@@ -123,21 +128,43 @@
     if (!state) return;
     state.removeAvatar = true;
     fileInput.value = '';
-    removePhoto.hidden = true;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null;
     renderPreview();
     status.textContent = 'Photo marked for removal. Save your draft or publish when ready.';
   });
 
+  function updatePhotoPicker(url) {
+    const selected = fileInput.files[0];
+    const saved = state?.profile?.draft.avatar;
+    const hasPhoto = !state?.removeAvatar && Boolean(selected || saved);
+    photoThumbnail.hidden = !url;
+    if (!url) photoThumbnail.removeAttribute('src');
+    else if (photoThumbnail.getAttribute('src') !== url) photoThumbnail.src = url;
+    const label = selected?.name || (hasPhoto ? 'Current photo' : 'No photo selected');
+    if (photoStatus.textContent !== label) photoStatus.textContent = label;
+    photoAction.textContent = hasPhoto ? 'Replace photo' : 'Choose photo';
+    removePhoto.hidden = !hasPhoto;
+  }
+
+  function updateTrackPicker() {
+    const selected = trackInput.files[0];
+    const hasTrack = !state?.removeTrack && Boolean(selected || state?.profile?.draft.track);
+    trackStatus.textContent = selected?.name || (hasTrack ? 'MP3 uploaded' : 'No track selected');
+    trackAction.textContent = hasTrack ? 'Replace MP3' : 'Choose MP3';
+    removeTrack.hidden = !hasTrack;
+  }
+
   function renderPreview() {
     if (!state) return;
+    const avatarUrl = state.removeAvatar ? null : previewUrl || savedPhotoUrl;
+    updatePhotoPicker(avatarUrl);
     window.dimensionProfile.render(preview, {
       name: displayName.value.trim() || 'Your display name',
       bio: bio.value.trim(),
       connections: state.connections,
       sections: sectionsEditor.read()
-    }, state.removeAvatar ? null : previewUrl || savedPhotoUrl);
+    }, avatarUrl);
   }
 
   async function refreshSavedPhoto(current) {
@@ -209,13 +236,12 @@
       if (action !== 'unpublish') {
         current.removeAvatar = false;
         fileInput.value = '';
-        removePhoto.hidden = !data?.draft.avatar;
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = null;
         refreshSavedPhoto(current);
         current.removeTrack = false;
         trackInput.value = '';
-        removeTrack.hidden = !data?.draft.track;
+        updateTrackPicker();
       }
       if (data) username.value = data.username;
       updateLinks(data);

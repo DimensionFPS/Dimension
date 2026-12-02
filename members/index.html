@@ -64,16 +64,39 @@
             <legend>Photo and music</legend>
             <div class="editor-panel editor-media-grid">
               <div class="editor-upload">
-                <label for="avatar">Profile photo</label>
-                <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-help">
-                <small id="avatar-help">JPG, PNG, or WebP · up to 5 MB</small>
-                <button id="remove-avatar" type="button" hidden>Remove photo</button>
+                <label class="editor-media-picker">
+                  <span class="editor-media-art" aria-hidden="true">
+                    <span class="editor-media-symbol">+</span>
+                    <img id="avatar-thumbnail" alt="" hidden>
+                  </span>
+                  <span class="editor-media-copy">
+                    <span class="editor-media-title">Profile photo</span>
+                    <span class="editor-media-status" id="avatar-status" aria-live="polite">No photo uploaded</span>
+                    <span class="editor-media-action" id="avatar-action" aria-hidden="true">Choose photo</span>
+                  </span>
+                  <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Profile photo" aria-describedby="avatar-status avatar-help">
+                </label>
+                <div class="editor-media-footer">
+                  <small id="avatar-help">JPG, PNG, or WebP · up to 5 MB</small>
+                  <button id="remove-avatar" type="button" hidden>Remove photo</button>
+                </div>
               </div>
               <div class="editor-upload">
-                <label for="track">Background music</label>
-                <input id="track" type="file" accept=".mp3,audio/mpeg" aria-describedby="track-help">
-                <small id="track-help">MP3 · up to 30 MB. Plays after visitors enter.</small>
-                <button id="remove-track" type="button" hidden>Remove track</button>
+                <label class="editor-media-picker">
+                  <span class="editor-media-art editor-media-art-music" aria-hidden="true">
+                    <span class="editor-media-symbol">♫</span>
+                  </span>
+                  <span class="editor-media-copy">
+                    <span class="editor-media-title">Background music</span>
+                    <span class="editor-media-status" id="track-status" aria-live="polite">No track uploaded</span>
+                    <span class="editor-media-action" id="track-action" aria-hidden="true">Choose MP3</span>
+                  </span>
+                  <input id="track" type="file" accept=".mp3,audio/mpeg" aria-label="Background music" aria-describedby="track-status track-help">
+                </label>
+                <div class="editor-media-footer">
+                  <small id="track-help">MP3 · up to 30 MB. Plays after visitors enter.</small>
+                  <button id="remove-track" type="button" hidden>Remove track</button>
+                </div>
               </div>
             </div>
           </fieldset>
