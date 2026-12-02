@@ -12,6 +12,7 @@
   const trackInput = document.getElementById('track');
   const removeTrack = document.getElementById('remove-track');
   const removePhoto = document.getElementById('remove-avatar');
+  const sectionsEditor = window.dimensionSectionsEditor;
   const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   let state = null;
   let previewUrl = null;
@@ -26,6 +27,7 @@
     publicLink.hidden = true;
     unpublish.hidden = true;
     form.reset();
+    sectionsEditor.load([]);
     username.readOnly = false;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null;
@@ -55,6 +57,7 @@
         displayName.value = data.draft.name;
         bio.value = data.draft.bio;
       }
+      sectionsEditor.load(data?.draft.sections);
       updateLinks(data);
       removePhoto.hidden = !data?.draft.avatar;
       removeTrack.hidden = !data?.draft.track;
@@ -75,7 +78,8 @@
     if (!form.reportValidity()) return null;
     const avatar = state.removeAvatar ? null : state.profile?.draft.avatar || null;
     const track = state.removeTrack ? null : state.profile?.draft.track || null;
-    return { name: displayName.value.trim(), bio: bio.value.trim(), avatar, track };
+    const sections = sectionsEditor.readForSave();
+    return { name: displayName.value.trim(), bio: bio.value.trim(), avatar, track, sections };
   }
 
   function selectedPhoto() {
@@ -131,7 +135,8 @@
     window.dimensionProfile.render(preview, {
       name: displayName.value.trim() || 'Your display name',
       bio: bio.value.trim(),
-      connections: state.connections
+      connections: state.connections,
+      sections: sectionsEditor.read()
     }, state.removeAvatar ? null : previewUrl || savedPhotoUrl);
   }
 

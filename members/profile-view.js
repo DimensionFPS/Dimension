@@ -1,4 +1,50 @@
 (() => {
+  function sectionUrl(value) {
+    if (typeof value !== 'string' || !/^https:\/\/[^/]/.test(value) || /[\s\\\u0000-\u001f\u007f]/.test(value)) return null;
+    try {
+      const url = new URL(value);
+      const hostname = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
+      return hostname.test(url.hostname) && !url.username && !url.password && url.href.length <= 350 ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function renderSection(section) {
+    if (typeof section?.title !== 'string' || !section.title.trim()) return null;
+    const content = document.createElement('section');
+    content.className = 'member-profile-section';
+    const heading = document.createElement('h2');
+    heading.textContent = section.title;
+    content.append(heading);
+
+    if (typeof section.body === 'string' && section.body.trim()) {
+      const body = document.createElement('p');
+      body.textContent = section.body;
+      content.append(body);
+    }
+
+    if (Array.isArray(section.links)) {
+      const links = document.createElement('ul');
+      links.className = 'member-section-links';
+      for (const link of section.links) {
+        const destination = sectionUrl(link?.url);
+        if (!destination || typeof link.label !== 'string' || !link.label.trim()) continue;
+        const item = document.createElement('li');
+        const anchor = document.createElement('a');
+        anchor.textContent = link.label;
+        anchor.href = destination;
+        anchor.target = '_blank';
+        anchor.rel = 'ugc noopener noreferrer';
+        item.append(anchor);
+        links.append(item);
+      }
+      if (links.childElementCount) content.append(links);
+    }
+
+    return content.childElementCount > 1 ? content : null;
+  }
+
   function render(container, profile, avatarUrl) {
     const header = document.createElement('div');
     header.className = 'member-profile-header';
@@ -42,6 +88,12 @@
       about.append(heading, bio);
       container.append(about);
     }
+    if (Array.isArray(profile.sections)) {
+      for (const section of profile.sections) {
+        const content = renderSection(section);
+        if (content) container.append(content);
+      }
+    }
     container.hidden = false;
   }
 
@@ -51,5 +103,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, loadAvatar };
+  window.dimensionProfile = { render, loadAvatar, sectionUrl };
 })();

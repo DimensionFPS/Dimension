@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -42,16 +42,27 @@ try {
   await readFile(join(stage, 'index.html'));
 
   const members = join(stage, 'members');
-  const socialEditor = await readFile(join(members, 'social-editor.js'));
-  const socialEditorHash = createHash('sha256').update(socialEditor).digest('hex').slice(0, 12);
-  const versionedSocialEditor = 'social-editor.' + socialEditorHash + '.js';
-  await writeFile(join(members, versionedSocialEditor), socialEditor);
-  const membersPage = join(members, 'index.html');
-  const membersHtml = await readFile(membersPage, 'utf8');
-  await writeFile(membersPage, membersHtml.replace(
-    'src="/members/social-editor.js"',
-    'src="/members/' + versionedSocialEditor + '"'
-  ));
+  const versionedAssets = new Map();
+  const pageAssets = {
+    'index.html': ['members.css', 'editor.css', 'profile-view.js', 'social-editor.js', 'sections-editor.js', 'editor.js'],
+    'profile.html': ['members.css', 'profile-view.js']
+  };
+  for (const [page, assets] of Object.entries(pageAssets)) {
+    const path = join(members, page);
+    let html = await readFile(path, 'utf8');
+    for (const asset of assets) {
+      if (!versionedAssets.has(asset)) {
+        const contents = await readFile(join(members, asset));
+        const hash = createHash('sha256').update(contents).digest('hex').slice(0, 12);
+        const extension = extname(asset);
+        const versioned = asset.slice(0, -extension.length) + '.' + hash + extension;
+        await writeFile(join(members, versioned), contents);
+        versionedAssets.set(asset, versioned);
+      }
+      html = html.replace('/members/' + asset + '"', '/members/' + versionedAssets.get(asset) + '"');
+    }
+    await writeFile(path, html);
+  }
 
   const config = url ? { url, publishableKey } : null;
   await writeFile(join(stage, 'members', 'config.js'), 'window.dimensionMembersConfig = ' + JSON.stringify(config) + ';\n');

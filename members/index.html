@@ -14,6 +14,7 @@
   <script defer src="/members/social-editor.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
   <script defer src="/members/music-upload.js"></script>
+  <script defer src="/members/sections-editor.js"></script>
   <script defer src="/members/editor.js"></script>
   <script defer src="/members/sign-in.js"></script>
 </head>
@@ -40,78 +41,91 @@
         <nav aria-label="Profile editor">
           <a href="#media-settings">Photo and music</a>
           <a href="#profile-settings">Profile details</a>
+          <a href="#section-settings">Sections</a>
           <a href="#social-settings">Verified socials</a>
           <a href="#preview-title">Live preview</a>
         </nav>
       </aside>
 
-      <div class="editor-workspace">
-        <h2 id="editor-title">Customize profile</h2>
+      <form id="profile-form" class="editor-workspace">
+        <div class="editor-toolbar">
+          <h2 id="editor-title">Customize profile</h2>
+          <div class="member-actions">
+            <a id="public-profile-link" target="_blank" rel="noopener" hidden>View public profile</a>
+            <button type="button" id="unpublish-profile" hidden>Unpublish</button>
+            <button type="submit" value="draft">Save draft</button>
+            <button type="submit" value="publish">Publish</button>
+          </div>
+          <p id="editor-status" role="status"></p>
+        </div>
+
         <div class="editor-layout">
-          <form id="profile-form">
-            <fieldset class="editor-group" id="media-settings">
-              <legend>Photo and music</legend>
-              <div class="editor-media-grid">
-                <div class="editor-upload">
-                  <label for="avatar">Profile photo</label>
-                  <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-help">
-                  <small id="avatar-help">JPG, PNG, or WebP · up to 5 MB</small>
-                  <button id="remove-avatar" type="button" hidden>Remove photo</button>
-                </div>
-                <div class="editor-upload">
-                  <label for="track">Background music</label>
-                  <input id="track" type="file" accept=".mp3,audio/mpeg" aria-describedby="track-help">
-                  <small id="track-help">MP3 · up to 30 MB. Plays after visitors enter.</small>
-                  <button id="remove-track" type="button" hidden>Remove track</button>
-                </div>
+          <fieldset class="editor-group" id="media-settings">
+            <legend>Photo and music</legend>
+            <div class="editor-panel editor-media-grid">
+              <div class="editor-upload">
+                <label for="avatar">Profile photo</label>
+                <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-help">
+                <small id="avatar-help">JPG, PNG, or WebP · up to 5 MB</small>
+                <button id="remove-avatar" type="button" hidden>Remove photo</button>
               </div>
-            </fieldset>
-
-            <fieldset class="editor-group" id="profile-settings">
-              <legend>Profile details</legend>
-              <div class="editor-fields">
-                <div>
-                  <label for="display-name">Display name</label>
-                  <input id="display-name" name="display-name" maxlength="64" required>
-                </div>
-                <div>
-                  <label for="username">Username</label>
-                  <div class="editor-username">
-                    <span aria-hidden="true">/u/</span>
-                    <input id="username" name="username" maxlength="24" pattern="[a-z0-9][a-z0-9_\-]{2,23}" autocapitalize="none" spellcheck="false" aria-describedby="username-help" required>
-                  </div>
-                  <small id="username-help">Your profile URL stays fixed after the first save.</small>
-                </div>
-                <div class="editor-bio">
-                  <label for="bio">About me</label>
-                  <textarea id="bio" name="bio" rows="4" maxlength="1200"></textarea>
-                </div>
+              <div class="editor-upload">
+                <label for="track">Background music</label>
+                <input id="track" type="file" accept=".mp3,audio/mpeg" aria-describedby="track-help">
+                <small id="track-help">MP3 · up to 30 MB. Plays after visitors enter.</small>
+                <button id="remove-track" type="button" hidden>Remove track</button>
               </div>
-            </fieldset>
+            </div>
+          </fieldset>
 
-            <fieldset class="editor-group" id="social-settings">
-              <legend>Verified socials</legend>
+          <fieldset class="editor-group" id="profile-settings">
+            <legend>Profile details</legend>
+            <div class="editor-panel editor-fields">
+              <div>
+                <label for="display-name">Display name</label>
+                <input id="display-name" name="display-name" maxlength="64" required>
+              </div>
+              <div>
+                <label for="username">Username</label>
+                <div class="editor-username">
+                  <span aria-hidden="true">/u/</span>
+                  <input id="username" name="username" maxlength="24" pattern="[a-z0-9][a-z0-9_\-]{2,23}" autocapitalize="none" spellcheck="false" aria-describedby="username-help" required>
+                </div>
+                <small id="username-help">Your profile URL stays fixed after the first save.</small>
+              </div>
+              <div class="editor-bio">
+                <label for="bio">About me</label>
+                <textarea id="bio" name="bio" rows="3" maxlength="1200"></textarea>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="editor-group" id="section-settings" aria-describedby="section-settings-help">
+            <legend>Sections</legend>
+            <div class="editor-panel">
+              <div class="editor-section-toolbar">
+                <p id="section-settings-help">Add headings, text, and links below your bio.</p>
+                <button id="add-profile-section" type="button">Add section</button>
+              </div>
+              <div id="profile-sections"></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="editor-group" id="social-settings">
+            <legend>Verified socials</legend>
+            <div class="editor-panel">
               <p class="connection-help">Connections update your published profile immediately. Save your draft before connecting YouTube or TikTok.</p>
               <div id="social-connections" class="connection-list"></div>
               <p id="connection-status" role="status"></p>
-            </fieldset>
-
-            <div class="editor-save">
-              <p id="editor-status" role="status"></p>
-              <div class="member-actions">
-                <a id="public-profile-link" target="_blank" rel="noopener" hidden>View public profile</a>
-                <button type="button" id="unpublish-profile" hidden>Unpublish</button>
-                <button type="submit" value="draft">Save draft</button>
-                <button type="submit" value="publish">Publish</button>
-              </div>
             </div>
-          </form>
+          </fieldset>
+
           <aside class="editor-preview" aria-labelledby="preview-title">
             <h3 id="preview-title">Private live preview</h3>
             <article id="profile-preview" class="member-profile" aria-label="Profile preview"></article>
           </aside>
         </div>
-      </div>
+      </form>
     </section>
     <section class="member-app-info" aria-labelledby="youtube-use">
       <h2 id="youtube-use">How Vortex uses YouTube</h2>
