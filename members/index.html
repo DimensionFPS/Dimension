@@ -6,6 +6,7 @@
   <meta name="description" content="Vortex is an invite-only member profile and link-sharing app. Create a public profile and connect the social accounts you want to share.">
   <title>Vortex | Member Profiles</title>
   <link rel="stylesheet" href="/members/members.css">
+  <link rel="stylesheet" href="/members/editor.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
   <script defer src="/members/config.js"></script>
   <script defer src="/members/social-icons.js"></script>
@@ -34,52 +35,82 @@
       </div>
     </section>
     <section id="editor" class="member-editor" hidden aria-labelledby="editor-title">
-      <h2 id="editor-title">Your profile</h2>
-      <div class="editor-layout">
-        <form id="profile-form">
-          <fieldset class="editor-group">
-            <legend>Profile details</legend>
-          <label for="username">Username</label>
-          <input id="username" name="username" maxlength="24" pattern="[a-z0-9][a-z0-9_\-]{2,23}" autocapitalize="none" spellcheck="false" required>
-          <small>Your link will be /u/username. The username stays fixed after your first save.</small>
-          <label for="display-name">Display name</label>
-          <input id="display-name" name="display-name" maxlength="64" required>
-          <label for="bio">About me</label>
-          <textarea id="bio" name="bio" rows="5" maxlength="1200"></textarea>
 
-          </fieldset>
-          <fieldset class="editor-group">
-            <legend>Photo and music</legend>
-          <label for="avatar">Profile photo</label>
-          <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp">
-          <small>JPG, PNG, or WebP up to 5 MB.</small>
-          <button id="remove-avatar" type="button" hidden>Remove photo</button>
+      <aside class="editor-sidebar">
+        <nav aria-label="Profile editor">
+          <a href="#media-settings">Photo and music</a>
+          <a href="#profile-settings">Profile details</a>
+          <a href="#social-settings">Verified socials</a>
+          <a href="#preview-title">Live preview</a>
+        </nav>
+      </aside>
 
-          <label for="track">Background music</label>
-          <input id="track" type="file" accept=".mp3,audio/mpeg">
-          <small>One MP3 up to 30 MB. Music begins when visitors click to enter.</small>
-          <button id="remove-track" type="button" hidden>Remove track</button>
+      <div class="editor-workspace">
+        <h2 id="editor-title">Customize profile</h2>
+        <div class="editor-layout">
+          <form id="profile-form">
+            <fieldset class="editor-group" id="media-settings">
+              <legend>Photo and music</legend>
+              <div class="editor-media-grid">
+                <div class="editor-upload">
+                  <label for="avatar">Profile photo</label>
+                  <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-help">
+                  <small id="avatar-help">JPG, PNG, or WebP · up to 5 MB</small>
+                  <button id="remove-avatar" type="button" hidden>Remove photo</button>
+                </div>
+                <div class="editor-upload">
+                  <label for="track">Background music</label>
+                  <input id="track" type="file" accept=".mp3,audio/mpeg" aria-describedby="track-help">
+                  <small id="track-help">MP3 · up to 30 MB. Plays after visitors enter.</small>
+                  <button id="remove-track" type="button" hidden>Remove track</button>
+                </div>
+              </div>
+            </fieldset>
 
-          </fieldset>
-          <fieldset class="editor-group">
-            <legend>Verified socials</legend>
-            <p class="connection-help">Connect your accounts to show their icons. Changes appear on your published profile right away. Save your draft before leaving to connect YouTube or TikTok.</p>
-            <div id="social-connections" class="connection-list"></div>
-            <p id="connection-status" role="status"></p>
-          </fieldset>
+            <fieldset class="editor-group" id="profile-settings">
+              <legend>Profile details</legend>
+              <div class="editor-fields">
+                <div>
+                  <label for="display-name">Display name</label>
+                  <input id="display-name" name="display-name" maxlength="64" required>
+                </div>
+                <div>
+                  <label for="username">Username</label>
+                  <div class="editor-username">
+                    <span aria-hidden="true">/u/</span>
+                    <input id="username" name="username" maxlength="24" pattern="[a-z0-9][a-z0-9_\-]{2,23}" autocapitalize="none" spellcheck="false" aria-describedby="username-help" required>
+                  </div>
+                  <small id="username-help">Your profile URL stays fixed after the first save.</small>
+                </div>
+                <div class="editor-bio">
+                  <label for="bio">About me</label>
+                  <textarea id="bio" name="bio" rows="4" maxlength="1200"></textarea>
+                </div>
+              </div>
+            </fieldset>
 
-          <div class="member-actions">
-             <button type="submit" value="draft">Save draft</button>
-            <button type="submit" value="publish">Publish</button>
-            <button type="button" id="unpublish-profile" hidden>Unpublish</button>
-            <a id="public-profile-link" target="_blank" rel="noopener" hidden>Open public profile</a>
-          </div>
-          <p id="editor-status" role="status"></p>
-        </form>
-        <aside class="editor-preview" aria-labelledby="preview-title">
-          <h3 id="preview-title">Private preview</h3>
-          <article id="profile-preview" class="member-profile" aria-label="Profile preview"></article>
-        </aside>
+            <fieldset class="editor-group" id="social-settings">
+              <legend>Verified socials</legend>
+              <p class="connection-help">Connections update your published profile immediately. Save your draft before connecting YouTube or TikTok.</p>
+              <div id="social-connections" class="connection-list"></div>
+              <p id="connection-status" role="status"></p>
+            </fieldset>
+
+            <div class="editor-save">
+              <p id="editor-status" role="status"></p>
+              <div class="member-actions">
+                <a id="public-profile-link" target="_blank" rel="noopener" hidden>View public profile</a>
+                <button type="button" id="unpublish-profile" hidden>Unpublish</button>
+                <button type="submit" value="draft">Save draft</button>
+                <button type="submit" value="publish">Publish</button>
+              </div>
+            </div>
+          </form>
+          <aside class="editor-preview" aria-labelledby="preview-title">
+            <h3 id="preview-title">Private live preview</h3>
+            <article id="profile-preview" class="member-profile" aria-label="Profile preview"></article>
+          </aside>
+        </div>
       </div>
     </section>
     <section class="member-app-info" aria-labelledby="youtube-use">

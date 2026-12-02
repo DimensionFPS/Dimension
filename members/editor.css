@@ -1,0 +1,322 @@
+/* The signed-in workspace uses its own palette and layout. */
+body:has(#editor:not([hidden])) {
+  background: #0c0d12;
+  color: #f3f2fa;
+}
+
+body:has(#editor:not([hidden])) .member-nav {
+  padding-block: 18px;
+  padding-inline: clamp(20px, 4vw, 56px);
+  border-bottom: 1px solid #242532;
+  background: #12131b;
+}
+
+main.member-editor-page:has(#editor:not([hidden])) {
+  max-width: 1540px;
+  margin-top: 18px;
+  padding-inline: clamp(16px, 4vw, 56px);
+}
+
+.member-editor-page:has(#editor:not([hidden])) .member-access {
+  gap: 12px;
+  padding: 0 0 16px;
+  border: 0;
+  border-bottom: 1px solid #242532;
+  border-radius: 0;
+  background: transparent;
+}
+
+.member-editor-page:has(#editor:not([hidden])) .member-access h1 {
+  display: none;
+}
+
+.member-editor-page:has(#editor:not([hidden])) #status {
+  margin: 0;
+  min-height: 0;
+  color: #acaabe;
+  font-size: .875rem;
+}
+
+#editor {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(22px, 3.2vw, 48px);
+  margin: 26px 0 0;
+}
+
+.editor-sidebar {
+  position: sticky;
+  top: 22px;
+  padding: 8px;
+  border: 1px solid #282938;
+  border-radius: 16px;
+  background: #151620;
+}
+
+.editor-sidebar nav {
+  display: grid;
+  gap: 3px;
+}
+
+.editor-sidebar a {
+  display: block;
+  padding: 10px 13px;
+  border-radius: 9px;
+  color: #c5c4d5;
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.editor-sidebar a:hover,
+.editor-sidebar a:focus-visible {
+  background: #25223a;
+  color: #e2d8ff;
+}
+
+.editor-workspace {
+  min-width: 0;
+}
+
+#editor-title {
+  margin: 0 0 20px;
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+#editor .editor-layout {
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  gap: clamp(16px, 2vw, 26px);
+}
+
+#editor .editor-group {
+  min-width: 0;
+  margin: 0 0 17px;
+  padding: 13px clamp(13px, 2vw, 23px) 20px;
+  border: 1px solid #292a39;
+  border-radius: 16px;
+  background: #161722;
+  scroll-margin-top: 20px;
+}
+
+#editor .editor-group legend {
+  padding-inline: 6px;
+  font-size: 1rem;
+  font-weight: 680;
+  letter-spacing: -.012em;
+}
+
+.editor-media-grid,
+.editor-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.editor-upload {
+  min-width: 0;
+  padding: 12px;
+  border: 1px dashed #413d56;
+  border-radius: 11px;
+  background: #12131c;
+}
+
+#editor label {
+  margin: 0 0 6px;
+  font-size: .9rem;
+}
+
+#editor input,
+#editor textarea {
+  min-height: 43px;
+  padding: 8px 11px;
+  border-color: #373748;
+  border-radius: 9px;
+  background: #0e0f16;
+  font-size: .9rem;
+}
+
+#editor input:focus,
+#editor textarea:focus {
+  border-color: #a68bea;
+}
+
+#editor textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+
+#editor input[type=file] {
+  font-size: .78rem;
+}
+
+#editor input::file-selector-button {
+  margin-inline-end: 8px;
+  border-color: #4d4369;
+  background: #2b2540;
+}
+
+#editor small {
+  color: #aaa8bd;
+  font-size: .76rem;
+}
+
+.editor-bio {
+  grid-column: 1 / -1;
+}
+
+.editor-username {
+  position: relative;
+}
+
+.editor-username span {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 11px;
+  transform: translateY(-50%);
+  color: #a9a5bd;
+  font-size: .875rem;
+  pointer-events: none;
+}
+
+#editor .editor-username input {
+  padding-inline-start: 34px;
+}
+
+#editor .editor-username input:read-only {
+  color: #b9b6ca;
+}
+
+:where(.member-editor-page:has(#editor:not([hidden]))) button {
+  min-height: 39px;
+  padding: 6px 13px;
+  border: 1px solid #423d56;
+  border-radius: 9px;
+  background: #222130;
+  color: #f0edf9;
+  font-size: .85rem;
+}
+
+:where(.member-editor-page:has(#editor:not([hidden]))) button:hover:not(:disabled) {
+  background: #2d2940;
+}
+
+#editor .connection-row {
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border: 1px solid #2c2d3d;
+  border-radius: 9px;
+  background: #11121a;
+}
+
+#editor .connection-platform {
+  font-size: .875rem;
+}
+
+#editor .connection-row button {
+  min-height: 33px;
+  font-size: .8rem;
+}
+
+.editor-save {
+  padding: 11px;
+  border: 1px solid #2d2e3d;
+  border-radius: 13px;
+  background: #181925;
+}
+
+#editor .member-actions {
+  justify-content: flex-end;
+  padding: 0;
+}
+
+#editor .member-actions a {
+  margin-inline-end: auto;
+  font-size: .85rem;
+}
+
+#editor button[value=publish] {
+  border-color: #c4adff;
+  background: #c4adff;
+  color: #1d1230;
+}
+
+#editor button[value=publish]:hover:not(:disabled) {
+  background: #dacaff;
+}
+
+#editor-status {
+  margin: 0 0 8px;
+  font-size: .85rem;
+}
+
+#editor-status:empty {
+  display: none;
+}
+
+#editor .editor-preview {
+  top: 22px;
+  border-color: #34314a;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 0%, #29213d, #12131d 70%);
+}
+
+#editor .editor-preview h3 {
+  padding: 12px 16px;
+  border-color: #34314a;
+  background: #181925;
+  color: #d9d4e9;
+}
+
+#editor #profile-preview {
+  min-height: 285px;
+  padding: 46px 21px 30px;
+}
+
+#editor .member-about h2 {
+  font-size: 1rem;
+}
+
+@media (max-width: 1050px) {
+  #editor {
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 18px;
+  }
+  #editor .editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #editor .editor-preview {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  #editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editor-sidebar {
+    position: static;
+  }
+  .editor-sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .editor-sidebar a {
+    padding: 7px 9px;
+    font-size: .8rem;
+  }
+  .member-editor-page:has(#editor:not([hidden])) .member-access {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+@media (max-width: 540px) {
+  .editor-fields,
+  .editor-media-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
