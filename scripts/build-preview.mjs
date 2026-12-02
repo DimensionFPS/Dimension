@@ -51,6 +51,13 @@ try {
     const path = join(members, page);
     let html = await readFile(path, 'utf8');
     for (const asset of assets) {
+      if (asset.endsWith('.css')) {
+        const link = '<link rel="stylesheet" href="/members/' + asset + '">';
+        const css = await readFile(join(members, asset), 'utf8');
+        html = html.replace(link, () => '<style>\n' + css.trimEnd() + '\n  </style>');
+        continue;
+      }
+
       if (!versionedAssets.has(asset)) {
         const contents = await readFile(join(members, asset));
         const hash = createHash('sha256').update(contents).digest('hex').slice(0, 12);
