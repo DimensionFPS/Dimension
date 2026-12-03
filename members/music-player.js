@@ -1,5 +1,5 @@
 (() => {
-  function prepare(profile, url, entryBackground, openingAnimation) {
+  function prepare(profile, url, entryBackground, openingAnimation, openFragment) {
     const enter = document.getElementById('enter-profile');
     window.dimensionProfile.setEntryColor(enter, entryBackground);
     const status = document.getElementById('profile-status');
@@ -53,48 +53,66 @@
     }
 
     function visualize() {
-      const avatar = profile.querySelector('.member-avatar');
       const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!avatar || !AudioContext || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!AudioContext || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const context = new AudioContext();
       const analyser = context.createAnalyser();
-      analyser.fftSize = 64;
+      analyser.fftSize = 128;
       context.createMediaElementSource(audio).connect(analyser);
       analyser.connect(context.destination);
       void context.resume().catch(() => {});
 
-      const wrapper = document.createElement('div');
-      wrapper.className = 'member-avatar-ring';
+      const header = profile.querySelector('.member-profile-header');
+      const avatar = header.querySelector('.member-avatar');
+      const ring = document.createElement('div');
+      ring.className = 'member-avatar-ring';
       const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 260;
       canvas.setAttribute('aria-hidden', 'true');
-      avatar.replaceWith(wrapper);
-      wrapper.append(canvas, avatar);
+      if (avatar) ring.append(avatar);
+      ring.append(canvas);
+      header.prepend(ring);
       const graphics = canvas.getContext('2d');
       if (!graphics) return;
+
       const bins = new Uint8Array(analyser.frequencyBinCount);
+      let frame = 0;
+      function stop() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        graphics.clearRect(0, 0, canvas.width, canvas.height);
+      }
 
       function draw() {
-        if (audio.paused) return;
+        const size = canvas.clientWidth;
+        const dpr = window.devicePixelRatio || 1;
+        const pixels = Math.round(size * dpr);
+        if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
+        graphics.setTransform(dpr, 0, 0, dpr, 0, 0);
+        graphics.clearRect(0, 0, size, size);
         analyser.getByteFrequencyData(bins);
-        graphics.clearRect(0, 0, 260, 260);
-        graphics.lineWidth = 3;
-        graphics.lineCap = 'round';
-        // The avatar is 104px wide inside the 138px canvas.
+        const center = size / 2;
+        const radius = center - 16;
+        graphics.lineWidth = 2;
         for (let i = 0; i < bins.length; i++) {
-          const angle = i / bins.length * Math.PI * 2;
+          const energy = audio.muted ? 0 : bins[i] / 255;
+          const angle = (i / bins.length) * Math.PI * 2;
           const x = Math.cos(angle);
           const y = Math.sin(angle);
-          const end = 104 + bins[i] / 255 * 21;
-          graphics.strokeStyle = 'hsl(' + (265 + i / bins.length * 40) + ' 90% 72%)';
+          const end = radius + 3 + energy * 11;
+          graphics.strokeStyle = 'rgba(189, 127, 255, ' + (.4 + energy * .55) + ')';
           graphics.beginPath();
-          graphics.moveTo(130 + x * 101, 130 + y * 101);
-          graphics.lineTo(130 + x * end, 130 + y * end);
+          graphics.moveTo(center + x * radius, center + y * radius);
+          graphics.lineTo(center + x * end, center + y * end);
           graphics.stroke();
         }
-        requestAnimationFrame(draw);
+        frame = requestAnimationFrame(draw);
       }
-      audio.addEventListener('playing', draw, { once: true });
+
+      audio.addEventListener('playing', () => {
+        if (!frame) frame = requestAnimationFrame(draw);
+      });
+      audio.addEventListener('pause', stop);
+      audio.addEventListener('error', stop);
     }
 
     profile.hidden = true;
@@ -108,9 +126,7 @@
       document.body.classList.remove('member-entry-active');
       profile.hidden = false;
       window.dimensionProfile.revealEntry(enter, openingAnimation);
-      const heading = profile.querySelector('h1');
-      heading.tabIndex = -1;
-      heading.focus();
+      if (!openFragment()) profile.querySelector('h1').focus({ preventScroll: true });
       try { visualize(); } catch { /* Playback can continue without the visualizer. */ }
       audio.addEventListener('error', playError, { once: true });
       audio.play().catch(playError);

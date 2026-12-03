@@ -10,12 +10,14 @@
   <script defer src="/members/social-icons.js"></script>
   <script defer src="/members/profile-view.js"></script>
   <script defer src="/members/badges.js"></script>
+  <script defer src="/members/profile-navigation.js"></script>
   <script defer src="/members/music-player.js"></script>
   <script defer src="/members/public-profile.js"></script>
 </head>
-<body>
+<body class="member-public-page">
   <header class="member-nav member-profile-nav">
     <a class="member-profile-invite" href="/members/">Want a profile like this?</a>
+    <nav class="member-section-nav" aria-label="Profile sections" hidden></nav>
   </header>
   <main class="member-page" aria-busy="true">
     <p id="profile-status" role="status"></p>

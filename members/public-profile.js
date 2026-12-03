@@ -38,7 +38,8 @@
       try {
         const avatar = window.dimensionProfile.createAvatar(url);
         await avatar.decode();
-        header.prepend(avatar);
+        const ring = header.querySelector('.member-avatar-ring');
+        (ring || header).prepend(avatar);
       } finally {
         URL.revokeObjectURL(url);
       }
@@ -76,18 +77,17 @@
     document.title = profile.name + ' | Dimension';
     if (profile.avatar) void showAvatar(profile.avatar, container.querySelector('.member-profile-header'));
 
-    if (track) {
-      // Keep the music entrance intact without waiting for the avatar.
-      container.hidden = true;
-      const url = await track;
-      if (url) window.dimensionMusicPlayer.prepare(container, url, profile.entryBackground, profile.openingAnimation);
-      else {
-        container.hidden = false;
-        finish('The profile music is unavailable.');
-        return;
-      }
+    // Keep the music entrance intact without waiting for the avatar.
+    if (track) container.hidden = true;
+    const trackUrl = track && await track;
+    const openFragment = window.dimensionProfileNavigation.setup(container);
+    if (trackUrl) {
+      window.dimensionMusicPlayer.prepare(container, trackUrl, profile.entryBackground, profile.openingAnimation, openFragment);
+    } else {
+      container.hidden = false;
+      openFragment();
     }
-    finish();
+    finish(track && !trackUrl ? 'The profile music is unavailable.' : '');
   }
 
   showProfile().catch(() => { finish('Could not load this profile. Please try again.'); });
