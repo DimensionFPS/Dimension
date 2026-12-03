@@ -242,7 +242,13 @@
     header.append(title);
 
     const badges = window.dimensionBadges.render(profile);
-    if (badges) header.append(badges);
+    const badgesAbove = profile.profileLayout?.badges === 'above';
+    if (badgesAbove && badges) {
+      badges.classList.add('member-badges-above');
+      title.before(badges);
+    } else if (badges) {
+      title.after(badges);
+    }
 
     const links = document.createElement('ul');
     links.className = 'member-links member-social-links';
@@ -258,7 +264,7 @@
       presence.setAttribute('role', 'status');
       presence.setAttribute('aria-label', 'Discord status');
       presence.hidden = true;
-      title.after(presence);
+      (badges && !badgesAbove ? badges : title).after(presence);
     }
     for (const [platform, { label }] of Object.entries(platforms)) {
       const destination = href(platform, profile.connections?.[platform]);

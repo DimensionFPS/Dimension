@@ -753,13 +753,14 @@ main.member-editor-page:has(#editor:not([hidden])) {
   margin-top: 13px;
 }
 
-#editor :is(.editor-glow-settings,.editor-cursor-settings),
+#editor :is(.editor-glow-settings,.editor-cursor-settings,.editor-layout-settings),
 .editor-typing-settings {
   grid-column: 1 / -1;
 }
 
 .editor-glow-settings summary,
-.editor-cursor-settings summary {
+.editor-cursor-settings summary,
+.editor-layout-settings summary {
   width: fit-content;
   cursor: pointer;
   color: #decaff;
@@ -939,3 +940,51 @@ main.member-editor-page:has(#editor:not([hidden])) {
 #cursor-image {
   object-fit: contain;
 }
+
+
+.editor-layout-fields {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+#editor .editor-layout-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#editor .editor-layout-toggle input {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  accent-color: #b99bee;
+}
+
+.editor-layout-hint {
+  margin: 0;
+  font-size: .8rem;
+}
+
+.editor-button-map {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  height: 164px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: radial-gradient(ellipse at center, #322443, var(--field));
+}
+
+#editor .editor-button-map button {
+  position: absolute;
+  min-height: 34px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+#editor .editor-button-map button:active {cursor: grabbing}
+#editor .editor-button-map button[aria-pressed="true"] {border-color: var(--purple)}

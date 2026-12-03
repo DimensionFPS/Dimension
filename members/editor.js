@@ -16,6 +16,7 @@
   const profileView = window.dimensionProfile;
   const visualizerStyle = document.getElementById('visualizer-style');
   const visualizerSensitivity = document.getElementById('visualizer-sensitivity');
+  const layout = window.dimensionProfileLayout.editor(document.getElementById('profile-layout-settings'));
   const cursor = window.dimensionCursor;
   const cursorPanel = document.getElementById('cursor-settings');
   const cursorTrail = document.getElementById('cursor-trail');
@@ -308,6 +309,7 @@
       updateTypingSettings();
       loadGlows(data?.draft);
       loadCursor(data?.draft.cursorSettings);
+      layout.load(data?.draft.profileLayout);
       visualizerStyle.value = data?.draft.visualizerStyle || 'bars';
       if (!visualizerStyle.value) visualizerStyle.value = 'bars';
       visualizerSensitivity.value = data?.draft.visualizerSensitivity || 'balanced';
@@ -347,6 +349,7 @@
       glows: readGlows(),
       typingSpeed: typingSpeed.valueAsNumber,
       cursorSettings: readCursor(),
+      profileLayout: layout.read(),
       visualizerStyle: visualizerStyle.value,
       visualizerSensitivity: visualizerSensitivity.value,
       audioVisualizer: audioVisualizer.checked,
@@ -458,6 +461,7 @@
       nameParticles: nameParticles.value,
       glows: readGlows(),
       typingSpeed: typingSpeed.valueAsNumber,
+      profileLayout: layout.read(),
       connections: state.connections,
       badges: state.badges,
       memberSince: state.memberSince,

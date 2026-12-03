@@ -72,6 +72,8 @@
       return;
     }
 
+    const profileNav = document.querySelector('.member-profile-nav');
+    profileNav.querySelector('.member-profile-invite').hidden = profile.profileLayout?.showInvite === false;
     const track = profile.track ? loadTrack(profile.track).catch(() => null) : null;
     window.dimensionProfile.render(container, profile);
     document.title = profile.name + ' | Dimension';
@@ -104,6 +106,7 @@
       showCursor();
       openFragment();
     }
+    window.dimensionProfileLayout.applyPublic(profileNav, profile.profileLayout);
     finish(track && !trackUrl ? 'The profile music is unavailable.' : '');
   }
 

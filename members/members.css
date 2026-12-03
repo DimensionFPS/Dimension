@@ -40,6 +40,16 @@ a{color:#d6adff}
 }
 .member-profile-nav .member-music{grid-column:1;grid-row:1;z-index:1}
 .member-profile-nav .member-profile-invite{grid-column:2;grid-row:1}
+.member-profile-nav .member-positioned-control {
+  position:fixed;inset:auto;margin:0;z-index:2;
+}
+.member-profile-nav .member-positioned-control:focus-within {z-index:3}
+.member-music.member-positioned-control input {
+  inset-block-start:0;inset-inline-start:100%;inset-inline-end:auto;
+}
+.member-music.member-positioned-control[data-slider-side="left"] input {
+  inset-inline-start:auto;inset-inline-end:100%;
+}
 .member-section-nav{
   grid-column:1/-1;grid-row:2;justify-self:center;display:flex;gap:3px;width:max-content;max-width:100%;
   overflow-x:auto;scrollbar-width:thin;padding:4px;border:1px solid #c9a2ff38;border-radius:24px;
@@ -100,6 +110,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-discord-status[data-presence="idle"]{--status-color:#faa61a}
 .member-discord-status[data-presence="dnd"]{--status-color:#ed4245}
 .member-badges{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin:12px 0 0;padding:0;list-style:none}
+.member-badges-above{margin:0 0 12px}
 .member-badge{
   --badge-color:#ddd0f1;
   display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;
