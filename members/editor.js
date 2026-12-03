@@ -7,6 +7,9 @@
   const unpublish = document.getElementById('unpublish-profile');
   const username = document.getElementById('username');
   const displayName = document.getElementById('display-name');
+  const nameEffect = document.getElementById('name-effect');
+  const visualizerStyle = document.getElementById('visualizer-style');
+  const visualizerSensitivity = document.getElementById('visualizer-sensitivity');
   const bio = document.getElementById('bio');
   const fileInput = document.getElementById('avatar');
   const trackInput = document.getElementById('track');
@@ -79,7 +82,14 @@
       entryBackground.value = data?.draft.entryBackground || entryBackground.defaultValue;
       openingAnimation.value = data?.draft.openingAnimation || 'fade';
       audioVisualizer.checked = data?.draft.audioVisualizer !== false;
+      nameEffect.value = data?.draft.nameEffect || 'none';
+      if (!nameEffect.value) nameEffect.value = 'none';
+      visualizerStyle.value = data?.draft.visualizerStyle || 'bars';
+      if (!visualizerStyle.value) visualizerStyle.value = 'bars';
+      visualizerSensitivity.value = data?.draft.visualizerSensitivity || 'balanced';
+      if (!visualizerSensitivity.value) visualizerSensitivity.value = 'balanced';
       if (!openingAnimation.value) openingAnimation.value = 'fade';
+      updateVisualizerControls();
       updateEntryPreview();
       sectionIconColor.value = data?.draft.sectionIconColor || sectionIconColor.defaultValue;
       sectionsEditor.load(data?.draft.sections, data?.draft.customLinks);
@@ -106,10 +116,18 @@
     return {
       name: displayName.value.trim(), bio: bio.value.trim(), avatar, track, sections, customLinks,
       entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
+      nameEffect: nameEffect.value,
+      visualizerStyle: visualizerStyle.value,
+      visualizerSensitivity: visualizerSensitivity.value,
       audioVisualizer: audioVisualizer.checked,
       sectionIconColor: sectionIconColor.value
     };
   }
+
+  function updateVisualizerControls() {
+    visualizerStyle.disabled = visualizerSensitivity.disabled = !audioVisualizer.checked;
+  }
+  audioVisualizer.addEventListener('change', updateVisualizerControls);
 
   function updateEntryPreview() {
     for (const animation of entryPreview.getAnimations()) animation.cancel();
@@ -206,6 +224,7 @@
     updatePhotoPicker(avatarUrl);
     window.dimensionProfile.render(preview, {
       name: displayName.value.trim() || 'Your display name',
+      nameEffect: nameEffect.value,
       bio: bio.value.trim(),
       connections: state.connections,
       badges: state.badges,

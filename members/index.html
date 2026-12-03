@@ -160,6 +160,17 @@
                 <small id="entry-help">Visitors see this screen when your profile has background music.</small>
                 <label class="editor-visualizer-toggle"><input id="audio-visualizer" type="checkbox" checked> Audio visualizer</label>
                 <small>Show a ring around your profile photo when music is playing.</small>
+                <label for="visualizer-style">Ring style</label>
+                <select id="visualizer-style">
+                  <option value="bars">Bars</option>
+                  <option value="dots">Dots</option>
+                </select>
+                <label for="visualizer-sensitivity">Sensitivity</label>
+                <select id="visualizer-sensitivity">
+                  <option value="balanced">Balanced</option>
+                  <option value="low">Low</option>
+                  <option value="high">High</option>
+                </select>
               </div>
               <button class="editor-entry-demo" id="preview-opening" type="button" aria-label="Preview opening animation">
                 <span class="editor-entry-result" aria-hidden="true">
@@ -179,6 +190,13 @@
               <div>
                 <label for="display-name">Display name</label>
                 <input id="display-name" name="display-name" maxlength="64" required>
+                <label for="name-effect">Name effect</label>
+                <select id="name-effect">
+                  <option value="none">None</option>
+                  <option value="rainbow">Rainbow</option>
+                  <option value="particles">Particles</option>
+                  <option value="typing">Typewriter</option>
+                </select>
               </div>
               <div>
                 <label for="username">Username</label>

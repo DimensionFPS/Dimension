@@ -123,6 +123,21 @@
     const title = document.createElement('h1');
     title.className = 'member-profile-name';
     title.textContent = profile.name;
+    if (['rainbow', 'particles', 'typing'].includes(profile.nameEffect)) {
+      title.dataset.effect = profile.nameEffect;
+    }
+    if (profile.nameEffect === 'typing' && typeof Intl.Segmenter === 'function') {
+      // Keep the full accessible name and layout while revealing whole graphemes.
+      title.setAttribute('aria-label', profile.name);
+      const letters = Array.from(new Intl.Segmenter().segment(profile.name));
+      title.replaceChildren(...letters.map(({ segment }, index) => {
+        const letter = document.createElement('span');
+        letter.setAttribute('aria-hidden', 'true');
+        letter.textContent = segment;
+        letter.style.animationDelay = Math.min(45, 1100 / letters.length) * index + 'ms';
+        return letter;
+      }));
+    }
     header.append(title);
 
     const badges = window.dimensionBadges.render(profile);

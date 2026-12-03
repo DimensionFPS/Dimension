@@ -227,16 +227,45 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 @supports ((background-clip:text) or (-webkit-background-clip:text)){
-  .member-profile-name{
+  .member-profile-name[data-effect="rainbow"]{
     display:inline-block;max-width:100%;
     background:linear-gradient(90deg,#ff8da2,#fff08c,#83f6bc,#81ddff,#d1adff,#ff8da2,#fff08c,#83f6bc,#81ddff,#d1adff,#ff8da2);
     background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
     text-shadow:none;filter:drop-shadow(0 0 8px #c084fc8a);
-    animation:member-name-rainbow 6s linear infinite;
+    animation:member-name-rainbow 4s linear 1;
   }
 }
 @keyframes member-name-rainbow{to{background-position:100% 50%}}
-@media(prefers-reduced-motion:reduce){.member-profile-name{animation:none}}
+.member-profile-name[data-effect="particles"] {
+  position:relative;
+  width:fit-content;
+  max-width:100%;
+  margin-inline:auto;
+  padding-inline:.55em;
+}
+.member-profile-name[data-effect="particles"]::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at .2em 44%, #dec0ff 2px, transparent 3px),
+    radial-gradient(circle at .45em 72%, #94dcff 1px, transparent 2px),
+    radial-gradient(circle at calc(100% - .2em) 60%, #dec0ff 2px, transparent 3px),
+    radial-gradient(circle at calc(100% - .42em) 28%, #94dcff 1px, transparent 2px);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .member-profile-name[data-effect="particles"]::before {animation:member-sparks 1.6s ease-in-out 3}
+  .member-profile-name[data-effect="typing"] span {animation:member-type 1ms step-end backwards}
+}
+@keyframes member-sparks {50% {transform:translateY(-.16em);opacity:.55}}
+@keyframes member-type {from {opacity:0} to {opacity:1}}
+@media(prefers-reduced-motion:reduce) {
+  .member-profile-name[data-effect="rainbow"] {animation:none}
+}
+@media(forced-colors:active) {
+  .member-profile-name[data-effect="rainbow"] {background:none;color:CanvasText;filter:none}
+}
 
 .member-links {
   display: flex;
