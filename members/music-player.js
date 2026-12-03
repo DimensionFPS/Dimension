@@ -220,9 +220,7 @@
     return { attach, resume };
   }
 
-  function prepare(profile, url, entryBackground, openingAnimation, openFragment, settings) {
-    const enter = document.getElementById('enter-profile');
-    window.dimensionProfile.setEntryColor(enter, entryBackground);
+  function prepare(profile, url, settings) {
     const status = document.getElementById('profile-status');
     const nav = document.querySelector('.member-profile-nav');
     const audio = createAudio();
@@ -271,23 +269,13 @@
     }
 
 
-    profile.hidden = true;
-    nav.inert = true;
-    document.body.classList.add('member-entry-active');
-    enter.hidden = false;
-    enter.addEventListener('click', () => {
-      enter.disabled = true;
-      nav.inert = false;
+    return function startMusic() {
       controls.hidden = false;
-      document.body.classList.remove('member-entry-active');
-      profile.hidden = false;
-      window.dimensionProfile.revealEntry(enter, openingAnimation);
-      if (!openFragment()) profile.querySelector('h1').focus({ preventScroll: true });
       visual.attach(profile, settings);
       visual.resume();
       audio.addEventListener('error', playError, { once: true });
       audio.play().catch(playError);
-    }, { once: true });
+    };
   }
 
   window.dimensionMusicPlayer = { prepare, createAudio, visualizer };

@@ -90,23 +90,41 @@
       show(background.url(profile.background, match[1]), background.format(profile.background));
     }
 
-    // Keep the music entrance intact without waiting for the avatar.
-    if (track) container.hidden = true;
+    // Keep the entrance intact without waiting for the avatar.
+    const kon = profile.openingAnimation === 'kon';
+    if (track || kon) container.hidden = true;
     const trackUrl = track && await track;
     const openFragment = window.dimensionProfileNavigation.setup(container, profile.profileLayout?.showSections);
-    if (trackUrl) {
-      document.getElementById('enter-profile').addEventListener('click', () => {
-        showBackground();
-        showCursor();
+    const startMusic = trackUrl && window.dimensionMusicPlayer.prepare(container, trackUrl, profile);
+
+    if (startMusic || kon) {
+      const enter = document.getElementById('enter-profile');
+      const view = window.dimensionProfile;
+      view.setEntryColor(enter, profile.entryBackground);
+      view.prepareEntrySurface(enter, profile.openingAnimation);
+      profileNav.inert = true;
+      document.body.classList.add('member-entry-active');
+      enter.hidden = false;
+      enter.addEventListener('click', () => {
+        enter.disabled = true;
+        view.revealEntry(enter, profile.openingAnimation, () => {
+          profileNav.inert = false;
+          document.body.classList.remove('member-entry-active');
+          container.hidden = false;
+          showBackground();
+          showCursor();
+          if (!openFragment()) container.querySelector('h1').focus({ preventScroll: true });
+        });
+        // Play from the click gesture so browsers can authorize audible playback.
+        if (startMusic) startMusic();
       }, { once: true });
-      window.dimensionMusicPlayer.prepare(container, trackUrl, profile.entryBackground, profile.openingAnimation, openFragment, profile);
     } else {
       container.hidden = false;
       showBackground();
       showCursor();
     }
     window.dimensionProfileLayout.applyPublic(profileNav, profile.profileLayout);
-    if (!trackUrl) openFragment();
+    if (!startMusic && !kon) openFragment();
     finish(track && !trackUrl ? 'The profile music is unavailable.' : '');
   }
 

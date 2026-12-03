@@ -431,16 +431,18 @@
 
   function updateEntryPreview() {
     for (const animation of entryPreview.getAnimations()) animation.cancel();
+    window.dimensionProfile.prepareEntrySurface(entryPreview, openingAnimation.value);
     entryPreview.hidden = false;
     window.dimensionProfile.setEntryColor(entryPreview, entryBackground.value);
     entryColorValue.value = entryBackground.value;
-    resetEntryColor.disabled = entryBackground.value === entryBackground.defaultValue;
+    entryBackground.disabled = openingAnimation.value === 'kon';
+    resetEntryColor.disabled = entryBackground.disabled || entryBackground.value === entryBackground.defaultValue;
   }
 
   entryBackground.addEventListener('input', updateEntryPreview);
   openingAnimation.addEventListener('change', updateEntryPreview);
   previewOpening.addEventListener('click', () => {
-    if (entryPreview.getAnimations().length) return;
+    if (entryPreview.getAnimations().length || entryPreview.hasAttribute('data-entry-playing')) return;
     entryPreviewName.textContent = displayName.value.trim() || 'Your profile';
     entryPreview.hidden = false;
     window.dimensionProfile.revealEntry(entryPreview, openingAnimation.value);

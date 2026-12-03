@@ -236,7 +236,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   box-shadow: none;
 }
 
-.member-entry:hover:not(:disabled) {
+.member-entry:hover:not(:disabled, [data-entry-kon]) {
   background: var(--entry-surface, #100a1c);
 }
 
@@ -255,6 +255,35 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   font-weight: 550;
   letter-spacing: .025em;
 }
+
+.member-entry-surface[data-entry-kon] {
+  background: #100a1c url("/members/kon/hand.webp") center / cover no-repeat;
+  color: #fff;
+}
+
+.member-entry-surface[data-entry-kon] > span {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: 12%;
+  padding: .4em .9em;
+  border-radius: 2em;
+  background: #101018dc;
+  color: #fff;
+}
+
+.member-entry-surface[data-entry-playing] > span {visibility: hidden}
+
+.member-entry-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.member-entry-clip.is-playing {opacity: 1}
 
 .member-entry:disabled {
   opacity: 1;

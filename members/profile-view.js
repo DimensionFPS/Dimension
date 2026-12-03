@@ -37,8 +37,82 @@
     element.style.setProperty('--entry-text', luminance >= .179 ? '#000' : '#fff');
   }
 
-  function revealEntry(element, preset) {
-    if (preset === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const entryPlayback = new WeakMap();
+
+  function prepareEntrySurface(element, preset) {
+    entryPlayback.get(element)?.abort();
+    element.toggleAttribute('data-entry-kon', preset === 'kon');
+  }
+
+  function animateEntryExit(element, keyframes, duration) {
+    const animation = element.animate(keyframes, {
+      duration, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards'
+    });
+    return animation.finished.then(() => {
+      element.hidden = true;
+      animation.cancel();
+    }, () => {});
+  }
+
+  function playKon(element, onReveal, motion) {
+    const controller = new AbortController();
+    entryPlayback.set(element, controller);
+    element.setAttribute('data-entry-playing', '');
+    const { signal } = controller;
+    const video = document.createElement('video');
+    video.className = 'member-entry-clip';
+    video.setAttribute('aria-hidden', 'true');
+    video.playsInline = true;
+    video.muted = true;
+    video.preload = 'none';
+    let finished = false;
+    let timeout = setTimeout(finish, 2400);
+
+    function finish() {
+      if (finished || signal.aborted) return;
+      finished = true;
+      clearTimeout(timeout);
+      video.pause();
+      onReveal();
+      if (motion.matches) {
+        element.hidden = true;
+        controller.abort();
+      } else {
+        void animateEntryExit(element, [{ opacity: 1 }, { opacity: 0 }], 320).finally(() => controller.abort());
+      }
+    }
+
+    signal.addEventListener('abort', () => {
+      clearTimeout(timeout);
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      video.remove();
+      element.removeAttribute('data-entry-playing');
+      entryPlayback.delete(element);
+    }, { once: true });
+    video.addEventListener('playing', () => {
+      video.classList.add('is-playing');
+      clearTimeout(timeout);
+      timeout = setTimeout(finish, 6200);
+    }, { signal, once: true });
+    video.addEventListener('ended', finish, { signal, once: true });
+    video.addEventListener('error', finish, { signal, once: true });
+    motion.addEventListener('change', () => { if (motion.matches) finish(); }, { signal });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') finish(); }, { signal });
+    element.append(video);
+    video.src = '/members/kon/summon.mp4';
+    void video.play().catch(finish);
+  }
+
+  function revealEntry(element, preset, onReveal = () => {}) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (preset === 'kon' && !motion.matches) {
+      playKon(element, onReveal, motion);
+      return;
+    }
+    onReveal();
+    if (preset === 'none' || motion.matches) {
       element.hidden = true;
       return;
     }
@@ -54,11 +128,7 @@
     const keyframes = preset === 'curtain' ? [{ clipPath: 'inset(0 0 0 0)' }, exits.curtain]
       : preset === 'iris' ? [{ clipPath: 'circle(75% at 50% 50%)' }, exits.iris]
       : [{ opacity: 1, transform: 'none' }, Object.hasOwn(exits, preset) ? exits[preset] : { opacity: 0 }];
-    const animation = element.animate(keyframes, { duration: 600, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
-    void animation.finished.then(() => {
-      element.hidden = true;
-      animation.cancel();
-    }, () => {});
+    void animateEntryExit(element, keyframes, 600);
   }
 
   function sectionUrl(value) {
@@ -348,5 +418,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, revealEntry };
+  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, revealEntry };
 })();
