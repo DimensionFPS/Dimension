@@ -26,7 +26,7 @@
   const previewOpening = document.getElementById('preview-opening');
   const entryPreviewName = document.getElementById('entry-preview-name');
   const sectionsEditor = window.dimensionSectionsEditor;
-  const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
   let state = null;
   let previewUrl = null;
   let savedPhotoUrl = null;
@@ -131,7 +131,7 @@
   function selectedPhoto() {
     const file = fileInput.files[0];
     if (file && (!Object.hasOwn(extensions, file.type) || file.size > 5000000 || file.size === 0)) {
-      throw new Error('Choose a JPG, PNG, or WebP photo up to 5 MB.');
+      throw new Error('Choose a JPG, PNG, WebP, or GIF up to 5 MB.');
     }
     return file;
   }

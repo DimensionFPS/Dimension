@@ -16,6 +16,13 @@ button:hover:not(:disabled){background:#382254}
 [hidden]{display:none!important}
 a{color:#d6adff}
 .member-nav{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.member-profile-nav{justify-content:flex-end}
+.member-profile-invite{
+  display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid #d6b4ff66;border-radius:999px;
+  background:linear-gradient(145deg,#b390d43d,#45286866);color:#f6f0ff;font:inherit;font-size:.875rem;font-weight:650;
+  text-decoration:none;box-shadow:inset 0 1px 0 #ffffff29,0 5px 16px #0004;backdrop-filter:blur(12px);
+}
+.member-profile-invite:hover{background:linear-gradient(145deg,#b390d45c,#45286899);border-color:#d6b4ff99}
 main.member-editor-page{max-width:690px}
 .member-legal{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:24px;font-size:.875rem}
 .member-editor{margin:36px 0 64px;padding-top:26px;border-top:1px solid #3b2b53}
