@@ -72,6 +72,16 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   box-shadow:0 0 30px rgba(168,85,247,.55);
 }
 .member-profile-name{margin:0;color:#f1e2ff;overflow-wrap:anywhere}
+.member-discord-status:not([hidden]){
+  display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0;
+  color:#ded7e6;font-size:.8rem;
+}
+.member-discord-status::before{
+  content:"";width:8px;height:8px;border-radius:50%;background:var(--status-color,#80848e);
+}
+.member-discord-status[data-presence="online"]{--status-color:#3ba55c}
+.member-discord-status[data-presence="idle"]{--status-color:#faa61a}
+.member-discord-status[data-presence="dnd"]{--status-color:#ed4245}
 .member-badges{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin:12px 0 0;padding:0;list-style:none}
 .member-badge{
   --badge-color:#ddd0f1;

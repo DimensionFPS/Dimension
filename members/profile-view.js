@@ -163,6 +163,18 @@
     links.className = 'member-links member-social-links';
     links.setAttribute('aria-label', 'Socials and links');
     const { platforms, icon, href } = window.dimensionSocialIcons;
+    const discord = href('discord', profile.connections?.discord)
+      || (Array.isArray(profile.customLinks) && profile.customLinks.find(link => href('discord', link?.url))?.url);
+    let presence;
+    if (discord && window.dimensionDiscordPresence) {
+      presence = document.createElement('p');
+      presence.className = 'member-discord-status';
+      presence.dataset.discordId = discord.split('/').at(-1);
+      presence.setAttribute('role', 'status');
+      presence.setAttribute('aria-label', 'Discord status');
+      presence.hidden = true;
+      title.after(presence);
+    }
     for (const [platform, { label }] of Object.entries(platforms)) {
       const destination = href(platform, profile.connections?.[platform]);
       if (!destination) continue;
@@ -180,6 +192,7 @@
     appendCustomLinks(links, profile.customLinks, true);
     if (links.childElementCount) header.append(links);
     container.replaceChildren(header);
+    if (presence) void window.dimensionDiscordPresence.refresh(presence);
 
     if (profile.bio) {
       const about = document.createElement('section');

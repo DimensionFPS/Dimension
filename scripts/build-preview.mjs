@@ -27,7 +27,7 @@ async function inlineStylesheet(html, href, file) {
 const stage = await mkdtemp(join(root, '.preview-'));
 try {
   const publicExtensions = /\.(?:html|css|js|json|png|jpe?g|gif|webp|avif|ico|svg|mp3|ogg|webm|mp4|woff2?|txt|xml)$/i;
-  const publicRoot = new Set(['_headers', '_redirects', 'index.html', 'style.css', 'script.js', 'discord.js', 'anilist.js', 'music.mp3', 'favicon.ico', 'robots.txt', 'sitemap.xml']);
+  const publicRoot = new Set(['_headers', '_redirects', 'index.html', 'style.css', 'script.js', 'anilist.js', 'music.mp3', 'favicon.ico', 'robots.txt', 'sitemap.xml']);
 
   for (const entry of await readdir(root, { withFileTypes: true })) {
     if (entry.isFile() && publicRoot.has(entry.name)) {
@@ -48,19 +48,19 @@ try {
   const homePath = join(stage, 'index.html');
   let home = await inlineStylesheet(await readFile(homePath, 'utf8'), 'style.css', join(stage, 'style.css'));
   // Pages can serve the homepage for nested URLs. Resolve its assets from the site root.
-  for (const asset of ['images/avatar.gif', 'music.mp3', 'script.js', 'anilist.js', 'discord.js']) {
+  for (const asset of ['images/avatar.gif', 'music.mp3', 'script.js', 'anilist.js']) {
     home = home.replace('src="' + asset + '"', 'src="/' + asset + '"');
   }
-  await writeFile(homePath, home);
+
 
   const members = join(stage, 'members');
   const config = url ? { url, publishableKey } : null;
   const configScript = 'window.dimensionMembersConfig = ' + JSON.stringify(config) + ';';
   const versionedAssets = new Map();
   const pageAssets = {
-    'index.html': ['members.css', 'editor.css', 'welcome.css', 'profile-view.js', 'badges.js', 'social-icons.js', 'social-editor.js', 'sections-editor.js', 'editor.js', 'sign-in.js'],
+    'index.html': ['members.css', 'editor.css', 'welcome.css', 'discord-presence.js', 'profile-view.js', 'badges.js', 'social-icons.js', 'social-editor.js', 'sections-editor.js', 'editor.js', 'sign-in.js'],
     'admin/index.html': ['members.css', 'admin.css', 'profile-view.js', 'badges.js', 'sections-editor.js', 'admin.js'],
-    'profile.html': ['members.css', 'social-icons.js', 'profile-view.js', 'badges.js', 'profile-navigation.js', 'music-player.js', 'public-profile.js']
+    'profile.html': ['members.css', 'social-icons.js', 'discord-presence.js', 'profile-view.js', 'badges.js', 'profile-navigation.js', 'music-player.js', 'public-profile.js']
   };
   for (const [page, assets] of Object.entries(pageAssets)) {
     const path = join(members, page);
