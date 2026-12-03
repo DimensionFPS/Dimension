@@ -55,6 +55,22 @@
     let src;
     let type;
     let media;
+    let visible = true;
+    let wantsPlayback = true;
+
+    function syncPlayback() {
+      if (!(media instanceof HTMLVideoElement)) return;
+      if (visible && !document.hidden && wantsPlayback) void media.play().catch(() => {});
+      else media.pause();
+    }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        syncPlayback();
+      }).observe(layer);
+    }
+    document.addEventListener('visibilitychange', syncPlayback);
 
     function apply() {
       if (media instanceof HTMLVideoElement) {
@@ -80,7 +96,7 @@
         }
         video.src = src;
         layer.append(video);
-        void video.play().catch(() => {});
+        syncPlayback();
       } else {
         media = new Image();
         media.alt = '';
@@ -97,14 +113,15 @@
 
     toggle?.addEventListener('click', () => {
       if (!(media instanceof HTMLVideoElement)) return;
-      if (media.paused) void media.play().catch(() => {});
-      else media.pause();
+      wantsPlayback = media.paused;
+      syncPlayback();
     });
     motion.addEventListener('change', apply);
     return function show(next, kind) {
       if (src === next && type === kind) return;
       src = next;
       type = kind;
+      wantsPlayback = true;
       apply();
     };
   }

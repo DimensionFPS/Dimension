@@ -21,6 +21,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
   <script defer src="/members/music-upload.js"></script>
   <script defer src="/members/sections-editor.js"></script>
+  <script defer src="/members/music-player.js"></script>
   <script defer src="/members/editor.js"></script>
   <script defer src="/members/sign-in.js"></script>
 </head>
@@ -348,7 +349,9 @@
           </fieldset>
 
           <aside class="editor-preview" aria-labelledby="preview-title">
-            <h3 id="preview-title">Private live preview</h3>
+            <h3 id="preview-title">Private live preview
+              <button id="preview-music" type="button" hidden>Play preview music</button>
+            </h3>
             <div class="editor-preview-content">
               <div class="member-background" id="preview-background" aria-hidden="true" hidden></div>
               <article id="profile-preview" class="member-profile" aria-label="Profile preview"></article>

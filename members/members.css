@@ -332,7 +332,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 @media(prefers-reduced-motion:no-preference) {
   .member-profile-name[data-particles="embers"] .member-name-particles > span {
-    animation:member-name-embers 2.2s ease-in-out var(--ember-delay) 2;
+    animation:member-name-embers 2.2s ease-in-out var(--ember-delay) infinite;
   }
 }
 
@@ -344,7 +344,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 @media(prefers-reduced-motion:no-preference) {
   .member-name-text[data-effect="rainbow"] {animation:member-name-rainbow 4s linear 1}
-  .member-name-particles > span {animation:member-sparks 1.6s ease-in-out 3}
+  .member-name-particles > span {animation:member-sparks 1.6s ease-in-out infinite}
   .member-name-particles > :nth-child(even) {animation-delay:.3s}
   .member-name-text[data-effect="typing"] > span {
     position:relative;
@@ -361,6 +361,15 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
     animation:member-type-caret var(--typing-speed) step-end var(--typing-delay);
   }
 }
+:is(.member-effects-paused .member-profile-name, .member-profile-name[data-particles-paused])[data-particles] .member-name-particles > span {
+  animation-play-state: paused;
+}
+
+.member-lite-effects .member-section-panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 @keyframes member-name-rainbow {to {background-position:100% 50%}}
 @keyframes member-sparks {50% {transform:translateY(-.35em);opacity:.55}}
 @keyframes member-type {from {opacity:0} to {opacity:1}}

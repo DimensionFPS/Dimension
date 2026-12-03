@@ -1,4 +1,31 @@
 (() => {
+  const liteEffects = navigator.connection?.saveData === true
+    || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4)
+    || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4);
+  const observedNames = new WeakMap();
+  const particleObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.toggleAttribute('data-particles-paused', !entry.isIntersecting);
+  }) : null;
+
+  function syncEffectsVisibility() {
+    document.documentElement.classList.toggle('member-effects-paused', document.hidden);
+  }
+  document.addEventListener('visibilitychange', syncEffectsVisibility);
+  syncEffectsVisibility();
+
+  function watchParticles(container, title) {
+    if (!particleObserver) return;
+    const previous = observedNames.get(container);
+    if (previous) particleObserver.unobserve(previous);
+    if (title.hasAttribute('data-particles')) {
+      title.setAttribute('data-particles-paused', '');
+      observedNames.set(container, title);
+      particleObserver.observe(title);
+    } else {
+      observedNames.delete(container);
+    }
+  }
+
   function setEntryColor(element, value) {
     const color = typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '#100a1c';
     const channels = [1, 3, 5].map(index => {
@@ -167,7 +194,7 @@
     const layer = document.createElement('span');
     layer.className = 'member-name-particles';
     layer.setAttribute('aria-hidden', 'true');
-    const count = style === 'embers' ? 26 : 4;
+    const count = style === 'embers' ? (liteEffects ? 12 : 26) : 4;
 
     for (let index = 0; index < count; index++) {
       const particle = document.createElement('span');
@@ -222,6 +249,7 @@
 
   function render(container, profile, avatarUrl) {
     applyGlows(container, profile);
+    container.classList.toggle('member-lite-effects', liteEffects);
     const tint = profile.sectionIconColor;
     if (typeof tint === 'string' && /^#[0-9a-f]{6}$/i.test(tint)) {
       container.style.setProperty('--section-icon-color', tint);
@@ -304,6 +332,7 @@
     appendCustomLinks(links, profile.customLinks, true);
     if (links.childElementCount) header.append(links);
     container.replaceChildren(header);
+    watchParticles(container, title);
     if (presence) void window.dimensionDiscordPresence.refresh(presence);
 
     for (const section of profileSections(profile)) {
@@ -319,5 +348,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, glowParts, glowSettings, applyGlows, typingSpeed, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, revealEntry };
+  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, revealEntry };
 })();

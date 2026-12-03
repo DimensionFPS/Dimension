@@ -609,6 +609,20 @@ main.member-editor-page:has(#editor:not([hidden])) {
   scroll-margin-top: 105px;
 }
 
+#editor #preview-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#editor #preview-music {
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: .72rem;
+}
+
 .editor-preview-content {
   position: relative;
   isolation: isolate;

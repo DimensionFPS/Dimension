@@ -3,6 +3,9 @@
   const form = document.getElementById('profile-form');
   const status = document.getElementById('editor-status');
   const preview = document.getElementById('profile-preview');
+  const previewMusic = document.getElementById('preview-music');
+  const previewAudio = window.dimensionMusicPlayer.createAudio();
+  const previewVisualizer = window.dimensionMusicPlayer.visualizer(previewAudio);
   const publicLink = document.getElementById('public-profile-link');
   const unpublish = document.getElementById('unpublish-profile');
   const username = document.getElementById('username');
@@ -179,6 +182,69 @@
     status.textContent = 'Cursor marked for removal. Save your draft or publish to apply it.';
   });
 
+  let previewTrack;
+  let previewTrackUrl;
+  let previewTrackRequest = 0;
+
+  function refreshPreviewRing() {
+    previewVisualizer.attach(preview, {
+      audioVisualizer: Boolean(previewTrack) && audioVisualizer.checked,
+      visualizerStyle: visualizerStyle.value,
+      visualizerSensitivity: visualizerSensitivity.value
+    });
+  }
+
+  function updatePreviewMusicButton() {
+    previewMusic.textContent = previewAudio.paused ? 'Play preview music' : 'Pause preview music';
+  }
+
+  async function setPreviewTrack(source) {
+    if (source === previewTrack) return;
+    const request = ++previewTrackRequest;
+    const current = state;
+    previewTrack = source;
+    previewAudio.pause();
+    if (previewTrackUrl) URL.revokeObjectURL(previewTrackUrl);
+    previewTrackUrl = null;
+    previewAudio.removeAttribute('src');
+    previewAudio.load();
+    previewMusic.hidden = !source;
+    previewMusic.disabled = true;
+    refreshPreviewRing();
+    updatePreviewMusicButton();
+    if (!source) return;
+
+    try {
+      if (source instanceof File) {
+        previewTrackUrl = URL.createObjectURL(source);
+        previewAudio.src = previewTrackUrl;
+      } else {
+        const { data, error } = await current.client.storage.from('dimension-tracks').createSignedUrl(source, 3600);
+        if (request !== previewTrackRequest || current !== state) return;
+        if (error || !data?.signedUrl) throw error || new Error('Missing preview URL.');
+        previewAudio.src = data.signedUrl;
+      }
+      previewMusic.disabled = false;
+    } catch {
+      if (request !== previewTrackRequest || current !== state) return;
+      previewMusic.textContent = 'Music preview unavailable';
+    }
+  }
+
+  previewMusic.addEventListener('click', () => {
+    if (!previewAudio.paused) {
+      previewAudio.pause();
+      return;
+    }
+    previewVisualizer.resume();
+    previewAudio.play().catch(() => { status.textContent = 'Could not play that track in the preview.'; });
+  });
+  previewAudio.addEventListener('playing', updatePreviewMusicButton);
+  previewAudio.addEventListener('pause', updatePreviewMusicButton);
+  previewAudio.addEventListener('error', () => {
+    if (previewTrack) status.textContent = 'Could not play that track in the preview.';
+  });
+
   let backgroundSelection;
   let savedBackground;
   let backgroundLoad;
@@ -254,6 +320,7 @@
   });
 
   function close() {
+    void setPreviewTrack(null);
     clearBackgroundSelection(state);
     clearSavedBackground();
     state = null;
@@ -449,6 +516,7 @@
     trackStatus.textContent = selected?.name || (hasTrack ? 'MP3 uploaded' : 'No track selected');
     trackAction.textContent = hasTrack ? 'Replace MP3' : 'Choose MP3';
     removeTrack.hidden = !hasTrack;
+    void setPreviewTrack(hasTrack ? selected || state.profile.draft.track : null);
   }
 
   function renderPreview() {
@@ -468,6 +536,7 @@
       ...sectionsEditor.read(),
       sectionIconColor: sectionIconColor.value
     }, avatarUrl);
+    refreshPreviewRing();
   }
 
   async function refreshSavedPhoto(current) {
@@ -485,7 +554,10 @@
   }
 
   form.addEventListener('input', event => {
-    if (cursorPanel.contains(event.target)) {
+    if ([audioVisualizer, visualizerStyle, visualizerSensitivity].includes(event.target)) {
+      refreshPreviewRing();
+      if (!previewAudio.paused) previewVisualizer.resume();
+    } else if (cursorPanel.contains(event.target)) {
       if (event.target !== cursorFile) updateCursor();
     } else if (glowParts.contains(event.target)) {
       updateGlowValues();

@@ -58,7 +58,7 @@ try {
   const configScript = 'window.dimensionMembersConfig = ' + JSON.stringify(config) + ';';
   const versionedAssets = new Map();
   const pageAssets = {
-    'index.html': ['members.css', 'editor.css', 'welcome.css', 'discord-presence.js', 'profile-background.js', 'profile-cursor.js', 'profile-layout.js', 'profile-view.js', 'badges.js', 'social-icons.js', 'social-editor.js', 'sections-editor.js', 'editor.js', 'sign-in.js'],
+    'index.html': ['members.css', 'editor.css', 'welcome.css', 'discord-presence.js', 'profile-background.js', 'profile-cursor.js', 'profile-layout.js', 'profile-view.js', 'badges.js', 'social-icons.js', 'social-editor.js', 'sections-editor.js', 'music-player.js', 'editor.js', 'sign-in.js'],
     'admin/index.html': ['members.css', 'admin.css', 'profile-view.js', 'badges.js', 'sections-editor.js', 'admin.js'],
     'profile.html': ['members.css', 'social-icons.js', 'discord-presence.js', 'profile-background.js', 'profile-cursor.js', 'profile-layout.js', 'profile-view.js', 'badges.js', 'profile-navigation.js', 'music-player.js', 'public-profile.js']
   };
