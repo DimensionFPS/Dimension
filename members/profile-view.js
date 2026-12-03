@@ -38,7 +38,7 @@
     }
   }
 
-  function appendCustomLinks(links, customLinks) {
+  function appendCustomLinks(links, customLinks, socialRow = false) {
     if (!Array.isArray(customLinks)) return;
     for (const link of customLinks) {
       const destination = sectionUrl(link?.url);
@@ -50,6 +50,13 @@
       anchor.href = destination;
       anchor.target = '_blank';
       anchor.rel = 'ugc noopener noreferrer';
+
+      if (socialRow) {
+        anchor.append(window.dimensionSocialIcons.linkIcon(hostname));
+        item.append(anchor);
+        links.append(item);
+        continue;
+      }
 
       const initial = document.createElement('span');
       initial.setAttribute('aria-hidden', 'true');
@@ -122,7 +129,8 @@
     if (badges) header.append(badges);
 
     const links = document.createElement('ul');
-    links.className = 'member-links';
+    links.className = 'member-links member-social-links';
+    links.setAttribute('aria-label', 'Socials and links');
     const { platforms, icon, href } = window.dimensionSocialIcons;
     for (const [platform, { label }] of Object.entries(platforms)) {
       const destination = href(platform, profile.connections?.[platform]);
@@ -138,7 +146,7 @@
       item.append(anchor);
       links.append(item);
     }
-    appendCustomLinks(links, profile.customLinks);
+    appendCustomLinks(links, profile.customLinks, true);
     if (links.childElementCount) header.append(links);
     container.replaceChildren(header);
 
