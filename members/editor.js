@@ -12,7 +12,6 @@
   const nameGlow = document.getElementById('name-glow');
   const visualizerStyle = document.getElementById('visualizer-style');
   const visualizerSensitivity = document.getElementById('visualizer-sensitivity');
-  const bio = document.getElementById('bio');
   const fileInput = document.getElementById('avatar');
   const trackInput = document.getElementById('track');
   const backgroundInput = document.getElementById('background');
@@ -164,7 +163,6 @@
       if (data) {
         username.value = data.username;
         displayName.value = data.draft.name;
-        bio.value = data.draft.bio;
       }
       entryBackground.value = data?.draft.entryBackground || entryBackground.defaultValue;
       openingAnimation.value = data?.draft.openingAnimation || 'fade';
@@ -181,7 +179,7 @@
       updateVisualizerControls();
       updateEntryPreview();
       sectionIconColor.value = data?.draft.sectionIconColor || sectionIconColor.defaultValue;
-      sectionsEditor.load(data?.draft.sections, data?.draft.customLinks);
+      sectionsEditor.load(window.dimensionProfile.profileSections(data?.draft), data?.draft.customLinks);
       updateLinks(data);
       updateTrackPicker();
       status.textContent = '';
@@ -205,7 +203,7 @@
     const track = state.removeTrack ? null : state.profile?.draft.track || null;
     const { sections, customLinks } = sectionsEditor.readForSave();
     return {
-      name: displayName.value.trim(), bio: bio.value.trim(), avatar, track, sections, customLinks,
+      name: displayName.value.trim(), avatar, track, sections, customLinks,
       entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
@@ -320,7 +318,6 @@
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
       nameGlow: nameGlow.checked,
-      bio: bio.value.trim(),
       connections: state.connections,
       badges: state.badges,
       memberSince: state.memberSince,

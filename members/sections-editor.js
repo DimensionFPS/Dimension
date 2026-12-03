@@ -1,7 +1,7 @@
 (() => {
   const list = document.getElementById('profile-sections');
   const add = document.getElementById('add-profile-section');
-  const maxSections = 8;
+  const maxSections = 9;
   const customLinks = document.getElementById('custom-links');
   const linkGroups = document.getElementById('section-link-groups');
   const addLink = document.getElementById('add-custom-link');
@@ -107,7 +107,13 @@
     for (const [id, label] of profile.sectionFonts) select.add(new Option(label, id));
     select.value = appearance.font;
     font.append(label, select);
-    fields.append(font);
+    const color = document.createElement('label');
+    const picker = document.createElement('input');
+    picker.type = 'color';
+    picker.name = 'section-color';
+    picker.value = appearance.color;
+    color.append('Panel color', picker);
+    fields.append(font, color);
     settings.append(summary, fields);
     return settings;
   }
@@ -118,6 +124,7 @@
       appearance[name] = row.querySelector('[name="section-' + name + '"]').valueAsNumber;
     }
     appearance.font = row.querySelector('[name="section-font"]').value;
+    appearance.color = row.querySelector('[name="section-color"]').value;
     return appearance;
   }
 
@@ -125,6 +132,7 @@
     const row = document.createElement('div');
     row.className = 'profile-section-editor';
     row.setAttribute('role', 'group');
+    if (section.kind === 'about') row.dataset.sectionKind = 'about';
 
     const titleField = field('Heading', 'section-title', section.title, 60);
     const bodyField = field('Text', 'section-body', section.body, 1200, 'textarea');
@@ -225,7 +233,8 @@
         title: row.querySelector('[name="section-title"]').value.trim(),
         body: row.querySelector('[name="section-body"]').value.trim(),
         links: readLinks(sectionLinks.get(row)?.rows),
-        appearance: readAppearance(row)
+        appearance: readAppearance(row),
+        ...(row.dataset.sectionKind && { kind: row.dataset.sectionKind })
       })),
       customLinks: readLinks(customLinks)
     };

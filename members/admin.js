@@ -175,8 +175,7 @@
 
       selected = { params, version: data.version };
       editForm.elements.displayName.value = data.name || '';
-      editForm.elements.bio.value = data.bio || '';
-      sections.load(data.sections, data.customLinks);
+      sections.load(window.dimensionProfile.profileSections(data), data.customLinks);
       document.getElementById('profile-scope').textContent = published
         ? 'Changes appear immediately on the public profile. The member’s draft stays separate.'
         : 'Changes are saved to the member’s private draft.';
@@ -278,7 +277,6 @@
     try {
       details = {
         name: editForm.elements.displayName.value.trim(),
-        bio: editForm.elements.bio.value.trim(),
         ...sections.readForSave()
       };
     } catch (error) {

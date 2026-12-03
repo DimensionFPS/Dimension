@@ -94,7 +94,15 @@
       appearance[name] = Number.isInteger(setting) && setting >= min && setting <= max ? setting : initial;
     }
     appearance.font = sectionFonts.some(([id]) => id === value?.font) ? value.font : 'system';
+    appearance.color = typeof value?.color === 'string' && /^#[0-9a-f]{6}$/i.test(value.color)
+      ? value.color.toLowerCase() : '#181023';
     return appearance;
+  }
+
+  function profileSections(profile) {
+    const sections = Array.isArray(profile?.sections) ? profile.sections : [];
+    if (typeof profile?.bio !== 'string' || !profile.bio.trim() || sections.some(section => section?.kind === 'about')) return sections;
+    return [{ title: 'About me', body: profile.bio, kind: 'about', links: [] }, ...sections];
   }
 
   function renderSection(section) {
@@ -103,7 +111,9 @@
     content.className = 'member-profile-section';
     const appearance = sectionAppearance(section.appearance);
     content.dataset.font = appearance.font;
-    content.style.setProperty('--section-opacity', String(appearance.opacity / 100));
+    if (section.kind === 'about') content.dataset.sectionKind = 'about';
+    content.style.setProperty('--section-color', appearance.color);
+    content.style.setProperty('--section-opacity', appearance.opacity + '%');
     content.style.setProperty('--section-width', appearance.width + '%');
     content.style.setProperty('--section-blur', appearance.blur + 'px');
     const panel = document.createElement('div');
@@ -221,21 +231,9 @@
     container.replaceChildren(header);
     if (presence) void window.dimensionDiscordPresence.refresh(presence);
 
-    if (profile.bio) {
-      const about = document.createElement('section');
-      about.className = 'member-about';
-      const heading = document.createElement('h2');
-      heading.textContent = 'About me';
-      const bio = document.createElement('p');
-      bio.textContent = profile.bio;
-      about.append(heading, bio);
-      container.append(about);
-    }
-    if (Array.isArray(profile.sections)) {
-      for (const section of profile.sections) {
-        const content = renderSection(section);
-        if (content) container.append(content);
-      }
+    for (const section of profileSections(profile)) {
+      const content = renderSection(section);
+      if (content) container.append(content);
     }
     container.hidden = false;
   }
@@ -246,5 +244,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, revealEntry };
+  window.dimensionProfile = { render, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, revealEntry };
 })();
