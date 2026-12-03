@@ -72,7 +72,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   box-shadow:0 0 30px rgba(168,85,247,.55);
 }
 .member-profile-name{margin:0;color:#f1e2ff;overflow-wrap:anywhere}
-.member-badges{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.member-badges{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin:12px 0 0;padding:0;list-style:none}
 .member-badge{
   --badge-color:#ddd0f1;
   display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;
@@ -81,8 +81,13 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   color:var(--badge-color);font-size:.75rem;font-weight:650;line-height:1.45;
 }
 .member-badge svg{flex:none}
-.member-badge-trigger{justify-content:center;width:36px;height:36px;min-height:0;padding:0}
-.member-badge-trigger:hover:not(:disabled){background:color-mix(in srgb,var(--badge-color) 22%,#0f0b17)}
+.member-badges .member-badge-trigger,
+.member-badges .member-badge-trigger:hover:not(:disabled){
+  width:38px;height:40px;min-height:0;padding:0;border:0;border-radius:9px;background:transparent;
+}
+.member-badge-trigger svg{display:block;width:24px;height:24px}
+.member-badge-trigger:hover svg{filter:drop-shadow(0 0 4px var(--badge-color))}
+.member-badge-trigger:focus-visible{outline:2px solid var(--badge-color);outline-offset:-2px}
 .member-badge-tip{
   display:none;position:absolute;z-index:1;inset-block-start:calc(100% + 5px);inset-inline-start:50%;translate:-50% 0;
   max-width:100%;width:max-content;padding:4px 9px;border:1px solid #4f3a6e;border-radius:7px;
@@ -92,13 +97,13 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 @media(hover:hover){
   .member-badges:not(:focus-within) li:not(.is-dismissed):hover .member-badge-tip{display:block}
 }
-.member-badge--owner{--badge-color:#ffdc93}
-.member-badge--staff{--badge-color:#cbb5ff}
-.member-badge--dev{--badge-color:#9bdcff}
-.member-badge--trusted{--badge-color:#9ce3bd}
-.member-badge--friend{--badge-color:#f5b4d8}
-.member-badge--og-beta{--badge-color:#ffb898}
-.member-badge--age{--badge-color:#c7c1d8}
+.member-badge--owner{--badge-color:#ffd36a}
+.member-badge--staff{--badge-color:#bda2ff}
+.member-badge--dev{--badge-color:#65d8ff}
+.member-badge--trusted{--badge-color:#6ee8ae}
+.member-badge--friend{--badge-color:#ff94c6}
+.member-badge--og-beta{--badge-color:#ffad79}
+.member-badge--age{--badge-color:#a8baff}
 .member-about{margin:clamp(34px,8vw,75px) auto 0}
 .member-about h2{margin:0 0 10px}
 .member-about p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
