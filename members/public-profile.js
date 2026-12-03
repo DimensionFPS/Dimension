@@ -93,7 +93,7 @@
     // Keep the music entrance intact without waiting for the avatar.
     if (track) container.hidden = true;
     const trackUrl = track && await track;
-    const openFragment = window.dimensionProfileNavigation.setup(container);
+    const openFragment = window.dimensionProfileNavigation.setup(container, profile.profileLayout?.showSections);
     if (trackUrl) {
       document.getElementById('enter-profile').addEventListener('click', () => {
         showBackground();
@@ -104,9 +104,9 @@
       container.hidden = false;
       showBackground();
       showCursor();
-      openFragment();
     }
     window.dimensionProfileLayout.applyPublic(profileNav, profile.profileLayout);
+    if (!trackUrl) openFragment();
     finish(track && !trackUrl ? 'The profile music is unavailable.' : '');
   }
 

@@ -35,7 +35,8 @@ a{color:#d6adff}
 .member-public-page > .member-background-toggle{position:fixed;z-index:11}
 .member-profile-nav{justify-content:flex-end}
 .member-public-page .member-profile-nav{position:sticky;top:0;z-index:10;padding-block:12px}
-.member-profile-nav:has(.member-section-nav:not([hidden])){
+.member-public-page .member-profile-nav:not(:has(> :not([hidden], .member-positioned-control))){padding-block:0}
+.member-profile-nav:has(.member-section-nav:not([hidden], .member-positioned-control)){
   display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:8px;
 }
 .member-profile-nav .member-music{grid-column:1;grid-row:1;z-index:1}
@@ -52,9 +53,10 @@ a{color:#d6adff}
 }
 .member-section-nav{
   grid-column:1/-1;grid-row:2;justify-self:center;display:flex;gap:3px;width:max-content;max-width:100%;
-  overflow-x:auto;scrollbar-width:thin;padding:4px;border:1px solid #c9a2ff38;border-radius:24px;
+  overflow-x:auto;scrollbar-width:none;padding:4px;border:1px solid #c9a2ff38;border-radius:24px;
   background:#120d1ce6;box-shadow:0 8px 24px #0005;backdrop-filter:blur(16px);
 }
+.member-section-nav.member-positioned-control{max-width:calc(100vw - 24px)}
 .member-section-nav a{
   flex:none;max-width:13rem;padding:5px 12px;border:1px solid transparent;border-radius:999px;
   color:#e0caff;font-size:.85rem;font-weight:650;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -62,7 +64,8 @@ a{color:#d6adff}
 .member-section-nav a:is(:hover,[aria-current]){border-color:#c9a2ff45;background:#a86cf12b;color:#fff}
 .member-section-nav a:focus-visible{outline-offset:-3px}
 .member-section-nav a:active{background:#a86cf153}
-html:has(.member-public-page){scroll-padding-top:var(--member-nav-height,0px)}
+html:has(.member-public-page){scroll-padding-top:var(--member-nav-height,0px);scrollbar-width:none}
+html:has(.member-public-page)::-webkit-scrollbar,.member-section-nav::-webkit-scrollbar{display:none}
 .member-profile-invite{
   display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid #d6b4ff66;border-radius:999px;
   background:linear-gradient(145deg,#b390d43d,#45286866);color:#f6f0ff;font:inherit;font-size:.875rem;font-weight:650;

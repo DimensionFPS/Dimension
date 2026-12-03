@@ -1,5 +1,5 @@
 (() => {
-  function setup(profile) {
+  function setup(profile, showBar = true) {
     const nav = document.querySelector('.member-section-nav');
     const header = nav.parentElement;
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -18,7 +18,7 @@
       return { section, heading, link };
     });
     profile.closest('main').classList.add('has-profile-sections');
-    nav.hidden = false;
+    nav.hidden = !showBar;
 
     let headerHeight = 0;
     let active;
@@ -42,11 +42,16 @@
 
     function measureHeader() {
       headerHeight = Math.ceil(header.getBoundingClientRect().height);
+      if (!nav.hidden && nav.classList.contains('member-positioned-control')) {
+        const rect = nav.getBoundingClientRect();
+        if (rect.top <= headerHeight + 16) headerHeight = Math.max(headerHeight, Math.ceil(rect.bottom));
+      }
       document.documentElement.style.setProperty('--member-nav-height', headerHeight + 'px');
       updateActive();
     }
 
     function jump(stop, animate) {
+      measureHeader();
       const moving = animate && !reduceMotion.matches;
       revealObserver?.disconnect();
       transition?.cancel();
@@ -88,7 +93,10 @@
     window.addEventListener('scroll', () => {
       if (!scrollFrame) scrollFrame = requestAnimationFrame(updateActive);
     }, { passive: true });
-    new ResizeObserver(measureHeader).observe(header);
+    const observer = new ResizeObserver(measureHeader);
+    observer.observe(header);
+    observer.observe(nav);
+    window.addEventListener('resize', () => requestAnimationFrame(measureHeader));
     measureHeader();
     return openFragment;
   }

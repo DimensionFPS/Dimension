@@ -1,6 +1,6 @@
 (() => {
-  const controls = ['volume', 'invite'];
-  const defaults = { volume: { x: 0, y: 0 }, invite: { x: 100, y: 0 } };
+  const controls = ['volume', 'invite', 'sections'];
+  const defaults = { volume: { x: 0, y: 0 }, invite: { x: 100, y: 0 }, sections: { x: 50, y: 35 } };
   const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 
   function position(value) {
@@ -12,8 +12,10 @@
     return {
       badges: value?.badges === 'above' ? 'above' : 'below',
       showInvite: value?.showInvite !== false,
+      showSections: value?.showSections !== false,
       volume: position(value?.volume),
-      invite: position(value?.invite)
+      invite: position(value?.invite),
+      sections: position(value?.sections)
     };
   }
 
@@ -55,18 +57,18 @@
     const config = settings(value);
     const items = {
       invite: nav.querySelector('.member-profile-invite'),
-      volume: nav.querySelector('.member-music')
+      volume: nav.querySelector('.member-music'),
+      sections: nav.querySelector('.member-section-nav')
     };
-    const sections = nav.querySelector('.member-section-nav');
     const backgroundToggle = document.getElementById('public-background-toggle');
     items.invite.hidden = !config.showInvite;
-    const moved = controls.filter(key => config[key] && items[key] && (key !== 'invite' || config.showInvite));
+    const moved = controls.filter(key => config[key] && items[key] && (key !== 'invite' || config.showInvite) && (key !== 'sections' || config.showSections));
     if (!moved.length) return;
     for (const key of moved) items[key].classList.add('member-positioned-control');
 
     function update() {
       const width = document.documentElement.clientWidth;
-      const obstacles = [sections, backgroundToggle, ...controls.filter(key => !moved.includes(key)).map(key => items[key])]
+      const obstacles = [backgroundToggle, ...controls.filter(key => !moved.includes(key)).map(key => items[key])]
         .filter(element => element && !element.hidden)
         .map(element => element.getBoundingClientRect());
       for (const key of moved) {
@@ -86,6 +88,7 @@
   function editor(panel) {
     const map = panel.querySelector('.editor-button-map');
     const invite = panel.querySelector('#show-profile-invite');
+    const sections = panel.querySelector('#show-profile-sections');
     const badges = panel.querySelector('#badge-position');
     const items = Object.fromEntries(controls.map(key => [key, map.querySelector('[data-position="' + key + '"]')]));
     let positions = settings();
@@ -94,7 +97,8 @@
 
     function paint() {
       items.invite.hidden = !invite.checked;
-      if (!invite.checked) selected = 'volume';
+      items.sections.hidden = !sections.checked;
+      if (items[selected].hidden) selected = 'volume';
       const obstacles = [];
       const bounds = { left: 8, top: 8, right: map.clientWidth - 8, bottom: map.clientHeight - 8 };
       for (const key of [selected, ...controls.filter(key => key !== selected)]) {
@@ -154,23 +158,25 @@
       moveAt(selected, event, item.offsetWidth / 2, item.offsetHeight / 2);
     });
     panel.querySelector('#reset-profile-buttons').addEventListener('click', () => {
-      positions.volume = positions.invite = null;
+      for (const key of controls) positions[key] = null;
       paint();
     });
     invite.addEventListener('input', paint);
+    sections.addEventListener('input', paint);
     new ResizeObserver(paint).observe(map);
 
     return {
       load(value) {
         positions = settings(value);
         invite.checked = positions.showInvite;
+        sections.checked = positions.showSections;
         badges.value = positions.badges;
         selected = 'volume';
         drag = null;
         paint();
       },
       read() {
-        return { badges: badges.value, showInvite: invite.checked, volume: positions.volume, invite: positions.invite };
+        return { ...positions, badges: badges.value, showInvite: invite.checked, showSections: sections.checked };
       }
     };
   }
