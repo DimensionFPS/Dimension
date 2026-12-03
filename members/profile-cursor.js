@@ -41,20 +41,29 @@
     let canvas;
     let graphics;
     let frame = 0;
+    let head = null;
 
     function clear() {
       points.length = 0;
+      head = null;
       cancelAnimationFrame(frame);
       frame = 0;
-      if (graphics) graphics.clearRect(0, 0, canvas.width, canvas.height);
+      if (graphics) {
+        graphics.resetTransform();
+        graphics.clearRect(0, 0, canvas.width, canvas.height);
+      }
     }
 
     function draw(now) {
       frame = 0;
       while (points.length && now - points[0].time >= lifetime) points.shift();
+      if (head && now - head.time >= lifetime) head = null;
       const rect = target === document.body ? null : target.getBoundingClientRect();
-      const width = innerWidth;
-      const height = innerHeight;
+      const { left, top, width, height } = canvas.getBoundingClientRect();
+      if (!width || !height) {
+        clear();
+        return;
+      }
       const density = Math.min(devicePixelRatio || 1, 1.5);
       const pixelsWide = Math.round(width * density);
       const pixelsHigh = Math.round(height * density);
@@ -62,9 +71,14 @@
         canvas.width = pixelsWide;
         canvas.height = pixelsHigh;
       }
-      graphics.setTransform(density, 0, 0, density, 0, 0);
-      graphics.clearRect(0, 0, width, height);
-      if (!points.length) return;
+      // Pointer positions use viewport coordinates; the canvas can exclude a scrollbar
+      // and its backing dimensions may be rounded at fractional display scales.
+      const scaleX = pixelsWide / width;
+      const scaleY = pixelsHigh / height;
+      graphics.setTransform(scaleX, 0, 0, scaleY, -left * scaleX, -top * scaleY);
+      graphics.clearRect(left, top, width, height);
+      if (!head) return;
+      const pointCount = points.length + (head !== points.at(-1) ? 1 : 0);
 
       graphics.save();
       if (rect) {
@@ -75,19 +89,19 @@
       graphics.strokeStyle = graphics.fillStyle = graphics.shadowColor = config.color;
       graphics.shadowBlur = config.trail === 'comet' ? 8 : 4;
       graphics.lineCap = 'round';
-      for (let i = 0; i < points.length; i++) {
-        const point = points[i];
+      for (let i = 0; i < pointCount; i++) {
+        const point = points[i] || head;
         const alpha = Math.max(0, 1 - (now - point.time) / lifetime);
         graphics.globalAlpha = alpha;
         graphics.beginPath();
         if (config.trail === 'comet') {
-          const next = points[i + 1];
+          const next = points[i + 1] || (i + 1 < pointCount ? head : null);
           if (!next) continue;
           const previous = points[i - 1] || point;
           graphics.lineWidth = .45 + alpha * 1.7;
           graphics.moveTo((previous.x + point.x) / 2, (previous.y + point.y) / 2);
           graphics.quadraticCurveTo(point.x, point.y, (point.x + next.x) / 2, (point.y + next.y) / 2);
-          if (i === points.length - 2) graphics.lineTo(next.x, next.y);
+          if (i === pointCount - 2) graphics.lineTo(next.x, next.y);
           graphics.stroke();
         } else if (config.trail === 'dots') {
           graphics.arc(point.x, point.y, 1 + alpha * 2.3, 0, Math.PI * 2);
@@ -104,7 +118,6 @@
         }
       }
       if (config.trail === 'comet') {
-        const head = points.at(-1);
         graphics.globalAlpha = Math.max(0, 1 - (now - head.time) / lifetime);
         graphics.beginPath();
         graphics.arc(head.x, head.y, 1.6, 0, Math.PI * 2);
@@ -126,10 +139,11 @@
       }
       if (!graphics) return;
       const last = points.at(-1);
-      const now = performance.now();
-      if (last && now - last.time < 70 && Math.hypot(event.clientX - last.x, event.clientY - last.y) < 4) return;
-      points.push({ x: event.clientX, y: event.clientY, time: now });
-      if (points.length > maxPoints) points.shift();
+      head = { x: event.clientX, y: event.clientY, time: performance.now() };
+      if (!last || head.time - last.time >= 70 || Math.hypot(head.x - last.x, head.y - last.y) >= 4) {
+        points.push(head);
+        if (points.length > maxPoints) points.shift();
+      }
       if (!frame) frame = requestAnimationFrame(draw);
     }, { passive: true });
     target.addEventListener('pointerleave', clear);
