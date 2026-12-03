@@ -14,7 +14,7 @@ async function supabase(env, path, authorization) {
   const headers = { apikey: env.SUPABASE_PUBLISHABLE_KEY };
   if (authorization) headers.Authorization = authorization;
   const response = await fetch(new URL(path, env.SUPABASE_URL), {
-    headers, redirect: 'error', signal: AbortSignal.timeout(8000)
+    headers, redirect: 'manual', signal: AbortSignal.timeout(8000)
   });
   return response.ok ? response.json() : undefined;
 }

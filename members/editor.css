@@ -621,6 +621,10 @@ main.member-editor-page:has(#editor:not([hidden])) {
   min-height: 0;
 }
 
+.editor-preview-content .member-background::after {
+  content: none;
+}
+
 #editor .editor-preview-content:has(.member-background-toggle:not([hidden])) #profile-preview {
   padding-bottom: 62px;
 }
