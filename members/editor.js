@@ -60,7 +60,7 @@
     else publicLink.removeAttribute('href');
   }
 
-  async function open(client) {
+  async function open(client, hasDiscord) {
     const current = { client, profile: null, removeAvatar: false, removeTrack: false };
     state = current;
     try {
@@ -88,7 +88,7 @@
         if (state !== current) return;
         current.connections = connections;
         renderPreview();
-      });
+      }, hasDiscord);
     } catch {
       document.getElementById('status').textContent = 'Signed in, but the profile editor could not load. Ask the site owner to check the profile setup.';
     }

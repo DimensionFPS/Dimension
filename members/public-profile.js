@@ -1,43 +1,94 @@
 (() => {
+  const page = document.querySelector('.member-page');
   const status = document.getElementById('profile-status');
   const container = document.getElementById('member-profile');
   const match = location.pathname.match(/^\/u\/([a-z0-9][a-z0-9_-]{2,23})\/?$/);
   const config = window.dimensionMembersConfig;
+
+  function finish(message = '') {
+    status.textContent = message;
+    page.removeAttribute('aria-busy');
+  }
+
   if (!match || match[1] === 'dimension') {
-    status.textContent = 'Profile not found.';
+    finish('Profile not found.');
     return;
   }
-  if (!config || !window.supabase) {
-    status.textContent = 'Member profiles are not configured for this preview.';
+  if (!config) {
+    finish('Member profiles are not configured for this preview.');
     return;
   }
 
-  const client = window.supabase.createClient(config.url, config.publishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-  });
+  function request(path, { timeout = 12000, ...options } = {}) {
+    return fetch(config.url + path, {
+      ...options,
+      signal: AbortSignal.timeout(timeout),
+      headers: { apikey: config.publishableKey, ...options.headers }
+    }).then(response => {
+      if (!response.ok) throw new Error('Profile request failed');
+      return response;
+    });
+  }
+
+  async function showAvatar(path, header) {
+    header.classList.add('is-waiting-for-avatar');
+    try {
+      const response = await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(path));
+      const url = URL.createObjectURL(await response.blob());
+      try {
+        const avatar = window.dimensionProfile.createAvatar(url);
+        await avatar.decode();
+        header.prepend(avatar);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    } catch {
+      // A missing image should not prevent the profile from opening.
+    } finally {
+      header.classList.remove('is-waiting-for-avatar');
+    }
+  }
+
+  async function loadTrack(path) {
+    const response = await request('/storage/v1/object/sign/dimension-tracks/' + encodeURIComponent(path), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: 900 }),
+      timeout: 6000
+    });
+    const { signedURL } = await response.json();
+    return typeof signedURL === 'string' && signedURL.startsWith('/object/sign/')
+      ? config.url + '/storage/v1' + signedURL
+      : null;
+  }
 
   async function showProfile() {
-    const { data: profile, error } = await client.rpc('dimension_public_profile', { profile_username: match[1] });
-    if (error) throw error;
+    const query = new URLSearchParams({ profile_username: match[1] });
+    const response = await request('/rest/v1/rpc/dimension_public_profile?' + query, { cache: 'no-store' });
+    const profile = await response.json();
     if (!profile) {
-      status.textContent = 'This profile hasn’t been published or the link is incorrect.';
+      finish('This profile hasn’t been published or the link is incorrect.');
       return;
     }
 
-    const [avatar, track] = await Promise.all([
-      window.dimensionProfile.loadAvatar(client, profile.avatar).catch(() => null),
-      profile.track ? client.storage.from('dimension-tracks').createSignedUrl(profile.track, 900).catch(() => null) : null
-    ]);
-    window.dimensionProfile.render(container, profile, avatar);
+    const track = profile.track ? loadTrack(profile.track).catch(() => null) : null;
+    window.dimensionProfile.render(container, profile);
     document.title = profile.name + ' | Dimension';
-    status.hidden = true;
-    if (track?.data?.signedUrl) {
-      window.dimensionMusicPlayer.prepare(container, track.data.signedUrl, profile.entryBackground, profile.openingAnimation);
-    } else if (profile.track) {
-      status.textContent = 'The profile music is unavailable.';
-      status.hidden = false;
+    if (profile.avatar) void showAvatar(profile.avatar, container.querySelector('.member-profile-header'));
+
+    if (track) {
+      // Keep the music entrance intact without waiting for the avatar.
+      container.hidden = true;
+      const url = await track;
+      if (url) window.dimensionMusicPlayer.prepare(container, url, profile.entryBackground, profile.openingAnimation);
+      else {
+        container.hidden = false;
+        finish('The profile music is unavailable.');
+        return;
+      }
     }
+    finish();
   }
 
-  showProfile().catch(() => { status.textContent = 'Could not load this profile. Please try again.'; });
+  showProfile().catch(() => { finish('Could not load this profile. Please try again.'); });
 })();

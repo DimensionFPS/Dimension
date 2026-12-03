@@ -7,6 +7,7 @@
   <title>Vortex | Member Profiles</title>
   <link rel="stylesheet" href="/members/members.css">
   <link rel="stylesheet" href="/members/editor.css">
+  <link rel="stylesheet" href="/members/welcome.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
   <script defer src="/members/config.js"></script>
   <script defer src="/members/social-icons.js"></script>
@@ -22,16 +23,40 @@
   <header class="member-nav"><a class="brand" href="/members/">Vortex</a></header>
   <main class="member-editor-page">
     <section class="member-access" aria-label="Member access">
-      <div>
-        <h1>Vortex</h1>
+      <a class="brand editor-brand" href="/members/">Vortex</a>
+      <div class="member-access-copy">
         <div class="member-access-intro">
-          <p>Vortex is an invite-only app for creating and sharing a public member profile. Add a bio, photo, music, and verified social links, then share your profile at its own URL.</p>
-          <p>Use the Discord account that received your invite to sign in.</p>
+          <h1>Build your Vortex profile.</h1>
+          <p>Vortex is an invite-only app for building a public profile with your links, music, and verified social accounts.</p>
         </div>
         <p id="status" role="status" aria-live="polite"></p>
       </div>
       <div class="member-access-actions">
-        <button id="sign-in" type="button" disabled>Sign in with Discord</button>
+        <div id="member-welcome">
+          <form id="sign-in-form" method="post">
+            <h2>Sign in</h2>
+            <label for="sign-in-username">Username</label>
+            <input id="sign-in-username" name="username" required maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false">
+            <label for="sign-in-password">Password</label>
+            <input id="sign-in-password" name="password" type="password" required autocomplete="current-password">
+            <button class="member-auth-submit" type="submit" disabled>Sign in</button>
+            <p>Have an invite key? <button class="member-auth-switch" id="show-sign-up" type="button">Create an account</button></p>
+          </form>
+          <form id="invite-form" method="post" hidden>
+            <h2>Create an account</h2>
+            <label for="invite-key">Invite key</label>
+            <input id="invite-key" required maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <label for="sign-up-username">Username</label>
+            <input id="sign-up-username" name="username" required minlength="3" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="username-format">
+            <small id="username-format">3–24 letters, numbers, hyphens or underscores. Start with a letter or number.</small>
+            <label for="sign-up-password">Password</label>
+            <input id="sign-up-password" name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="password-format">
+            <small id="password-format">Use at least 12 characters.</small>
+            <button class="member-auth-submit" type="submit" disabled>Create account</button>
+            <p>Already have an account? <button class="member-auth-switch" id="show-sign-in" type="button">Sign in</button></p>
+          </form>
+          <p id="auth-status" role="status"></p>
+        </div>
         <button id="sign-out" type="button" hidden>Sign out</button>
       </div>
     </section>
@@ -39,6 +64,7 @@
 
       <aside class="editor-sidebar">
         <nav aria-label="Profile editor">
+          <a id="owner-dashboard-link" href="/members/admin/" hidden>Owner dashboard</a>
           <a href="#media-settings">Photo and music</a>
           <a href="#entry-settings">Entry screen</a>
           <a href="#profile-settings">Profile details</a>
@@ -84,7 +110,7 @@
               </div>
               <div class="editor-upload">
                 <label class="editor-media-picker">
-                  <span class="editor-media-art editor-media-art-music" aria-hidden="true">
+                  <span class="editor-media-art" aria-hidden="true">
                     <span class="editor-media-symbol">♫</span>
                   </span>
                   <span class="editor-media-copy">
@@ -127,7 +153,7 @@
                   <span>Replay</span>
                 </span>
                 <span class="member-entry-surface editor-entry-preview" id="entry-preview" aria-hidden="true">
-                  <span>click to preview...</span>
+                  <span>Preview opening</span>
                 </span>
               </button>
             </div>
@@ -173,7 +199,7 @@
               <div class="editor-link-settings">
                 <section aria-labelledby="verified-socials-title">
                   <h3 id="verified-socials-title">Verified socials</h3>
-                  <p class="connection-help">Connections update your published profile immediately. Save your draft before connecting YouTube or TikTok.</p>
+                  <p class="connection-help">Connections update published profiles immediately. Save your draft before connecting YouTube or TikTok.</p>
                   <div id="social-connections" class="connection-list"></div>
                   <p id="connection-status" role="status"></p>
                 </section>
@@ -196,16 +222,18 @@
         </div>
       </form>
     </section>
-    <section class="member-app-info" aria-labelledby="youtube-use">
-      <h2 id="youtube-use">How Vortex uses YouTube</h2>
-      <p>Connecting YouTube is optional. With your permission, Vortex uses read-only access to the YouTube Data API to find the ID of the channel you authorize and create a verified link to it. The link appears on your profile when you publish it. You can disconnect YouTube in your profile settings.</p>
-      <p>Vortex uses Google APIs only to authorize this connection and look up your YouTube channel ID. Vortex prohibits sharing non-consensual intimate imagery, including AI-generated imagery.</p>
-    </section>
-    <nav class="member-legal" aria-label="Legal">
-      <a href="/legal/terms/">Terms of Service</a>
-      <a href="/legal/privacy/">Privacy Policy</a>
-    </nav>
-    <noscript><p>Enable JavaScript to sign in with Discord.</p></noscript>
+    <footer class="member-footer">
+      <nav class="member-legal" aria-label="Legal">
+        <a href="/legal/terms/">Terms of Service</a>
+        <a href="/legal/privacy/">Privacy Policy</a>
+      </nav>
+      <details class="member-youtube-info">
+        <summary>How Vortex uses YouTube</summary>
+        <p>Connecting YouTube is optional. Vortex uses Google APIs only to authorize the connection and look up your channel ID with read-only access. You can disconnect the verified link in your profile settings.</p>
+        <p>Vortex prohibits sharing non-consensual intimate imagery, including AI-generated imagery.</p>
+      </details>
+    </footer>
+    <noscript><p>Enable JavaScript to sign in to Vortex.</p></noscript>
   </main>
 </body>
 </html>

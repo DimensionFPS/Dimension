@@ -19,7 +19,7 @@
 
     <h2>Information we handle</h2>
     <ul>
-      <li><strong>Sign-in.</strong> Supabase Auth receives account information that Discord supplies during sign-in, which can include your Discord account ID, profile details, and email address. Dimension uses your Discord account ID to check your invitation and associate your sign-in with your member account.</li>
+      <li><strong>Sign-in.</strong> Supabase Auth handles your username and password. Dimension uses your invitation to grant access and associate your sign-in with your member account. For accounts created with Discord before username sign-in was introduced, Dimension retains the Discord identity used to associate that account with its profile.</li>
       <li><strong>Profile content.</strong> We store your username, display name, bio, and any photo or music you upload so you can edit and publish your profile. Drafts are available to the signed-in account for editing. Published content and verified social links can be viewed by anyone visiting your public profile URL.</li>
       <li><strong>Optional social connections.</strong> If you connect a provider, we store the provider's account identifier and a link to the verified profile. For YouTube we use YouTube API Services to retrieve your channel ID. For TikTok we request the account ID and username. We use the information to verify the connection and display the link you chose to share. The YouTube and TikTok access tokens used for lookup are processed on the server and are discarded after the request.</li>
     </ul>

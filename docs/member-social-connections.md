@@ -1,6 +1,6 @@
 # Set up verified social connections
 
-Run `supabase/migrations/202612010004_verified_socials.sql` once in the same Supabase preview project. Redeploy the preview branch if Cloudflare has not built it yet. An invited member can then connect the Discord account they already use to sign in. Existing pasted links stay out of public profiles and do not count as verified connections.
+Run `supabase/migrations/202612010004_verified_socials.sql` once in the same Supabase preview project. Redeploy the preview branch if Cloudflare has not built it yet. Members whose legacy accounts already have a Discord identity can verify that Discord link. New username/password accounts can add Discord through Custom links. Existing pasted links stay out of public profiles and do not count as verified connections.
 
 ## YouTube and TikTok provider setup
 
@@ -27,7 +27,7 @@ Never put those secrets in public JavaScript or GitHub. The browser only gets it
 
 ## Preview checks
 
-1. At `/members/`, connect Discord. Publish the profile and confirm that its icon opens the signed-in Discord account.
+1. With a legacy Discord-linked account, open `/members/` and connect Discord. Publish the profile and confirm that its icon opens the linked Discord account.
 2. Connect each configured OAuth provider. Confirm the icon opens the actual TikTok user or YouTube channel, and a denied consent or expired request creates no connection.
 3. Disconnect each platform and confirm its icon disappears from the public profile. Check that an older pasted link does not appear.
 4. Confirm the original Dimension homepage looks the same. Leave the live domain and main branch alone.

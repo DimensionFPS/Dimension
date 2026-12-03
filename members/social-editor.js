@@ -20,7 +20,10 @@
   }
 
   function render(current) {
-    const rows = Object.entries(platforms).map(([platform, { label }]) => {
+    const available = Object.entries(platforms).filter(([platform]) =>
+      platform !== 'discord' || current.hasDiscord || current.connections.discord
+    );
+    const rows = available.map(([platform, { label }]) => {
       const row = document.createElement('div');
       row.className = 'connection-row';
       const heading = document.createElement('span');
@@ -72,8 +75,8 @@
     }
   }
 
-  function open(client, onChange) {
-    const current = { client, onChange, connections: {} };
+  function open(client, onChange, hasDiscord) {
+    const current = { client, onChange, hasDiscord, connections: {} };
     active = current;
     refresh(current).then(() => {
       if (current !== active) return;

@@ -33,7 +33,9 @@ main.member-editor-page{max-width:690px}
 #remove-avatar{margin-top:8px}
 #profile-preview{margin-top:25px;padding:24px;border:1px solid #3b2b53;border-radius:18px}
 main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bottom:72px}
+#profile-status:empty{position:absolute;margin:0}
 .member-profile-header{text-align:center}
+.member-profile-header.is-waiting-for-avatar{padding-top:120px}
 .member-avatar{
   display:block;width:104px;height:104px;object-fit:cover;margin:0 auto 16px;border:3px solid #eee0ff;border-radius:50%;
   box-shadow:0 0 30px rgba(168,85,247,.55);
@@ -75,10 +77,7 @@ main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bott
 .member-access h1{font-size:clamp(1.45rem,4vw,2rem)}
 .member-access p{margin:5px 0 0}
 .member-access #status:empty{display:none}
-.member-app-info{margin-top:24px;padding:18px 24px;border:1px solid #39294f;border-radius:16px;background:#171021}
-.member-app-info h2{margin:0;font-size:1.2rem}
-.member-app-info p{max-width:70ch;margin:8px 0 0}
-.member-editor-page:has(.member-editor:not([hidden])) :is(.member-access-intro,.member-app-info){display:none}
+.member-editor-page:has(.member-editor:not([hidden])) .member-access-intro{display:none}
 .member-editor{padding:0;border:0;margin-top:30px}
 .editor-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
 .member-editor fieldset.editor-group{

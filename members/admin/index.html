@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Owner dashboard | Vortex</title>
+  <link rel="stylesheet" href="/members/members.css">
+  <link rel="stylesheet" href="/members/admin.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script defer src="/members/config.js"></script>
+  <script defer src="/members/profile-view.js"></script>
+  <script defer src="/members/sections-editor.js"></script>
+  <script defer src="/members/admin.js"></script>
+</head>
+<body class="owner-page">
+  <header class="member-nav owner-header">
+    <a class="brand" href="/members/">Vortex</a>
+    <a href="/members/">Back to members</a>
+  </header>
+  <main class="owner-wrap">
+    <h1>Owner dashboard</h1>
+    <p id="owner-access-status" role="status">Checking owner access…</p>
+    <div id="owner-dashboard" hidden>
+      <div class="owner-grid">
+        <section class="owner-card" aria-labelledby="key-heading">
+          <h2 id="key-heading">Invite keys</h2>
+          <p>Each key works once and expires after seven days.</p>
+          <form id="create-key" class="owner-inline">
+            <label>Label (optional)<input name="label" maxlength="80"></label>
+            <button type="submit">Create key</button>
+          </form>
+          <div id="new-key" class="owner-new-key" hidden>
+            <p>Copy this key now. Vortex only displays it once.</p>
+            <div class="owner-inline">
+              <label>New invite key<input id="new-key-value" readonly autocomplete="off" spellcheck="false"></label>
+              <button id="copy-key" type="button">Copy key</button>
+            </div>
+          </div>
+          <p id="key-status" role="status"></p>
+          <ul id="key-list" class="owner-list"></ul>
+          <nav id="key-pages" class="owner-pages" aria-label="Invite key pages" hidden>
+            <button type="button">Previous</button>
+            <button type="button">Next</button>
+          </nav>
+        </section>
+
+        <section class="owner-card" aria-labelledby="profiles-heading">
+          <h2 id="profiles-heading">Member profiles</h2>
+          <form id="find-profiles" class="owner-inline">
+            <label>Search by profile username<input name="query" type="search" maxlength="24" autocomplete="off"></label>
+            <button type="submit">Search</button>
+          </form>
+          <p id="profiles-status" role="status"></p>
+          <ul id="profiles-list" class="owner-list"></ul>
+          <nav id="profile-pages" class="owner-pages" aria-label="Member profile pages" hidden>
+            <button type="button">Previous</button>
+            <button type="button">Next</button>
+          </nav>
+        </section>
+      </div>
+
+      <section id="owner-profile" class="owner-card owner-profile" aria-labelledby="profile-title" hidden>
+        <h2 id="profile-title" tabindex="-1"></h2>
+        <p id="profile-scope"></p>
+        <form id="edit-profile" method="post">
+          <div class="owner-profile-fields">
+            <label>Display name<input name="displayName" maxlength="64" required></label>
+            <label>Bio<textarea name="bio" maxlength="1200" rows="4"></textarea></label>
+          </div>
+          <fieldset>
+            <legend>Sections</legend>
+            <button id="add-profile-section" type="button">Add section</button>
+            <div id="profile-sections"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Links</legend>
+            <button id="add-custom-link" type="button">Add link</button>
+            <div id="custom-links" class="profile-section-link-list"></div>
+            <div id="section-link-groups"></div>
+          </fieldset>
+          <button class="owner-primary" type="submit">Save changes</button>
+          <p id="edit-status" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

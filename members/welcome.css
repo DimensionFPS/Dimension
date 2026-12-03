@@ -1,0 +1,179 @@
+body:has(.member-editor-page):not(:has(#editor:not([hidden]))) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 20% 15%, #21192d 0%, transparent 55%), #121316;
+  color: #f0edf4;
+}
+
+body:has(.member-editor-page) > .member-nav,
+main.member-editor-page:not(:has(#editor:not([hidden]))) {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding-inline: clamp(20px, 5vw, 56px);
+}
+
+main.member-editor-page:not(:has(#editor:not([hidden]))) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: 24px;
+}
+
+.member-editor-page:not(:has(#editor:not([hidden]))) .member-access {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.25fr) minmax(270px, 1fr);
+  align-content: center;
+  gap: clamp(26px, 6vw, 84px);
+  padding: 36px 0 48px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.member-access-intro h1 {
+  max-width: 14ch;
+  font-size: clamp(2.85rem, 6vw, 4.75rem);
+  line-height: .98;
+  letter-spacing: -.065em;
+}
+
+.member-access-intro p {
+  max-width: 37ch;
+  margin-top: 20px;
+  color: #c4bdcf;
+  font-size: clamp(1rem, 2vw, 1.12rem);
+}
+
+.member-editor-page:not(:has(#editor:not([hidden]))) .member-access-actions {
+  padding: clamp(18px, 4vw, 30px);
+  border: 1px solid #37343d;
+  border-radius: 14px;
+  background: #1a1b1f;
+}
+
+.member-access-actions h2 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+  letter-spacing: -.02em;
+}
+
+.member-access-actions p {
+  margin: 6px 0 0;
+  color: #c4bdcf;
+  font-size: .9rem;
+}
+
+.member-access-actions .member-auth-submit {
+  width: 100%;
+  margin-top: 18px;
+  border-color: #cbb5ff;
+  border-radius: 7px;
+  background: #cbb5ff;
+  color: #241535;
+}
+
+.member-access-actions .member-auth-submit:hover:not(:disabled) {
+  background: #ddceff;
+}
+
+#member-welcome label {
+  display: block;
+  margin: 11px 0 5px;
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+#member-welcome input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #55515f;
+  border-radius: 7px;
+  background: #141518;
+  color: inherit;
+  font: inherit;
+}
+
+#member-welcome small {
+  display: block;
+  margin-top: 4px;
+  color: #c4bdcf;
+  font-size: .8rem;
+}
+
+.member-access-actions .member-auth-switch {
+  min-height: 30px;
+  border: 0;
+  border-radius: 4px;
+  padding: 0 3px;
+  background: transparent;
+  color: #d6c3ff;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.member-access-actions .member-auth-switch:hover:not(:disabled) {
+  background: #282333;
+}
+
+#auth-status:not(:empty) {
+  margin-top: 12px;
+  color: #f0c5ce;
+}
+
+.member-editor-page:not(:has(#editor:not([hidden]))) #sign-out {
+  margin-top: 14px;
+  border-color: #45434d;
+  border-radius: 7px;
+  background: #24252a;
+  font-size: .875rem;
+}
+
+.member-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: 14px 24px;
+  padding-top: 16px;
+  border-top: 1px solid #37343d;
+  font-size: .83rem;
+}
+
+.member-footer .member-legal {
+  margin: 0;
+  font-size: inherit;
+}
+
+.member-footer a,
+.member-youtube-info summary {
+  color: #c4bdcf;
+  text-underline-offset: 3px;
+}
+
+.member-youtube-info {
+  max-width: min(100%, 42ch);
+}
+
+.member-youtube-info summary {
+  cursor: pointer;
+}
+
+.member-youtube-info p {
+  margin: 8px 0 0;
+}
+
+.member-editor-page:has(#editor:not([hidden])) .member-youtube-info {
+  display: none;
+}
+
+@media (max-width: 660px) {
+  .member-editor-page:not(:has(#editor:not([hidden]))) .member-access {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+}

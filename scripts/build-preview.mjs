@@ -18,6 +18,12 @@ if (publishableKey && !/^sb_publishable_[A-Za-z0-9_-]+$/.test(publishableKey)) {
   throw new Error('Use a Supabase publishable key for the browser.');
 }
 
+async function inlineStylesheet(html, href, file) {
+  const css = await readFile(file, 'utf8');
+  return html.replace('<link rel="stylesheet" href="' + href + '">', () =>
+    '<style>\n' + css.trimEnd() + '\n</style>');
+}
+
 const stage = await mkdtemp(join(root, '.preview-'));
 try {
   const publicExtensions = /\.(?:html|css|js|json|png|jpe?g|gif|webp|avif|ico|svg|mp3|ogg|webm|mp4|woff2?|txt|xml)$/i;
@@ -39,22 +45,34 @@ try {
     });
   }
 
-  await readFile(join(stage, 'index.html'));
+  const homePath = join(stage, 'index.html');
+  let home = await inlineStylesheet(await readFile(homePath, 'utf8'), 'style.css', join(stage, 'style.css'));
+  // Pages can serve the homepage for nested URLs. Resolve its assets from the site root.
+  for (const asset of ['images/avatar.gif', 'music.mp3', 'script.js', 'anilist.js', 'discord.js']) {
+    home = home.replace('src="' + asset + '"', 'src="/' + asset + '"');
+  }
+  await writeFile(homePath, home);
 
   const members = join(stage, 'members');
+  const config = url ? { url, publishableKey } : null;
+  const configScript = 'window.dimensionMembersConfig = ' + JSON.stringify(config) + ';';
   const versionedAssets = new Map();
   const pageAssets = {
-    'index.html': ['members.css', 'editor.css', 'profile-view.js', 'social-editor.js', 'sections-editor.js', 'editor.js'],
-    'profile.html': ['members.css', 'profile-view.js', 'music-player.js', 'public-profile.js']
+    'index.html': ['members.css', 'editor.css', 'welcome.css', 'profile-view.js', 'social-editor.js', 'sections-editor.js', 'editor.js', 'sign-in.js'],
+    'admin/index.html': ['members.css', 'admin.css', 'profile-view.js', 'sections-editor.js', 'admin.js'],
+    'profile.html': ['members.css', 'social-icons.js', 'profile-view.js', 'music-player.js', 'public-profile.js']
   };
   for (const [page, assets] of Object.entries(pageAssets)) {
     const path = join(members, page);
     let html = await readFile(path, 'utf8');
+    if (page === 'profile.html') {
+      const preconnect = url ? '<link rel="preconnect" href="' + url + '" crossorigin>\n  ' : '';
+      html = html.replace('<script defer src="/members/config.js"></script>', () =>
+        preconnect + '<script>' + configScript + '</script>');
+    }
     for (const asset of assets) {
       if (asset.endsWith('.css')) {
-        const link = '<link rel="stylesheet" href="/members/' + asset + '">';
-        const css = await readFile(join(members, asset), 'utf8');
-        html = html.replace(link, () => '<style>\n' + css.trimEnd() + '\n  </style>');
+        html = await inlineStylesheet(html, '/members/' + asset, join(members, asset));
         continue;
       }
 
@@ -71,8 +89,7 @@ try {
     await writeFile(path, html);
   }
 
-  const config = url ? { url, publishableKey } : null;
-  await writeFile(join(stage, 'members', 'config.js'), 'window.dimensionMembersConfig = ' + JSON.stringify(config) + ';\n');
+  await writeFile(join(stage, 'members', 'config.js'), configScript + '\n');
 
   await rm(output, { recursive: true, force: true });
   await rename(stage, output);

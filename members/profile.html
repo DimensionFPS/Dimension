@@ -6,7 +6,6 @@
   <meta name="robots" content="noindex">
   <title>Member profile | Dimension</title>
   <link rel="stylesheet" href="/members/members.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
   <script defer src="/members/config.js"></script>
   <script defer src="/members/social-icons.js"></script>
   <script defer src="/members/profile-view.js"></script>
@@ -15,8 +14,8 @@
 </head>
 <body>
   <header class="member-nav"><a class="brand" href="/">Dimension</a><a href="/members/">Member sign-in</a></header>
-  <main class="member-page">
-    <p id="profile-status" role="status">Loading profile…</p>
+  <main class="member-page" aria-busy="true">
+    <p id="profile-status" role="status"></p>
     <button id="enter-profile" class="member-entry member-entry-surface" type="button" hidden><span>click to enter...</span></button>
     <article class="member-profile" id="member-profile" hidden aria-label="Member profile"></article>
     <noscript><p>Enable JavaScript to view this profile.</p></noscript>

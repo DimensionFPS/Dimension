@@ -93,6 +93,15 @@
     return content.childElementCount > 1 ? content : null;
   }
 
+  function createAvatar(url) {
+    const avatar = new Image(104, 104);
+    avatar.className = 'member-avatar';
+    avatar.alt = '';
+    avatar.decoding = 'async';
+    avatar.src = url;
+    return avatar;
+  }
+
   function render(container, profile, avatarUrl) {
     const tint = profile.sectionIconColor;
     if (typeof tint === 'string' && /^#[0-9a-f]{6}$/i.test(tint)) {
@@ -103,13 +112,7 @@
 
     const header = document.createElement('div');
     header.className = 'member-profile-header';
-    if (avatarUrl) {
-      const avatar = new Image();
-      avatar.className = 'member-avatar';
-      avatar.alt = '';
-      avatar.src = avatarUrl;
-      header.append(avatar);
-    }
+    if (avatarUrl) header.append(createAvatar(avatarUrl));
     const title = document.createElement('h1');
     title.className = 'member-profile-name';
     title.textContent = profile.name;
@@ -161,5 +164,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, loadAvatar, sectionUrl, setEntryColor, revealEntry };
+  window.dimensionProfile = { render, createAvatar, loadAvatar, sectionUrl, setEntryColor, revealEntry };
 })();

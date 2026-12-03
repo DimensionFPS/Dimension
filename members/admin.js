@@ -1,0 +1,277 @@
+(() => {
+  const status = document.getElementById('owner-access-status');
+  const dashboard = document.getElementById('owner-dashboard');
+  const config = window.dimensionMembersConfig;
+  if (!config || !window.supabase) {
+    status.textContent = 'Owner access is unavailable on this preview.';
+    return;
+  }
+
+  const client = window.supabase.createClient(config.url, config.publishableKey, {
+    auth: { detectSessionInUrl: false }
+  });
+  const createKey = document.getElementById('create-key');
+  const keyStatus = document.getElementById('key-status');
+  const newKey = document.getElementById('new-key');
+  const keyValue = document.getElementById('new-key-value');
+  const search = document.getElementById('find-profiles');
+  const profileStatus = document.getElementById('profiles-status');
+  const editCard = document.getElementById('owner-profile');
+  const editForm = document.getElementById('edit-profile');
+  const editStatus = document.getElementById('edit-status');
+  const sections = window.dimensionSectionsEditor;
+  const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+  let selected;
+  let dirty = false;
+  let saving = false;
+  let profileRequest = 0;
+
+  async function rpc(name, data) {
+    const result = await client.rpc(name, data);
+    if (result.error) throw result.error;
+    return result.data;
+  }
+
+  function button(label, onClick) {
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.textContent = label;
+    node.addEventListener('click', onClick);
+    return node;
+  }
+
+  function row(title, description) {
+    const item = document.createElement('li');
+    item.className = 'owner-row';
+    const text = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = title;
+    const note = document.createElement('small');
+    note.textContent = description;
+    const actions = document.createElement('div');
+    actions.className = 'owner-row-actions';
+    text.append(name, note);
+    item.append(text, actions);
+    return { item, actions };
+  }
+
+  function paginatedList({ listId, pagesId, feedback, fetchRows, render, empty, failure }) {
+    const list = document.getElementById(listId);
+    const pages = document.getElementById(pagesId);
+    const [previous, next] = pages.querySelectorAll('button');
+    const size = 25;
+    let offset = 0;
+    let latest = 0;
+
+    async function load(start = offset) {
+      const request = ++latest;
+      previous.disabled = next.disabled = true;
+      try {
+        const rows = await fetchRows(start);
+        if (request !== latest) return;
+        offset = start;
+        list.replaceChildren(...rows.slice(0, size).map(render));
+        pages.hidden = !offset && rows.length <= size;
+        previous.disabled = !offset;
+        next.disabled = rows.length <= size;
+        return rows.length ? '' : empty;
+      } catch {
+        if (request !== latest) return;
+        previous.disabled = !offset;
+        next.disabled = false;
+        return failure;
+      }
+    }
+
+    async function go(start) {
+      const message = await load(start);
+      if (message !== undefined) feedback.textContent = message;
+    }
+
+    previous.addEventListener('click', () => { void go(offset - size); });
+    next.addEventListener('click', () => { void go(offset + size); });
+    return { load, go };
+  }
+
+  async function revokeKey(key, control) {
+    control.disabled = true;
+    try {
+      const revoked = await rpc('dimension_owner_revoke_key', { key_id: key.id });
+      const refresh = await keys.load();
+      keyStatus.textContent = refresh || (revoked ? 'Invite key revoked.' : 'This key is no longer active.');
+    } catch {
+      keyStatus.textContent = 'Could not revoke this key. Try again.';
+    } finally {
+      control.disabled = false;
+    }
+  }
+
+  const keys = paginatedList({
+    listId: 'key-list', pagesId: 'key-pages', feedback: keyStatus,
+    fetchRows: start => rpc('dimension_owner_keys', { start_at: start }),
+    render: key => {
+      const { item, actions } = row(key.label || 'Key ' + key.id.slice(0, 8),
+        key.status + ' · Created ' + dates.format(new Date(key.created_at)) +
+        ' · Expires ' + dates.format(new Date(key.expires_at)));
+      if (key.status === 'Active') {
+        const revoke = button('Revoke', () => { void revokeKey(key, revoke); });
+        revoke.setAttribute('aria-label', 'Revoke ' + (key.label || 'key ' + key.id.slice(0, 8)));
+        actions.append(revoke);
+      }
+      return item;
+    },
+    empty: 'No invite keys here.',
+    failure: 'Could not load invite keys.'
+  });
+
+  createKey.addEventListener('submit', async event => {
+    event.preventDefault();
+    const submit = createKey.querySelector('button');
+    submit.disabled = true;
+    keyStatus.textContent = '';
+    try {
+      const value = await rpc('dimension_owner_create_key', { key_label: createKey.elements.label.value.trim() });
+      keyValue.value = value;
+      newKey.hidden = false;
+      keyValue.focus();
+      keyValue.select();
+      createKey.reset();
+      const refresh = await keys.load(0);
+      keyStatus.textContent = refresh || 'Invite key created.';
+    } catch {
+      keyStatus.textContent = 'Could not create an invite key. Try again.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  document.getElementById('copy-key').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(keyValue.value);
+      keyStatus.textContent = 'Invite key copied.';
+    } catch {
+      keyValue.focus();
+      keyValue.select();
+      keyStatus.textContent = 'Use your device’s copy command to copy the selected key.';
+    }
+  });
+
+  async function openProfile(username, published) {
+    if (saving || (dirty && !window.confirm('Discard unsaved profile changes?'))) return;
+    const request = ++profileRequest;
+    const params = { profile_username: username, published_copy: published };
+    try {
+      const data = await rpc('dimension_owner_profile', params);
+      if (request !== profileRequest) return;
+      if (!data) {
+        profileStatus.textContent = 'That profile version is no longer available.';
+        return;
+      }
+
+      selected = { params, version: data.version };
+      editForm.elements.displayName.value = data.name || '';
+      editForm.elements.bio.value = data.bio || '';
+      sections.load(data.sections, data.customLinks);
+      document.getElementById('profile-scope').textContent = published
+        ? 'Changes appear immediately on the public profile. The member’s draft stays separate.'
+        : 'Changes are saved to the member’s private draft.';
+      const title = document.getElementById('profile-title');
+      title.textContent = '@' + username + (published ? ' · Published profile' : ' · Draft');
+      editStatus.textContent = '';
+      profileStatus.textContent = '';
+      dirty = false;
+      editCard.hidden = false;
+      title.focus();
+    } catch {
+      if (request === profileRequest) profileStatus.textContent = 'Could not open this profile.';
+    }
+  }
+
+  let profileQuery = '';
+  const profiles = paginatedList({
+    listId: 'profiles-list', pagesId: 'profile-pages', feedback: profileStatus,
+    fetchRows: start => rpc('dimension_owner_profiles', { search_text: profileQuery, start_at: start }),
+    render: profile => {
+      const { item, actions } = row('@' + profile.username,
+        (profile.name ? profile.name + ' · ' : '') + (profile.published ? 'Published' : 'Draft only'));
+      const draft = button('Edit draft', () => { void openProfile(profile.username, false); });
+      draft.setAttribute('aria-label', 'Edit draft for @' + profile.username);
+      actions.append(draft);
+      if (profile.published) {
+        const published = button('Edit published', () => { void openProfile(profile.username, true); });
+        published.setAttribute('aria-label', 'Edit published profile for @' + profile.username);
+        actions.append(published);
+      }
+      return item;
+    },
+    empty: 'No matching profiles.',
+    failure: 'Could not load member profiles.'
+  });
+
+  search.addEventListener('submit', event => {
+    event.preventDefault();
+    profileQuery = search.elements.query.value.trim();
+    void profiles.go(0);
+  });
+
+  editForm.addEventListener('input', () => { dirty = true; });
+  editForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!selected || saving) return;
+    const submit = editForm.querySelector('button[type="submit"]');
+    const current = selected;
+    let details;
+    try {
+      details = {
+        name: editForm.elements.displayName.value.trim(),
+        bio: editForm.elements.bio.value.trim(),
+        ...sections.readForSave()
+      };
+    } catch (error) {
+      editStatus.textContent = error.message;
+      return;
+    }
+
+    ++profileRequest;
+    saving = true;
+    dirty = false;
+    submit.disabled = true;
+    editStatus.textContent = '';
+    try {
+      current.version = await rpc('dimension_owner_save_profile', {
+        ...current.params, expected_version: current.version, details
+      });
+      editStatus.textContent = current.params.published_copy ? 'Published profile saved.' : 'Draft saved.';
+      if (!current.params.published_copy) void profiles.load();
+    } catch (error) {
+      dirty = true;
+      editStatus.textContent = ['22023', '40001'].includes(error.code)
+        ? error.message : 'Could not save this profile. Try again.';
+    } finally {
+      saving = false;
+      submit.disabled = false;
+    }
+  });
+
+  async function initialize() {
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      if (!data.session) {
+        status.textContent = 'Sign in on the members page to open your dashboard.';
+        return;
+      }
+      if (await rpc('dimension_is_owner') !== true) {
+        status.textContent = 'This dashboard is only available to the Vortex owner.';
+        return;
+      }
+      status.hidden = true;
+      dashboard.hidden = false;
+      await Promise.all([keys.go(0), profiles.go(0)]);
+    } catch {
+      status.textContent = 'Could not verify owner access. Try again.';
+    }
+  }
+
+  void initialize();
+})();
