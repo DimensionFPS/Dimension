@@ -71,7 +71,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   display:block;width:104px;height:104px;object-fit:cover;margin:0 auto 16px;border:3px solid #eee0ff;border-radius:50%;
   box-shadow:0 0 30px rgba(168,85,247,.55);
 }
-.member-profile-name{margin:0;color:#f1e2ff;overflow-wrap:anywhere;text-shadow:0 0 18px rgba(168,85,247,.46)}
+.member-profile-name{margin:0;color:#f1e2ff;overflow-wrap:anywhere}
 .member-badges{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
 .member-badge{
   --badge-color:#ddd0f1;
@@ -226,45 +226,53 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   .member-access{align-items:flex-start;flex-direction:column;padding:17px}
 }
 
-@supports ((background-clip:text) or (-webkit-background-clip:text)){
-  .member-profile-name[data-effect="rainbow"]{
-    display:inline-block;max-width:100%;
+@supports ((background-clip:text) or (-webkit-background-clip:text)) {
+  .member-name-text[data-effect="rainbow"] {
     background:linear-gradient(90deg,#ff8da2,#fff08c,#83f6bc,#81ddff,#d1adff,#ff8da2,#fff08c,#83f6bc,#81ddff,#d1adff,#ff8da2);
     background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-    text-shadow:none;filter:drop-shadow(0 0 8px #c084fc8a);
-    animation:member-name-rainbow 4s linear 1;
   }
 }
-@keyframes member-name-rainbow{to{background-position:100% 50%}}
-.member-profile-name[data-effect="particles"] {
+.member-name-text.has-glow {
+  filter:drop-shadow(0 0 .16em #da9dff) drop-shadow(0 0 .45em #ac69f5);
+}
+.member-profile-name[data-particles] {
   position:relative;
   width:fit-content;
   max-width:100%;
   margin-inline:auto;
-  padding-inline:.55em;
+  padding-inline:.65em;
 }
-.member-profile-name[data-effect="particles"]::before {
-  content:"";
+.member-name-particles {
   position:absolute;
   inset:0;
   pointer-events:none;
-  background:
-    radial-gradient(circle at .2em 44%, #dec0ff 2px, transparent 3px),
-    radial-gradient(circle at .45em 72%, #94dcff 1px, transparent 2px),
-    radial-gradient(circle at calc(100% - .2em) 60%, #dec0ff 2px, transparent 3px),
-    radial-gradient(circle at calc(100% - .42em) 28%, #94dcff 1px, transparent 2px);
+  color:#dec0ff;
+  --particle-glyph:"✦";
 }
+.member-profile-name[data-particles="hearts"] .member-name-particles {color:#ffa5cf;--particle-glyph:"♥"}
+.member-profile-name[data-particles="dots"] .member-name-particles {color:#a8dfff;--particle-glyph:"●"}
+.member-name-particles > span::before {content:var(--particle-glyph)}
+.member-name-particles > span {
+  position:absolute;
+  font-size:.33em;
+  line-height:1;
+}
+.member-name-particles > :nth-child(1) {inset:24% auto auto .2em}
+.member-name-particles > :nth-child(2) {inset:64% auto auto .9em;font-size:.22em}
+.member-name-particles > :nth-child(3) {inset:26% .9em auto auto;font-size:.22em}
+.member-name-particles > :nth-child(4) {inset:61% .2em auto auto}
 @media(prefers-reduced-motion:no-preference) {
-  .member-profile-name[data-effect="particles"]::before {animation:member-sparks 1.6s ease-in-out 3}
-  .member-profile-name[data-effect="typing"] span {animation:member-type 1ms step-end backwards}
+  .member-name-text[data-effect="rainbow"] {animation:member-name-rainbow 4s linear 1}
+  .member-name-particles > span {animation:member-sparks 1.6s ease-in-out 3}
+  .member-name-particles > :nth-child(even) {animation-delay:.3s}
+  .member-name-text[data-effect="typing"] > span {animation:member-type 1ms step-end backwards}
 }
-@keyframes member-sparks {50% {transform:translateY(-.16em);opacity:.55}}
+@keyframes member-name-rainbow {to {background-position:100% 50%}}
+@keyframes member-sparks {50% {transform:translateY(-.35em);opacity:.55}}
 @keyframes member-type {from {opacity:0} to {opacity:1}}
-@media(prefers-reduced-motion:reduce) {
-  .member-profile-name[data-effect="rainbow"] {animation:none}
-}
 @media(forced-colors:active) {
-  .member-profile-name[data-effect="rainbow"] {background:none;color:CanvasText;filter:none}
+  .member-name-text[data-effect="rainbow"] {background:none;color:CanvasText}
+  .member-name-text.has-glow {filter:none}
 }
 
 .member-links {

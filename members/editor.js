@@ -8,6 +8,8 @@
   const username = document.getElementById('username');
   const displayName = document.getElementById('display-name');
   const nameEffect = document.getElementById('name-effect');
+  const nameParticles = document.getElementById('name-particles');
+  const nameGlow = document.getElementById('name-glow');
   const visualizerStyle = document.getElementById('visualizer-style');
   const visualizerSensitivity = document.getElementById('visualizer-sensitivity');
   const bio = document.getElementById('bio');
@@ -84,6 +86,8 @@
       audioVisualizer.checked = data?.draft.audioVisualizer !== false;
       nameEffect.value = data?.draft.nameEffect || 'none';
       if (!nameEffect.value) nameEffect.value = 'none';
+      nameParticles.value = window.dimensionProfile.nameParticleStyle(data?.draft);
+      nameGlow.checked = data?.draft.nameGlow === true;
       visualizerStyle.value = data?.draft.visualizerStyle || 'bars';
       if (!visualizerStyle.value) visualizerStyle.value = 'bars';
       visualizerSensitivity.value = data?.draft.visualizerSensitivity || 'balanced';
@@ -117,6 +121,8 @@
       name: displayName.value.trim(), bio: bio.value.trim(), avatar, track, sections, customLinks,
       entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
       nameEffect: nameEffect.value,
+      nameParticles: nameParticles.value,
+      nameGlow: nameGlow.checked,
       visualizerStyle: visualizerStyle.value,
       visualizerSensitivity: visualizerSensitivity.value,
       audioVisualizer: audioVisualizer.checked,
@@ -225,6 +231,8 @@
     window.dimensionProfile.render(preview, {
       name: displayName.value.trim() || 'Your display name',
       nameEffect: nameEffect.value,
+      nameParticles: nameParticles.value,
+      nameGlow: nameGlow.checked,
       bio: bio.value.trim(),
       connections: state.connections,
       badges: state.badges,

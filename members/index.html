@@ -190,13 +190,6 @@
               <div>
                 <label for="display-name">Display name</label>
                 <input id="display-name" name="display-name" maxlength="64" required>
-                <label for="name-effect">Name effect</label>
-                <select id="name-effect">
-                  <option value="none">None</option>
-                  <option value="rainbow">Rainbow</option>
-                  <option value="particles">Particles</option>
-                  <option value="typing">Typewriter</option>
-                </select>
               </div>
               <div>
                 <label for="username">Username</label>
@@ -206,6 +199,24 @@
                 </div>
                 <small id="username-help">Your profile URL stays fixed after the first save.</small>
               </div>
+              <div>
+                <label for="name-effect">Text effect</label>
+                <select id="name-effect">
+                  <option value="none">None</option>
+                  <option value="rainbow">Rainbow</option>
+                  <option value="typing">Typewriter</option>
+                </select>
+              </div>
+              <div>
+                <label for="name-particles">Particles</label>
+                <select id="name-particles">
+                  <option value="none">None</option>
+                  <option value="sparkles">Sparkles</option>
+                  <option value="dots">Dots</option>
+                  <option value="hearts">Hearts</option>
+                </select>
+              </div>
+              <label class="editor-name-glow"><input id="name-glow" type="checkbox"> Name glow</label>
               <div class="editor-bio">
                 <label for="bio">About me</label>
                 <textarea id="bio" name="bio" rows="3" maxlength="1200"></textarea>

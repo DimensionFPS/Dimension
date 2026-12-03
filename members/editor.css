@@ -741,8 +741,23 @@ main.member-editor-page:has(#editor:not([hidden])) {
   font-variant-numeric: tabular-nums;
 }
 
-#editor label:has(+ select) {
+#editor .editor-entry-controls label:has(+ select) {
   margin-top: 13px;
+}
+
+#editor .editor-name-glow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+
+#editor .editor-name-glow input {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  accent-color: #a68bea;
 }
 
 #editor select {

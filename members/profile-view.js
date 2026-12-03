@@ -109,6 +109,11 @@
     return avatar;
   }
 
+  function nameParticleStyle(profile) {
+    const style = profile?.nameParticles ?? (profile?.nameEffect === 'particles' ? 'dots' : 'none');
+    return ['sparkles', 'dots', 'hearts'].includes(style) ? style : 'none';
+  }
+
   function render(container, profile, avatarUrl) {
     const tint = profile.sectionIconColor;
     if (typeof tint === 'string' && /^#[0-9a-f]{6}$/i.test(tint)) {
@@ -122,21 +127,32 @@
     if (avatarUrl) header.append(createAvatar(avatarUrl));
     const title = document.createElement('h1');
     title.className = 'member-profile-name';
-    title.textContent = profile.name;
-    if (['rainbow', 'particles', 'typing'].includes(profile.nameEffect)) {
-      title.dataset.effect = profile.nameEffect;
-    }
+    const name = document.createElement('span');
+    name.className = 'member-name-text';
+    name.textContent = profile.name;
+    if (['rainbow', 'typing'].includes(profile.nameEffect)) name.dataset.effect = profile.nameEffect;
+    if (profile.nameGlow === true) name.classList.add('has-glow');
     if (profile.nameEffect === 'typing' && typeof Intl.Segmenter === 'function') {
       // Keep the full accessible name and layout while revealing whole graphemes.
       title.setAttribute('aria-label', profile.name);
       const letters = Array.from(new Intl.Segmenter().segment(profile.name));
-      title.replaceChildren(...letters.map(({ segment }, index) => {
+      name.replaceChildren(...letters.map(({ segment }, index) => {
         const letter = document.createElement('span');
         letter.setAttribute('aria-hidden', 'true');
         letter.textContent = segment;
         letter.style.animationDelay = Math.min(45, 1100 / letters.length) * index + 'ms';
         return letter;
       }));
+    }
+    title.append(name);
+    const particleStyle = nameParticleStyle(profile);
+    if (particleStyle !== 'none') {
+      title.dataset.particles = particleStyle;
+      const particles = document.createElement('span');
+      particles.className = 'member-name-particles';
+      particles.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 4; i++) particles.append(document.createElement('span'));
+      title.append(particles);
     }
     header.append(title);
 
@@ -190,5 +206,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, createAvatar, loadAvatar, sectionUrl, setEntryColor, revealEntry };
+  window.dimensionProfile = { render, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, revealEntry };
 })();
