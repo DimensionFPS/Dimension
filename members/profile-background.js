@@ -1,14 +1,15 @@
 (() => {
   const endpoint = '/api/background';
-  const limits = { 'image/png': 12000000, 'video/mp4': 50000000 };
-  const format = asset => asset?.endsWith('.mp4') ? 'video/mp4' : 'image/png';
+  const limits = { 'image/png': 12000000, 'image/gif': 12000000, 'video/mp4': 50000000 };
+  const formats = { png: 'image/png', gif: 'image/gif', mp4: 'video/mp4' };
+  const format = asset => formats[asset?.split('.').at(-1)] || 'image/png';
   const url = (asset, profile) => endpoint + '?' + new URLSearchParams({ asset, ...(profile && { profile }) });
   const ownerUrl = (asset, target) => url(asset, target.profile_username) + '&owner=1&published=' + (target.published_copy ? '1' : '0');
 
   function checkFile(file) {
     const limit = Object.hasOwn(limits, file.type) && limits[file.type];
     if (!limit || file.size < 12 || file.size > limit) {
-      throw new Error('Choose a PNG up to 12 MB or an MP4 up to 50 MB.');
+      throw new Error('Choose a PNG or GIF up to 12 MB, or an MP4 up to 50 MB.');
     }
   }
 
@@ -84,7 +85,7 @@
         media.load();
       }
       layer.replaceChildren();
-      layer.hidden = !src || (type === 'video/mp4' && motion.matches);
+      layer.hidden = !src || (motion.matches && (type === 'video/mp4' || type === 'image/gif'));
       if (toggle) toggle.hidden = true;
       media = null;
       if (layer.hidden) return;

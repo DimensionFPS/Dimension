@@ -1,9 +1,11 @@
-const assetPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(png|mp4)$/;
+const assetPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(png|gif|mp4)$/;
 const profilePattern = /^[a-z0-9][a-z0-9_-]{2,23}$/;
 const types = {
   'image/png': { extension: 'png', limit: 12000000 },
+  'image/gif': { extension: 'gif', limit: 12000000 },
   'video/mp4': { extension: 'mp4', limit: 50000000 }
 };
+const contentTypes = Object.fromEntries(Object.entries(types).map(([mime, { extension }]) => [extension, mime]));
 const privateHeaders = { 'Cache-Control': 'private, no-store' };
 
 function fail(message, status) {
@@ -40,10 +42,15 @@ async function fileHeader(request) {
 
 function validHeader(header, extension) {
   if (!header) return false;
-  return extension === 'png'
-    ? [137, 80, 78, 71, 13, 10, 26, 10].every((byte, i) => header[i] === byte)
-    : String.fromCharCode(...header.subarray(4, 8)) === 'ftyp'
-      && !['avif', 'avis', 'heic', 'heix', 'mif1', 'msf1'].includes(String.fromCharCode(...header.subarray(8, 12)));
+  if (extension === 'png') return [137, 80, 78, 71, 13, 10, 26, 10].every((byte, i) => header[i] === byte);
+  if (extension === 'gif') {
+    const signature = String.fromCharCode(...header.subarray(0, 6));
+    return (signature === 'GIF87a' || signature === 'GIF89a')
+      && (header[6] !== 0 || header[7] !== 0)
+      && (header[8] !== 0 || header[9] !== 0);
+  }
+  return String.fromCharCode(...header.subarray(4, 8)) === 'ftyp'
+    && !['avif', 'avis', 'heic', 'heix', 'mif1', 'msf1'].includes(String.fromCharCode(...header.subarray(8, 12)));
 }
 
 async function hasSpace(env, owner, authorization, target) {
@@ -64,9 +71,9 @@ async function upload(request, env, authorization, target) {
   const contentType = request.headers.get('Content-Type');
   const type = Object.hasOwn(types, contentType) && types[contentType];
   const size = Number(request.headers.get('Content-Length'));
-  if (!type || !request.body) return fail('Choose a PNG image or MP4 video.', 415);
+  if (!type || !request.body) return fail('Choose a PNG, GIF, or MP4.', 415);
   if (!Number.isSafeInteger(size) || size < 12 || size > type.limit) {
-    return fail('PNG backgrounds can be up to 12 MB and MP4 backgrounds up to 50 MB.', 413);
+    return fail('PNG and GIF backgrounds can be up to 12 MB and MP4 backgrounds up to 50 MB.', 413);
   }
   const [user, invited] = await Promise.all([
     supabase(env, '/auth/v1/user', authorization),
@@ -74,7 +81,7 @@ async function upload(request, env, authorization, target) {
   ]);
   if (!user?.id || invited !== true) return fail('Sign in with an invited account to upload a background.', 403);
   const header = await fileHeader(request);
-  if (!validHeader(header, type.extension)) return fail('This file does not look like a valid PNG or MP4.', 415);
+  if (!validHeader(header, type.extension)) return fail('This file does not match the selected background format.', 415);
   const owner = target?.memberId || user.id;
   if (!await hasSpace(env, owner, authorization, target)) {
     return fail('Too many recent background uploads. Try again later.', 429);
@@ -99,7 +106,7 @@ function getRange(value, size) {
 async function serve(request, bucket, asset) {
   const headers = new Headers({
     ...privateHeaders,
-    'Content-Type': asset.endsWith('.png') ? 'image/png' : 'video/mp4',
+    'Content-Type': contentTypes[asset.split('.').at(-1)],
     'X-Content-Type-Options': 'nosniff',
     'Accept-Ranges': 'bytes'
   });
