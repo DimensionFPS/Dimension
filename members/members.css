@@ -32,7 +32,6 @@ a{color:#d6adff}
   position:absolute;z-index:2;inset-inline-end:12px;inset-block-end:12px;
   min-height:36px;padding:6px 12px;font-size:.78rem;background:#170f24;
 }
-.member-public-page > .member-background-toggle{position:fixed;z-index:11}
 .member-profile-nav{justify-content:flex-end}
 .member-public-page .member-profile-nav{position:sticky;top:0;z-index:10;padding-block:12px}
 .member-public-page .member-profile-nav:not(:has(> :not([hidden], .member-positioned-control))){padding-block:0}

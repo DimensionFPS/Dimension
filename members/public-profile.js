@@ -86,7 +86,7 @@
     function showBackground() {
       if (!profile.background) return;
       const background = window.dimensionBackground;
-      const show = background.player(document.getElementById('public-background'), document.getElementById('public-background-toggle'));
+      const show = background.player(document.getElementById('public-background'));
       show(background.url(profile.background, match[1]), background.format(profile.background));
     }
 

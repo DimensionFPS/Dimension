@@ -64,7 +64,7 @@
       }
       layer.replaceChildren();
       layer.hidden = !src || (type === 'video/mp4' && motion.matches);
-      toggle.hidden = true;
+      if (toggle) toggle.hidden = true;
       media = null;
       if (layer.hidden) return;
 
@@ -72,11 +72,13 @@
         const video = document.createElement('video');
         media = video;
         video.muted = video.loop = video.playsInline = true;
-        video.addEventListener('playing', () => { if (media === video) toggle.textContent = 'Pause background'; });
-        video.addEventListener('pause', () => { if (media === video) toggle.textContent = 'Play background'; });
+        if (toggle) {
+          video.addEventListener('playing', () => { if (media === video) toggle.textContent = 'Pause background'; });
+          video.addEventListener('pause', () => { if (media === video) toggle.textContent = 'Play background'; });
+          toggle.hidden = false;
+          toggle.textContent = 'Play background';
+        }
         video.src = src;
-        toggle.hidden = false;
-        toggle.textContent = 'Play background';
         layer.append(video);
         void video.play().catch(() => {});
       } else {
@@ -89,11 +91,11 @@
       media.addEventListener('error', event => {
         if (event.currentTarget !== media) return;
         layer.hidden = true;
-        toggle.hidden = true;
+        if (toggle) toggle.hidden = true;
       });
     }
 
-    toggle.addEventListener('click', () => {
+    toggle?.addEventListener('click', () => {
       if (!(media instanceof HTMLVideoElement)) return;
       if (media.paused) void media.play().catch(() => {});
       else media.pause();

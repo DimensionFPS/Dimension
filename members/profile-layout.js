@@ -60,7 +60,6 @@
       volume: nav.querySelector('.member-music'),
       sections: nav.querySelector('.member-section-nav')
     };
-    const backgroundToggle = document.getElementById('public-background-toggle');
     items.invite.hidden = !config.showInvite;
     const moved = controls.filter(key => config[key] && items[key] && (key !== 'invite' || config.showInvite) && (key !== 'sections' || config.showSections));
     if (!moved.length) return;
@@ -68,7 +67,7 @@
 
     function update() {
       const width = document.documentElement.clientWidth;
-      const obstacles = [backgroundToggle, ...controls.filter(key => !moved.includes(key)).map(key => items[key])]
+      const obstacles = controls.filter(key => !moved.includes(key)).map(key => items[key])
         .filter(element => element && !element.hidden)
         .map(element => element.getBoundingClientRect());
       for (const key of moved) {
@@ -80,7 +79,7 @@
     }
 
     const observer = new ResizeObserver(update);
-    for (const element of [nav, backgroundToggle, ...Object.values(items)]) if (element) observer.observe(element);
+    for (const element of [nav, ...Object.values(items)]) if (element) observer.observe(element);
     window.addEventListener('resize', update);
     update();
   }
