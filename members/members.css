@@ -261,18 +261,17 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   color: #fff;
 }
 
-.member-entry-surface[data-entry-kon] > span {
-  position: absolute;
-  z-index: 1;
-  inset-block-end: 12%;
-  padding: .4em .9em;
-  border-radius: 2em;
-  background: #101018dc;
-  color: #fff;
+.member-entry-surface[data-entry-kon] > span,
+.member-entry-active:has(.member-entry[data-entry-kon]) .member-profile-nav {visibility: hidden}
+
+.member-entry[data-entry-kon]:hover:not(:disabled) {
+  filter: drop-shadow(0 0 14px #c084fc80);
 }
 
-.member-entry-surface[data-entry-playing] > span,
-.member-entry-active:has(.member-entry[data-entry-kon]) .member-profile-nav {visibility: hidden}
+.member-entry[data-entry-kon]:focus-visible {
+  outline: 2px solid #e8cfff;
+  outline-offset: -6px;
+}
 
 .member-entry-surface[data-entry-kon][data-entry-frame] {background-image: none}
 

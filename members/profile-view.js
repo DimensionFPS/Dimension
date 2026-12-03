@@ -42,6 +42,10 @@
   function prepareEntrySurface(element, preset) {
     entryPlayback.get(element)?.abort();
     element.toggleAttribute('data-entry-kon', preset === 'kon');
+    if (element instanceof HTMLButtonElement) {
+      if (preset === 'kon') element.setAttribute('aria-label', 'Summon Kon and enter profile');
+      else element.removeAttribute('aria-label');
+    }
   }
 
   function animateEntryExit(element, keyframes, duration) {
@@ -66,8 +70,10 @@
     canvas.setAttribute('aria-hidden', 'true');
     const graphics = canvas.getContext('2d');
     const atlas = new Image();
-    const frameMs = 1000 / 15;
-    const chompFrame = 7;
+    // Hold the summon pose briefly, then give the bite its own follow-through.
+    const frameEnds = [100, 195, 310, 410, 560, 720, 905, 1075, 1250, 1450];
+    const lastIndex = frameEnds.length - 1;
+    const duration = frameEnds[lastIndex];
     let frameRequest;
     let lastFrame = -1;
     let started;
@@ -83,12 +89,14 @@
     function draw(now) {
       if (signal.aborted) return;
       started ??= now;
-      const index = Math.min(chompFrame, Math.floor((now - started) / frameMs));
-      // Show the chomp even if a slow frame skips ahead.
-      if (lastFrame === chompFrame) {
+      const elapsed = now - started;
+      // Show the last bite frame even if a slow display skips ahead.
+      if (elapsed >= duration && lastFrame === lastIndex) {
         finish();
         return;
       }
+      const nextFrame = frameEnds.findIndex(end => elapsed < end);
+      const index = nextFrame === -1 ? lastIndex : nextFrame;
       if (index !== lastFrame) {
         graphics.clearRect(0, 0, canvas.width, canvas.height);
         graphics.drawImage(atlas, index % 4 * canvas.width, Math.floor(index / 4) * canvas.height,
@@ -114,14 +122,14 @@
 
     atlas.addEventListener('load', () => {
       clearTimeout(timeout);
-      timeout = setTimeout(finish, 1000);
+      timeout = setTimeout(finish, duration + 600);
       element.append(canvas);
       frameRequest = requestAnimationFrame(draw);
     }, { signal, once: true });
     atlas.addEventListener('error', finish, { signal, once: true });
     motion.addEventListener('change', () => { if (motion.matches) finish(); }, { signal });
     document.addEventListener('keydown', event => { if (event.key === 'Escape') finish(); }, { signal });
-    atlas.src = '/members/kon/chomp-cutout.webp';
+    atlas.src = '/members/kon/summon-cutout.webp';
   }
 
   function revealEntry(element, preset, onReveal = () => {}) {
