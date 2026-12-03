@@ -24,12 +24,19 @@
   const badgeStatus = document.getElementById('owner-badge-status');
   const sections = window.dimensionSectionsEditor;
   const badges = window.dimensionBadges;
+  const view = window.dimensionProfile;
+  const settings = window.dimensionOwnerSettings;
+  const preview = document.getElementById('owner-preview-profile');
+  const entry = document.getElementById('owner-preview-entry');
+  const configureCursor = window.dimensionCursor.player(preview);
+  const media = window.dimensionOwnerMedia.setup(client, renderPreview);
   const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
   let selected;
   let dirty = false;
   let saving = false;
   let profileRequest = 0;
   let badgeRequest = 0;
+  let entryPreset;
 
   async function rpc(name, data) {
     const result = await client.rpc(name, data);
@@ -162,9 +169,11 @@
   });
 
   async function openProfile(username, published) {
-    if (saving || (dirty && !window.confirm('Discard unsaved profile changes?'))) return;
+    if (saving || (selected && (dirty || media.changes() || Object.keys(settings.changes()).length)
+      && !window.confirm('Discard unsaved profile changes?'))) return;
     const request = ++profileRequest;
     const params = { profile_username: username, published_copy: published };
+    editForm.inert = true;
     try {
       const data = await rpc('dimension_owner_profile', params);
       if (request !== profileRequest) return;
@@ -173,9 +182,15 @@
         return;
       }
 
-      selected = { params, version: data.version };
+      selected = { params, version: data.version, data };
       editForm.elements.displayName.value = data.name || '';
-      sections.load(window.dimensionProfile.profileSections(data), data.customLinks);
+      sections.load(view.profileSections(data), data.customLinks);
+      settings.load(data);
+      for (const animation of entry.getAnimations()) animation.cancel();
+      view.prepareEntrySurface(entry, 'none');
+      entryPreset = null;
+      entry.hidden = true;
+      media.load(data, params);
       document.getElementById('profile-scope').textContent = published
         ? 'Changes appear immediately on the public profile. The member’s draft stays separate.'
         : 'Changes are saved to the member’s private draft.';
@@ -188,8 +203,35 @@
       title.focus();
     } catch {
       if (request === profileRequest) profileStatus.textContent = 'Could not open this profile.';
+    } finally {
+      if (request === profileRequest) editForm.inert = false;
     }
   }
+
+  function renderPreview() {
+    if (!selected) return;
+    const controls = settings.read();
+    view.render(preview, {
+      ...selected.data, ...sections.read(), ...controls,
+      name: editForm.elements.displayName.value.trim() || 'Display name',
+      bio: ''
+    }, media.avatar());
+    configureCursor(controls.cursorSettings);
+    media.updateVisualizer(controls);
+    if (entryPreset !== controls.openingAnimation) {
+      entryPreset = controls.openingAnimation;
+      view.prepareEntrySurface(entry, entryPreset);
+      entry.hidden = true;
+    }
+    view.setEntryColor(entry, controls.entryBackground);
+    void view.setEntryAvatar(entry, media.avatar());
+  }
+
+  document.getElementById('owner-replay-entry').addEventListener('click', () => {
+    if (!entry.hidden) return;
+    entry.hidden = false;
+    view.revealEntry(entry, entryPreset);
+  });
 
   async function openBadges(username) {
     const request = ++badgeRequest;
@@ -267,16 +309,21 @@
     void profiles.go(0);
   });
 
-  editForm.addEventListener('input', () => { dirty = true; });
+  editForm.addEventListener('input', event => {
+    dirty = true;
+    if (event.target.name?.startsWith('visualizer') || event.target.name === 'audioVisualizer') {
+      media.updateVisualizer(settings.read());
+    } else if (event.target.type !== 'file') renderPreview();
+  });
   editForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (!selected || saving) return;
-    const submit = editForm.querySelector('button[type="submit"]');
     const current = selected;
     let details;
     try {
       details = {
         name: editForm.elements.displayName.value.trim(),
+        ...(current.data.bio && { bio: '' }),
         ...sections.readForSave()
       };
     } catch (error) {
@@ -287,21 +334,31 @@
     ++profileRequest;
     saving = true;
     dirty = false;
-    submit.disabled = true;
+    editForm.inert = true;
     editStatus.textContent = '';
+    const uploaded = {};
     try {
+      await settings.ready();
+      Object.assign(details, settings.changes());
+      await media.uploadChanges(details, uploaded, message => { editStatus.textContent = message; });
+      editStatus.textContent = 'Saving…';
       current.version = await rpc('dimension_owner_save_profile', {
         ...current.params, expected_version: current.version, details
       });
+      Object.assign(current.data, details);
+      settings.markSaved();
+      media.commit(details);
+      dirty = false;
       editStatus.textContent = current.params.published_copy ? 'Published profile saved.' : 'Draft saved.';
       if (!current.params.published_copy) void profiles.load();
     } catch (error) {
+      media.discard(uploaded, current.params);
       dirty = true;
-      editStatus.textContent = ['22023', '40001'].includes(error.code)
+      editStatus.textContent = error instanceof Error || ['22023', '40001'].includes(error.code)
         ? error.message : 'Could not save this profile. Try again.';
     } finally {
       saving = false;
-      submit.disabled = false;
+      editForm.inert = false;
     }
   });
 

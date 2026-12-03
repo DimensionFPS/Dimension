@@ -3,6 +3,7 @@
   const limits = { 'image/png': 12000000, 'video/mp4': 50000000 };
   const format = asset => asset?.endsWith('.mp4') ? 'video/mp4' : 'image/png';
   const url = (asset, profile) => endpoint + '?' + new URLSearchParams({ asset, ...(profile && { profile }) });
+  const ownerUrl = (asset, target) => url(asset, target.profile_username) + '&owner=1&published=' + (target.published_copy ? '1' : '0');
 
   function checkFile(file) {
     const limit = Object.hasOwn(limits, file.type) && limits[file.type];
@@ -17,12 +18,12 @@
     return 'Bearer ' + data.session.access_token;
   }
 
-  async function upload(client, file, progress) {
+  async function upload(client, file, progress, target) {
     checkFile(file);
     const token = await authorization(client);
     return new Promise((resolve, reject) => {
       const request = new XMLHttpRequest();
-      request.open('PUT', endpoint);
+      request.open('PUT', target ? ownerUrl('', target) : endpoint);
       request.timeout = 180000;
       request.responseType = 'json';
       request.setRequestHeader('Authorization', token);
@@ -40,14 +41,18 @@
     });
   }
 
-  async function load(client, asset, signal) {
-    const response = await fetch(url(asset), { headers: { Authorization: await authorization(client) }, signal });
+  async function load(client, asset, signal, target) {
+    const response = await fetch(target ? ownerUrl(asset, target) : url(asset), {
+      headers: { Authorization: await authorization(client) }, signal
+    });
     if (!response.ok) throw new Error('Could not load the saved background.');
     return URL.createObjectURL(await response.blob());
   }
 
-  async function discard(client, asset) {
-    await fetch(url(asset), { method: 'DELETE', headers: { Authorization: await authorization(client) } });
+  async function discard(client, asset, target) {
+    await fetch(target ? ownerUrl(asset, target) : url(asset), {
+      method: 'DELETE', headers: { Authorization: await authorization(client) }
+    });
   }
 
   function player(layer, toggle) {

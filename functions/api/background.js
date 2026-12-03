@@ -46,21 +46,21 @@ function validHeader(header, extension) {
       && !['avif', 'avis', 'heic', 'heix', 'mif1', 'msf1'].includes(String.fromCharCode(...header.subarray(8, 12)));
 }
 
-async function hasSpace(env, owner, authorization) {
+async function hasSpace(env, owner, authorization, target) {
   const bucket = env.MEMBER_BACKGROUNDS;
   const { objects, truncated } = await bucket.list({ prefix: owner + '/', limit: 7 });
   if (objects.length < 6) return true;
 
-  const profile = await supabase(env, '/rest/v1/rpc/dimension_my_profile', authorization);
+  const profile = target || await supabase(env, '/rest/v1/rpc/dimension_my_profile', authorization);
   if (profile === undefined) return false;
-  const saved = new Set([profile?.draft?.background, profile?.publicBackground]);
+  const saved = new Set([profile?.draftBackground || profile?.draft?.background, profile?.publicBackground]);
   const cutoff = Date.now() - 24 * 60 * 60 * 1000;
   const expired = objects.filter(object => !saved.has(object.key) && object.uploaded.getTime() < cutoff);
   if (expired.length) await bucket.delete(expired.map(object => object.key));
   return !truncated && objects.length - expired.length < 6;
 }
 
-async function upload(request, env, authorization) {
+async function upload(request, env, authorization, target) {
   const contentType = request.headers.get('Content-Type');
   const type = Object.hasOwn(types, contentType) && types[contentType];
   const size = Number(request.headers.get('Content-Length'));
@@ -75,10 +75,11 @@ async function upload(request, env, authorization) {
   if (!user?.id || invited !== true) return fail('Sign in with an invited account to upload a background.', 403);
   const header = await fileHeader(request);
   if (!validHeader(header, type.extension)) return fail('This file does not look like a valid PNG or MP4.', 415);
-  if (!await hasSpace(env, user.id, authorization)) {
+  const owner = target?.memberId || user.id;
+  if (!await hasSpace(env, owner, authorization, target)) {
     return fail('Too many recent background uploads. Try again later.', 429);
   }
-  const asset = user.id + '/' + crypto.randomUUID() + '.' + type.extension;
+  const asset = owner + '/' + crypto.randomUUID() + '.' + type.extension;
   const stream = new FixedLengthStream(size);
   await Promise.all([
     request.body.pipeTo(stream.writable),
@@ -128,17 +129,37 @@ export async function onRequest({ request, env }) {
   const authorization = request.headers.get('Authorization');
   const { searchParams } = new URL(request.url);
   const asset = searchParams.get('asset') || '';
+  const username = searchParams.get('profile') || '';
+  const admin = searchParams.get('owner') === '1';
   const { method } = request;
 
   try {
+    let target;
+    if (admin) {
+      if (!authorization || !profilePattern.test(username)) return fail('Profile not found.', 404);
+      const params = new URLSearchParams({
+        profile_username: username,
+        published_copy: String((method === 'GET' || method === 'HEAD') && searchParams.get('published') === '1')
+      });
+      target = await supabase(env, '/rest/v1/rpc/dimension_owner_profile?' + params, authorization);
+      if (!target?.memberId) return fail('Profile not found.', 404);
+    }
     if (method === 'PUT') {
       if (!authorization) return fail('Sign in to upload a background.', 401);
-      return await upload(request, env, authorization);
+      return await upload(request, env, authorization, target);
     }
     if (!assetPattern.test(asset)) return fail('Background not found.', 404);
 
     if (method === 'DELETE') {
       if (!authorization) return fail('Sign in to remove a background.', 401);
+      if (target) {
+        if (!asset.startsWith(target.memberId + '/')) return fail('Background not found.', 404);
+        if ([target.draftBackground, target.publicBackground].includes(asset)) {
+          return fail('This background is still in use.', 409);
+        }
+        await env.MEMBER_BACKGROUNDS.delete(asset);
+        return new Response(null, { status: 204, headers: privateHeaders });
+      }
       const [user, profile] = await Promise.all([
         supabase(env, '/auth/v1/user', authorization),
         supabase(env, '/rest/v1/rpc/dimension_my_profile', authorization)
@@ -154,7 +175,9 @@ export async function onRequest({ request, env }) {
     }
 
     if (method !== 'GET' && method !== 'HEAD') return fail('Method not allowed.', 405);
-    const username = searchParams.get('profile') || '';
+    if (target) {
+      return target.background === asset ? await serve(request, env.MEMBER_BACKGROUNDS, asset) : fail('Background not found.', 404);
+    }
     const profile = authorization
       ? await supabase(env, '/rest/v1/rpc/dimension_my_profile', authorization)
       : profilePattern.test(username)

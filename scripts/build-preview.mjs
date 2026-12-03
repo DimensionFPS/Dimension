@@ -59,7 +59,7 @@ try {
   const versionedAssets = new Map();
   const pageAssets = {
     'index.html': ['members.css', 'editor.css', 'welcome.css', 'discord-presence.js', 'profile-background.js', 'profile-cursor.js', 'profile-layout.js', 'profile-view.js', 'badges.js', 'social-icons.js', 'social-editor.js', 'sections-editor.js', 'music-player.js', 'editor.js', 'sign-in.js'],
-    'admin/index.html': ['members.css', 'admin.css', 'profile-view.js', 'badges.js', 'sections-editor.js', 'admin.js'],
+    'admin/index.html': ['members.css', 'admin.css', 'social-icons.js', 'profile-cursor.js', 'profile-layout.js', 'profile-background.js', 'profile-view.js', 'badges.js', 'sections-editor.js', 'music-upload.js', 'music-player.js', 'owner-profile-settings.js', 'owner-profile-media.js', 'admin.js'],
     'profile.html': ['members.css', 'social-icons.js', 'discord-presence.js', 'profile-background.js', 'profile-cursor.js', 'profile-layout.js', 'profile-view.js', 'badges.js', 'profile-navigation.js', 'music-player.js', 'public-profile.js']
   };
   for (const [page, assets] of Object.entries(pageAssets)) {
