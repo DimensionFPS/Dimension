@@ -40,7 +40,7 @@ function supabase(env, path, { method = 'GET', body, userToken } = {}) {
 
   return fetch(new URL(path, env.SUPABASE_URL), {
     method, headers, body: body === undefined ? undefined : JSON.stringify(body),
-    redirect: 'error', signal: AbortSignal.timeout(12000)
+    redirect: 'manual'
   });
 }
 
