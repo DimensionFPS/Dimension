@@ -92,11 +92,53 @@
       });
       const gain = settings.visualizerSensitivity === 'high' ? 1.45
         : settings.visualizerSensitivity === 'low' ? .75 : 1;
-      const dots = settings.visualizerStyle === 'dots';
+      const style = settings.visualizerStyle;
+      const dots = style === 'dots';
+      const samples = style === 'waveform' || style === 'pulse' ? new Float32Array(analyser.fftSize) : null;
+      const waveform = style === 'waveform' ? Array.from({ length: 112 }, (_, i) => {
+        const progress = i / 111;
+        const angle = progress * Math.PI * 2 - Math.PI / 2;
+        return {
+          x: Math.cos(angle),
+          y: Math.sin(angle),
+          // Taper the displacement so the ends of the waveform meet.
+          taper: Math.sin(progress * Math.PI) ** 2,
+          sample: Math.round(progress * 720)
+        };
+      }) : null;
+      let pulse = 0;
       let frame = 0;
       let last = 0;
       let visible = true;
       let playing = false;
+
+      function drawWaveform(center, radius, size) {
+        analyser.getFloatTimeDomainData(samples);
+        graphics.beginPath();
+        for (const { x, y, taper, sample } of waveform) {
+          const displacement = Math.max(-1, Math.min(1, samples[sample] * gain * 3));
+          const distance = radius + displacement * taper * size * .095;
+          graphics.lineTo(center + x * distance, center + y * distance);
+        }
+        graphics.closePath();
+        graphics.stroke();
+      }
+
+      function drawPulse(center, radius, size, attack, release) {
+        analyser.getFloatTimeDomainData(samples);
+        let sum = 0;
+        for (const sample of samples) sum += sample ** 2;
+        const target = Math.min(1, Math.sqrt(sum / samples.length) * gain * 3.5);
+        pulse += (target - pulse) * (target > pulse ? attack : release);
+        graphics.beginPath();
+        graphics.arc(center, center, radius + pulse * size * .045, 0, Math.PI * 2);
+        graphics.stroke();
+        graphics.strokeStyle = 'rgba(229, 188, 255, ' + (.2 + pulse * .55) + ')';
+        graphics.lineWidth = 1.5;
+        graphics.beginPath();
+        graphics.arc(center, center, radius + size * (.024 + pulse * .065), 0, Math.PI * 2);
+        graphics.stroke();
+      }
 
       function draw(now) {
         frame = requestAnimationFrame(draw);
@@ -109,9 +151,17 @@
         if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
         graphics.setTransform(pixels / size, 0, 0, pixels / size, 0, 0);
         graphics.clearRect(0, 0, size, size);
-        analyser.getByteFrequencyData(bins);
+        const center = size / 2;
+        const radius = size * .38;
+        graphics.lineWidth = 2.5;
+        graphics.lineCap = 'round';
+        graphics.strokeStyle = graphics.fillStyle = '#e5bcff';
         const attack = 1 - Math.exp(-elapsed / 45);
         const release = 1 - Math.exp(-elapsed / 180);
+        if (style === 'waveform') return drawWaveform(center, radius, size);
+        if (style === 'pulse') return drawPulse(center, radius, size, attack, release);
+
+        analyser.getByteFrequencyData(bins);
         for (let i = 0; i < bandCount; i++) {
           const end = Math.max(edges[i] + 1, edges[i + 1]);
           let sum = 0;
@@ -119,11 +169,6 @@
           const target = Math.min(1, gain * Math.sqrt(sum / (end - edges[i])) / 255);
           levels[i] += (target - levels[i]) * (target > levels[i] ? attack : release);
         }
-        const center = size / 2;
-        const radius = size * .38;
-        graphics.lineWidth = 2.5;
-        graphics.lineCap = 'round';
-        graphics.strokeStyle = graphics.fillStyle = '#e5bcff';
         graphics.beginPath();
         for (const { x, y, band } of spokes) {
           const end = radius + 2 + levels[band] * size * .09;
@@ -148,6 +193,7 @@
           cancelAnimationFrame(frame);
           frame = last = 0;
           levels.fill(0);
+          pulse = 0;
           graphics.clearRect(0, 0, canvas.width, canvas.height);
         }
       }
