@@ -169,7 +169,6 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-muted,.member-music [aria-pressed="true"] .member-waves{display:none}
 .member-music [aria-pressed="true"] .member-muted{display:inline}
 .member-avatar-ring{position:relative;width:160px;height:160px;margin:0 auto 16px;display:grid;place-items:center}
-.member-avatar-ring::after{content:"";position:absolute;inset:18px;border:1px solid #dcafffab;border-radius:50%;pointer-events:none}
 .member-avatar-ring:not(:has(.member-avatar))::before{
   content:"♫";display:grid;place-items:center;width:104px;height:104px;border:1px solid #c49af477;
   border-radius:50%;background:#25153a;color:#e2c5ff;font-size:2rem;
