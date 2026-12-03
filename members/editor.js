@@ -9,7 +9,11 @@
   const displayName = document.getElementById('display-name');
   const nameEffect = document.getElementById('name-effect');
   const nameParticles = document.getElementById('name-particles');
-  const nameGlow = document.getElementById('name-glow');
+  const typingSettings = document.getElementById('typing-settings');
+  const typingSpeed = document.getElementById('typing-speed');
+  const typingSpeedValue = document.getElementById('typing-speed-value');
+  const glowParts = document.getElementById('glow-parts');
+  const profileView = window.dimensionProfile;
   const visualizerStyle = document.getElementById('visualizer-style');
   const visualizerSensitivity = document.getElementById('visualizer-sensitivity');
   const fileInput = document.getElementById('avatar');
@@ -44,6 +48,65 @@
   let previewUrl = null;
   let savedPhotoUrl = null;
   let photoRequest = 0;
+
+  function glowControl(label, input) {
+    const wrapper = document.createElement('label');
+    wrapper.append(label, input);
+    return wrapper;
+  }
+
+  const glowInputs = new Map(profileView.glowParts.map(({ key, label }) => {
+    const group = document.createElement('fieldset');
+    group.className = 'editor-glow-part';
+    const legend = document.createElement('legend');
+    legend.textContent = label;
+    const color = document.createElement('input');
+    color.type = 'color';
+    color.setAttribute('aria-label', label + ' glow color');
+    const intensity = document.createElement('input');
+    intensity.type = 'range';
+    intensity.min = 0;
+    intensity.max = 100;
+    intensity.setAttribute('aria-label', label + ' glow intensity');
+    const value = document.createElement('span');
+    value.className = 'editor-glow-value';
+    const intensityField = glowControl('Intensity', intensity);
+    intensityField.prepend(value);
+    group.append(legend, glowControl('Color', color), intensityField);
+    glowParts.append(group);
+    return [key, { color, intensity, value }];
+  }));
+
+  function updateGlowValues() {
+    for (const { intensity, value } of glowInputs.values()) {
+      value.textContent = intensity.value === '0' ? 'Off' : intensity.value + '%';
+      intensity.setAttribute('aria-valuetext', value.textContent);
+    }
+  }
+
+  function loadGlows(profile) {
+    for (const [key, setting] of Object.entries(profileView.glowSettings(profile))) {
+      const controls = glowInputs.get(key);
+      controls.color.value = setting.color;
+      controls.intensity.value = setting.intensity;
+    }
+    updateGlowValues();
+  }
+
+  function readGlows() {
+    return Object.fromEntries(Array.from(glowInputs, ([key, { color, intensity }]) =>
+      [key, { color: color.value, intensity: intensity.valueAsNumber }]));
+  }
+
+  function updateTypingSettings() {
+    typingSettings.hidden = nameEffect.value !== 'typing';
+    typingSpeedValue.value = typingSpeed.value + ' ms per character';
+    typingSpeed.setAttribute('aria-valuetext', typingSpeed.value + ' milliseconds per character');
+  }
+
+  nameEffect.addEventListener('input', updateTypingSettings);
+  typingSpeed.addEventListener('input', updateTypingSettings);
+  document.getElementById('replay-typing').addEventListener('click', renderPreview);
 
   let backgroundSelection;
   let savedBackground;
@@ -170,7 +233,9 @@
       nameEffect.value = data?.draft.nameEffect || 'none';
       if (!nameEffect.value) nameEffect.value = 'none';
       nameParticles.value = window.dimensionProfile.nameParticleStyle(data?.draft);
-      nameGlow.checked = data?.draft.nameGlow === true;
+      typingSpeed.value = profileView.typingSpeed(data?.draft.typingSpeed);
+      updateTypingSettings();
+      loadGlows(data?.draft);
       visualizerStyle.value = data?.draft.visualizerStyle || 'bars';
       if (!visualizerStyle.value) visualizerStyle.value = 'bars';
       visualizerSensitivity.value = data?.draft.visualizerSensitivity || 'balanced';
@@ -207,7 +272,8 @@
       entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
-      nameGlow: nameGlow.checked,
+      glows: readGlows(),
+      typingSpeed: typingSpeed.valueAsNumber,
       visualizerStyle: visualizerStyle.value,
       visualizerSensitivity: visualizerSensitivity.value,
       audioVisualizer: audioVisualizer.checked,
@@ -317,7 +383,8 @@
       name: displayName.value.trim() || 'Your display name',
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
-      nameGlow: nameGlow.checked,
+      glows: readGlows(),
+      typingSpeed: typingSpeed.valueAsNumber,
       connections: state.connections,
       badges: state.badges,
       memberSince: state.memberSince,
@@ -341,7 +408,10 @@
   }
 
   form.addEventListener('input', event => {
-    if (event.target !== fileInput) renderPreview();
+    if (glowParts.contains(event.target)) {
+      updateGlowValues();
+      profileView.applyGlows(preview, { glows: readGlows() });
+    } else if (event.target !== fileInput) renderPreview();
   });
 
   async function save(action) {

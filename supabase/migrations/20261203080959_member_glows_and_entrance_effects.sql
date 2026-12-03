@@ -1,0 +1,234 @@
+begin;
+
+create or replace function public.dimension_save_profile(profile_username text, details jsonb, action text)
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare
+  member_id uuid := auth.uid();
+  handle text := lower(btrim(profile_username));
+  saved_handle text;
+  name text := btrim(coalesce(details->>'name', ''));
+  bio text := btrim(coalesce(details->>'bio', ''));
+  avatar text := nullif(details->>'avatar','');
+  track text := nullif(details->>'track','');
+  public_track text;
+  background_asset text := details->>'background';
+  public_background text;
+  links jsonb := coalesce(details->'links','[]'::jsonb);
+  link jsonb;
+  cleaned_links jsonb := '[]'::jsonb;
+  cleaned_sections jsonb;
+  cleaned_custom_links jsonb;
+  entry_background text := details->>'entryBackground';
+  opening_animation text := details->>'openingAnimation';
+  section_icon_color text := details->>'sectionIconColor';
+  cleaned jsonb;
+  glow_part text;
+  glow_setting jsonb;
+  glow_intensity numeric;
+  clean_glows jsonb := '{}'::jsonb;
+  typing_speed numeric;
+  public_avatar text;
+  visible boolean;
+begin
+  if member_id is null or not public.dimension_is_invited() then
+    raise exception 'An active invitation is required.' using errcode = '42501';
+  end if;
+  if action is null or action not in ('draft','publish','unpublish') then
+    raise exception 'Choose a valid save action.' using errcode = '22023';
+  end if;
+  if action = 'unpublish' then
+    update dimension_private.member_profiles set published = null where owner_id = member_id;
+    return public.dimension_my_profile();
+  end if;
+  if handle is null or handle !~ '^[a-z0-9][a-z0-9_-]{2,23}$' or handle = 'dimension' then
+    raise exception 'Choose an available username with 3–24 letters, numbers, hyphens, or underscores.' using errcode = '22023';
+  end if;
+  if char_length(name) not between 1 and 64 or char_length(bio) > 1200 then
+    raise exception 'Enter a display name and keep your bio under 1,201 characters.' using errcode = '22023';
+  end if;
+  if jsonb_typeof(links) <> 'array' or jsonb_array_length(links) > 3 then
+    raise exception 'Add up to three social links.' using errcode = '22023';
+  end if;
+  for link in select value from jsonb_array_elements(links) loop
+    if coalesce(char_length(btrim(link->>'label')),0) not between 1 and 24
+      or coalesce(char_length(link->>'url'),0) not between 9 and 350
+      or (link->>'url') !~ '^https://[^[:space:]/]+'
+    then raise exception 'Use a label and an HTTPS URL for each social link.' using errcode = '22023'; end if;
+    cleaned_links := cleaned_links || jsonb_build_array(jsonb_build_object(
+      'label', btrim(link->>'label'), 'url', link->>'url'
+    ));
+  end loop;
+  cleaned_sections := dimension_private.clean_profile_sections(details->'sections');
+  cleaned_custom_links := dimension_private.clean_profile_links(details->'customLinks', 8);
+  if details ? 'entryBackground' and (
+    jsonb_typeof(details->'entryBackground') is distinct from 'string'
+    or entry_background !~ '^#[0-9A-Fa-f]{6}$'
+  ) then
+    raise exception 'Choose a valid entry screen color.' using errcode = '22023';
+  end if;
+  if details ? 'nameParticles' and (jsonb_typeof(details->'nameParticles') <> 'string'
+    or details->>'nameParticles' not in ('none', 'sparkles', 'dots', 'hearts')) then
+    raise exception 'Choose a valid particle style.' using errcode = '22023';
+  end if;
+  if details ? 'typingSpeed' then
+    if jsonb_typeof(details->'typingSpeed') is distinct from 'number' then
+      raise exception 'Choose a valid typing speed.' using errcode = '22023';
+    end if;
+    typing_speed := (details->>'typingSpeed')::numeric;
+    if typing_speed <> trunc(typing_speed) or typing_speed not between 45 and 180 then
+      raise exception 'Choose a valid typing speed.' using errcode = '22023';
+    end if;
+  end if;
+  if details ? 'glows' then
+    if jsonb_typeof(details->'glows') is distinct from 'object' then
+      raise exception 'Choose valid profile glow settings.' using errcode = '22023';
+    end if;
+    for glow_part, glow_setting in select key, value from jsonb_each(details->'glows') loop
+      if glow_part not in ('name', 'photo', 'badges', 'socials', 'sectionText', 'sectionPanels')
+        or jsonb_typeof(glow_setting) is distinct from 'object'
+        or jsonb_typeof(glow_setting->'color') is distinct from 'string'
+        or glow_setting->>'color' !~ '^#[0-9A-Fa-f]{6}$'
+        or jsonb_typeof(glow_setting->'intensity') is distinct from 'number'
+      then
+        raise exception 'Choose a valid glow color and intensity.' using errcode = '22023';
+      end if;
+      glow_intensity := (glow_setting->>'intensity')::numeric;
+      if glow_intensity <> trunc(glow_intensity) or glow_intensity not between 0 and 100 then
+        raise exception 'Choose a glow intensity between 0 and 100.' using errcode = '22023';
+      end if;
+      clean_glows := clean_glows || jsonb_build_object(glow_part,
+        jsonb_build_object('color', lower(glow_setting->>'color'), 'intensity', glow_intensity));
+    end loop;
+  end if;
+  if details ? 'nameGlow' and jsonb_typeof(details->'nameGlow') is distinct from 'boolean' then
+    raise exception 'Choose whether to show a name glow.' using errcode = '22023';
+  end if;
+  if details ? 'nameEffect' and (jsonb_typeof(details->'nameEffect') <> 'string'
+    or details->>'nameEffect' not in ('none', 'rainbow', 'particles', 'typing')) then
+    raise exception 'Choose a valid name effect.' using errcode = '22023';
+  end if;
+  if details ? 'visualizerStyle' and (jsonb_typeof(details->'visualizerStyle') <> 'string'
+    or details->>'visualizerStyle' not in ('bars', 'dots', 'waveform', 'pulse')) then
+    raise exception 'Choose a valid ring style.' using errcode = '22023';
+  end if;
+  if details ? 'visualizerSensitivity' and (jsonb_typeof(details->'visualizerSensitivity') <> 'string'
+    or details->>'visualizerSensitivity' not in ('balanced', 'low', 'high')) then
+    raise exception 'Choose a valid sensitivity.' using errcode = '22023';
+  end if;
+  if details ? 'audioVisualizer' and jsonb_typeof(details->'audioVisualizer') is distinct from 'boolean' then
+    raise exception 'Choose whether to show the audio visualizer.' using errcode = '22023';
+  end if;
+  if details ? 'openingAnimation' and (
+    jsonb_typeof(details->'openingAnimation') is distinct from 'string'
+    or opening_animation not in ('fade','zoom','slide','slide-down','slide-left','curtain','iris','none')
+  ) then
+    raise exception 'Choose a valid opening animation.' using errcode = '22023';
+  end if;
+  if details ? 'sectionIconColor' and (
+    jsonb_typeof(details->'sectionIconColor') is distinct from 'string'
+    or section_icon_color !~ '^#[0-9A-Fa-f]{6}$'
+  ) then
+    raise exception 'Choose a valid section icon color.' using errcode = '22023';
+  end if;
+  if avatar is not null and not exists (
+    select 1 from storage.objects
+    where bucket_id = 'dimension-avatars' and storage.objects.name = avatar
+      and owner_id = member_id::text
+  ) then
+    raise exception 'Use a photo uploaded by this account.' using errcode = '22023';
+  end if;
+  if track is not null and not exists (
+    select 1 from storage.objects where bucket_id = 'dimension-tracks'
+      and storage.objects.name = track and owner_id = member_id::text
+  ) then
+    raise exception 'Use an MP3 uploaded by this account.' using errcode = '22023';
+  end if;
+  if background_asset is not null and (
+    jsonb_typeof(details->'background') <> 'string' or
+    background_asset !~ ('^' || member_id::text || '/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}[.](png|mp4)$')
+  ) then
+    raise exception 'Use a background uploaded by this account.' using errcode = '22023';
+  end if;
+  cleaned := jsonb_build_object('name',name,'bio',bio,'avatar',avatar,'links',cleaned_links,'track',track);
+  if details ? 'background' then
+    cleaned := cleaned || jsonb_build_object('background', background_asset);
+  end if;
+  if cleaned_sections is not null then
+    cleaned := cleaned || jsonb_build_object('sections', cleaned_sections);
+  end if;
+  if cleaned_custom_links is not null then
+    cleaned := cleaned || jsonb_build_object('customLinks', cleaned_custom_links);
+  end if;
+  if entry_background is not null then
+    cleaned := cleaned || jsonb_build_object('entryBackground', lower(entry_background));
+  end if;
+
+  if details ? 'nameParticles' then
+    cleaned := cleaned || jsonb_build_object('nameParticles', details->'nameParticles');
+  end if;
+  if typing_speed is not null then
+    cleaned := cleaned || jsonb_build_object('typingSpeed', typing_speed);
+  end if;
+  if details ? 'glows' then
+    cleaned := cleaned || jsonb_build_object('glows', clean_glows);
+  end if;
+  if details ? 'nameGlow' then
+    cleaned := cleaned || jsonb_build_object('nameGlow', details->'nameGlow');
+  end if;
+  if details ? 'nameEffect' then
+    cleaned := cleaned || jsonb_build_object('nameEffect', details->'nameEffect');
+  end if;
+  if details ? 'visualizerStyle' then
+    cleaned := cleaned || jsonb_build_object('visualizerStyle', details->'visualizerStyle');
+  end if;
+  if details ? 'visualizerSensitivity' then
+    cleaned := cleaned || jsonb_build_object('visualizerSensitivity', details->'visualizerSensitivity');
+  end if;
+  if details ? 'audioVisualizer' then
+    cleaned := cleaned || jsonb_build_object('audioVisualizer', details->'audioVisualizer');
+  end if;
+  if opening_animation is not null then
+    cleaned := cleaned || jsonb_build_object('openingAnimation', opening_animation);
+  end if;
+
+  if section_icon_color is not null then
+    cleaned := cleaned || jsonb_build_object('sectionIconColor', lower(section_icon_color));
+  end if;
+
+  insert into dimension_private.member_profiles as current_profile (owner_id,username,draft,published)
+  values (member_id, handle, cleaned, case when action = 'publish' then cleaned end)
+  on conflict (owner_id) do update
+  set (draft, published) = (
+    select next_profile.draft,
+      case when action = 'publish' then next_profile.draft else current_profile.published end
+    from (
+      select jsonb_strip_nulls(jsonb_build_object(
+        'background', current_profile.draft->'background',
+        'sections', current_profile.draft->'sections',
+        'entryBackground', current_profile.draft->'entryBackground',
+        'openingAnimation', current_profile.draft->'openingAnimation',
+        'nameParticles', current_profile.draft->'nameParticles',
+        'nameGlow', current_profile.draft->'nameGlow',
+        'typingSpeed', current_profile.draft->'typingSpeed',
+        'glows', current_profile.draft->'glows',
+        'nameEffect', current_profile.draft->'nameEffect',
+        'visualizerStyle', current_profile.draft->'visualizerStyle',
+        'visualizerSensitivity', current_profile.draft->'visualizerSensitivity',
+        'audioVisualizer', current_profile.draft->'audioVisualizer',
+        'sectionIconColor', current_profile.draft->'sectionIconColor',
+        'customLinks', current_profile.draft->'customLinks'
+      )) || excluded.draft as draft
+    ) next_profile
+  )
+  where current_profile.username = excluded.username
+  returning username, draft, published is not null, published->>'avatar', published->>'track', published->>'background'
+  into saved_handle, cleaned, visible, public_avatar, public_track, public_background;
+  if saved_handle is null then
+    raise exception 'Your profile username is fixed after the first save.' using errcode = '22023';
+  end if;
+  return jsonb_build_object('username',saved_handle,'draft',cleaned,'published',visible,'publicAvatar',public_avatar,'publicTrack',public_track,'publicBackground',public_background);
+end;
+$$;
+
+commit;

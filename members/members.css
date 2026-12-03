@@ -81,7 +81,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-profile-header.is-waiting-for-avatar:not(:has(.member-avatar-ring))::before{content:"";display:block;height:120px}
 .member-avatar{
   display:block;width:104px;height:104px;object-fit:cover;margin:0 auto 16px;border:3px solid #eee0ff;border-radius:50%;
-  box-shadow:0 0 30px rgba(168,85,247,.55);
+  box-shadow:var(--glow-photo, 0 0 30px rgba(168,85,247,.55));
 }
 .member-profile-name{margin:0;color:#f1e2ff;overflow-wrap:anywhere}
 .member-discord-status:not([hidden]){
@@ -109,7 +109,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   color:var(--badge-color);
 }
 .member-badge-trigger svg{display:block;width:24px;height:24px}
-.member-badge-trigger:hover svg{filter:drop-shadow(0 0 4px var(--badge-color))}
+.member-badge-trigger:hover svg{filter:drop-shadow(var(--glow-badges, 0 0 0 transparent)) drop-shadow(0 0 4px var(--badge-color))}
 .member-badge-trigger:focus-visible{outline:2px solid var(--badge-color);outline-offset:-2px}
 .member-badge-tip{
   display:none;position:absolute;z-index:1;inset-block-start:calc(100% + 5px);inset-inline-start:50%;translate:-50% 0;
@@ -256,9 +256,10 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
     background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
   }
 }
-.member-name-text.has-glow {
-  filter:drop-shadow(0 0 .16em #da9dff) drop-shadow(0 0 .45em #ac69f5);
-}
+.member-name-text {filter:drop-shadow(var(--glow-name, 0 0 0 transparent))}
+.member-badge-trigger svg {filter:drop-shadow(var(--glow-badges, 0 0 0 transparent))}
+.member-social-links .social-icon,
+.member-section-links a > :is(span,img) {filter:drop-shadow(var(--glow-socials, 0 0 0 transparent))}
 .member-profile-name[data-particles] {
   position:relative;
   width:fit-content;
@@ -289,14 +290,28 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   .member-name-text[data-effect="rainbow"] {animation:member-name-rainbow 4s linear 1}
   .member-name-particles > span {animation:member-sparks 1.6s ease-in-out 3}
   .member-name-particles > :nth-child(even) {animation-delay:.3s}
-  .member-name-text[data-effect="typing"] > span {animation:member-type 1ms step-end backwards}
+  .member-name-text[data-effect="typing"] > span {
+    position:relative;
+    animation:member-type 1ms step-end var(--typing-delay) backwards;
+  }
+  .member-name-text[data-effect="typing"] > span::after {
+    content:"";
+    position:absolute;
+    inset-block:12%;
+    inset-inline-end:-1px;
+    width:2px;
+    background:currentColor;
+    opacity:0;
+    animation:member-type-caret var(--typing-speed) step-end var(--typing-delay);
+  }
 }
 @keyframes member-name-rainbow {to {background-position:100% 50%}}
 @keyframes member-sparks {50% {transform:translateY(-.35em);opacity:.55}}
 @keyframes member-type {from {opacity:0} to {opacity:1}}
+@keyframes member-type-caret {from {opacity:1} to {opacity:0}}
 @media(forced-colors:active) {
   .member-name-text[data-effect="rainbow"] {background:none;color:CanvasText}
-  .member-name-text.has-glow {filter:none}
+  :is(.member-name-text,.member-badge-trigger svg,.member-social-links .social-icon,.member-section-links a > span,.member-section-links img) {filter:none}
 }
 
 .member-links {
@@ -382,10 +397,15 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-section-panel {
   padding: clamp(14px, 3vw, 22px);
   border-radius: 19px;
+  box-shadow: var(--glow-sectionPanels, none);
   background: #181023a6;
   background: color-mix(in srgb, var(--section-color, #181023) var(--section-opacity, 65%), transparent);
   -webkit-backdrop-filter: blur(var(--section-blur, 12px));
   backdrop-filter: blur(var(--section-blur, 12px));
+}
+
+.member-profile-section :is(h2,p) {
+  text-shadow: var(--glow-sectionText, none);
 }
 
 .member-profile-section h2 {

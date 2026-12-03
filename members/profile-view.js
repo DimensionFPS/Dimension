@@ -16,11 +16,18 @@
       return;
     }
 
-    const transform = preset === 'zoom' ? 'scale(1.18)' : preset === 'slide' ? 'translateY(-100%)' : 'none';
-    const animation = element.animate(
-      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform }],
-      { duration: 600, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }
-    );
+    const exits = {
+      zoom: { opacity: 0, transform: 'scale(1.18)' },
+      slide: { opacity: 0, transform: 'translateY(-100%)' },
+      'slide-down': { opacity: 0, transform: 'translateY(100%)' },
+      'slide-left': { opacity: 0, transform: 'translateX(-100%)' },
+      curtain: { clipPath: 'inset(0 50% 0 50%)' },
+      iris: { clipPath: 'circle(0% at 50% 50%)' }
+    };
+    const keyframes = preset === 'curtain' ? [{ clipPath: 'inset(0 0 0 0)' }, exits.curtain]
+      : preset === 'iris' ? [{ clipPath: 'circle(75% at 50% 50%)' }, exits.iris]
+      : [{ opacity: 1, transform: 'none' }, Object.hasOwn(exits, preset) ? exits[preset] : { opacity: 0 }];
+    const animation = element.animate(keyframes, { duration: 600, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
     void animation.finished.then(() => {
       element.hidden = true;
       animation.cancel();
@@ -156,7 +163,40 @@
     return ['sparkles', 'dots', 'hearts'].includes(style) ? style : 'none';
   }
 
+  const glowParts = [
+    { key: 'name', label: 'Name', color: '#c084fc', scale: .24 },
+    { key: 'photo', label: 'Photo', color: '#a855f7', scale: .55 },
+    { key: 'badges', label: 'Badges', color: '#c084fc', scale: .14 },
+    { key: 'socials', label: 'Social icons', color: '#c084fc', scale: .14 },
+    { key: 'sectionText', label: 'Section text', color: '#c084fc', scale: .22 },
+    { key: 'sectionPanels', label: 'Section panels', color: '#c084fc', scale: .48 }
+  ];
+
+  function glowSettings(profile) {
+    return Object.fromEntries(glowParts.map(({ key, color }) => {
+      const custom = profile?.glows?.[key];
+      const legacyIntensity = key === 'photo' ? 55 : key === 'name' && profile?.nameGlow === true ? 75 : 0;
+      const intensity = Number.isInteger(custom?.intensity) && custom.intensity >= 0 && custom.intensity <= 100
+        ? custom.intensity : legacyIntensity;
+      return [key, { color: sectionColor(custom?.color) || color, intensity }];
+    }));
+  }
+
+  function applyGlows(container, profile) {
+    const settings = glowSettings(profile);
+    for (const { key, scale } of glowParts) {
+      const { color, intensity } = settings[key];
+      const shadow = '0 0 ' + Math.round(intensity * scale) + 'px color-mix(in srgb, ' + color + ' ' + intensity + '%, transparent)';
+      container.style.setProperty('--glow-' + key, intensity ? shadow : '0 0 0 transparent');
+    }
+  }
+
+  function typingSpeed(value) {
+    return Number.isInteger(value) && value >= 45 && value <= 180 ? value : 110;
+  }
+
   function render(container, profile, avatarUrl) {
+    applyGlows(container, profile);
     const tint = profile.sectionIconColor;
     if (typeof tint === 'string' && /^#[0-9a-f]{6}$/i.test(tint)) {
       container.style.setProperty('--section-icon-color', tint);
@@ -173,16 +213,19 @@
     name.className = 'member-name-text';
     name.textContent = profile.name;
     if (['rainbow', 'typing'].includes(profile.nameEffect)) name.dataset.effect = profile.nameEffect;
-    if (profile.nameGlow === true) name.classList.add('has-glow');
-    if (profile.nameEffect === 'typing' && typeof Intl.Segmenter === 'function') {
+    if (profile.nameEffect === 'typing') {
       // Keep the full accessible name and layout while revealing whole graphemes.
       title.setAttribute('aria-label', profile.name);
-      const letters = Array.from(new Intl.Segmenter().segment(profile.name));
-      name.replaceChildren(...letters.map(({ segment }, index) => {
+      const speed = typingSpeed(profile.typingSpeed);
+      const letters = typeof Intl.Segmenter === 'function'
+        ? Array.from(new Intl.Segmenter().segment(profile.name), item => item.segment)
+        : Array.from(profile.name);
+      name.style.setProperty('--typing-speed', speed + 'ms');
+      name.replaceChildren(...letters.map((segment, index) => {
         const letter = document.createElement('span');
         letter.setAttribute('aria-hidden', 'true');
         letter.textContent = segment;
-        letter.style.animationDelay = Math.min(45, 1100 / letters.length) * index + 'ms';
+        letter.style.setProperty('--typing-delay', (index + 1) * speed + 'ms');
         return letter;
       }));
     }
@@ -249,5 +292,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, revealEntry };
+  window.dimensionProfile = { render, glowParts, glowSettings, applyGlows, typingSpeed, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, revealEntry };
 })();

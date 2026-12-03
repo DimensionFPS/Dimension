@@ -172,6 +172,10 @@
                   <option value="fade">Fade</option>
                   <option value="zoom">Zoom</option>
                   <option value="slide">Slide up</option>
+                  <option value="slide-down">Slide down</option>
+                  <option value="slide-left">Slide left</option>
+                  <option value="curtain">Curtain</option>
+                  <option value="iris">Iris</option>
                   <option value="none">No animation</option>
                 </select>
                 <small id="entry-help">Visitors see this screen when your profile has background music.</small>
@@ -235,7 +239,18 @@
                   <option value="hearts">Hearts</option>
                 </select>
               </div>
-              <label class="editor-name-glow"><input id="name-glow" type="checkbox"> Name glow</label>
+              <div id="typing-settings" class="editor-typing-settings" hidden>
+                <label for="typing-speed">Typing speed</label>
+                <div class="editor-typing-controls">
+                  <input id="typing-speed" type="range" min="45" max="180" value="110">
+                  <output id="typing-speed-value" for="typing-speed"></output>
+                  <button type="button" id="replay-typing">Replay typing</button>
+                </div>
+              </div>
+              <details class="editor-glow-settings">
+                <summary>Profile glow</summary>
+                <div id="glow-parts" class="editor-glow-parts"></div>
+              </details>
             </div>
           </fieldset>
 
