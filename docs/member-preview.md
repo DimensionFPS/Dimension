@@ -4,7 +4,7 @@ The `/members/` page uses invite-key registration and username/password sign-in.
 
 ## Preview setup
 
-1. Use a Supabase project separate from production. Apply the migrations in `supabase/migrations/` through `password_sign_in_cutover` in order.
+1. Use a Supabase project separate from production. Apply the migrations in `supabase/migrations/` through `member_profile_badges` in order.
 2. In Supabase Auth, enable Email, set the minimum password length to 12, and keep `public.dimension_before_user_created` configured as the **Before User Created** hook. Vortex maps usernames to internal `@vortex.invalid` addresses. The Pages function confirms the internal address once the invite key is validated.
 3. Set the Cloudflare Pages build variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, and the runtime secret `SUPABASE_SERVER_KEY`. Build with `node scripts/build-preview.mjs` and output directory `dist`. The server key is used only in the Pages function.
 4. Enable invite-key signup in the project's SQL Editor after the account endpoint has deployed.
@@ -26,6 +26,8 @@ select dimension_private.create_owner_setup_key();
 The setup key expires after one hour. Generating another replaces any outstanding setup key. Open the preview `/members/`, select **Create an account**, enter the key, and use `dimension` as the username with a password you choose. The account receives owner access when it is created. Ordinary member keys cannot register this username.
 
 Open **Owner dashboard** from the profile editor, or go to `/members/admin/` while signed in. The dashboard can create and revoke invite keys and edit a member's display name, bio, sections, and custom links. Choose **Edit draft** to update the private copy or **Edit published** to change the public copy immediately.
+
+Choose **Badges** beside a member profile to grant or remove display badges. Their account-age badge uses their Vortex account creation date. Dashboard access follows the member's owner role.
 
 ## Give someone an invite key
 

@@ -68,6 +68,8 @@
       if (error) throw error;
       if (state !== current) return;
       current.profile = data;
+      current.badges = data?.badges;
+      current.memberSince = data?.memberSince;
       if (data) {
         username.value = data.username;
         displayName.value = data.draft.name;
@@ -203,6 +205,8 @@
       name: displayName.value.trim() || 'Your display name',
       bio: bio.value.trim(),
       connections: state.connections,
+      badges: state.badges,
+      memberSince: state.memberSince,
       ...sectionsEditor.read(),
       sectionIconColor: sectionIconColor.value
     }, avatarUrl);

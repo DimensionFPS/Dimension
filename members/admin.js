@@ -19,12 +19,17 @@
   const editCard = document.getElementById('owner-profile');
   const editForm = document.getElementById('edit-profile');
   const editStatus = document.getElementById('edit-status');
+  const badgeCard = document.getElementById('owner-badges');
+  const badgeOptions = document.getElementById('owner-badge-options');
+  const badgeStatus = document.getElementById('owner-badge-status');
   const sections = window.dimensionSectionsEditor;
+  const badges = window.dimensionBadges;
   const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
   let selected;
   let dirty = false;
   let saving = false;
   let profileRequest = 0;
+  let badgeRequest = 0;
 
   async function rpc(name, data) {
     const result = await client.rpc(name, data);
@@ -187,6 +192,52 @@
     }
   }
 
+  async function openBadges(username) {
+    const request = ++badgeRequest;
+    const title = document.getElementById('owner-badges-title');
+    title.textContent = 'Badges for @' + username;
+    badgeCard.hidden = false;
+    badgeOptions.replaceChildren();
+    document.getElementById('owner-badge-age').textContent = '';
+    badgeStatus.textContent = 'Loading badges…';
+    title.focus();
+    try {
+      const profile = await rpc('dimension_owner_profile_badges', { profile_username: username });
+      if (request !== badgeRequest) return;
+      if (!profile) {
+        badgeStatus.textContent = 'That profile is no longer available.';
+        return;
+      }
+      for (const [id, name] of Object.entries(badges.labels)) {
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = profile.badges.includes(id);
+        checkbox.addEventListener('change', async () => {
+          const assigned = checkbox.checked;
+          checkbox.disabled = true;
+          badgeStatus.textContent = '';
+          try {
+            await rpc('dimension_owner_set_badge', { profile_username: username, badge_id: id, assigned });
+            if (request === badgeRequest) badgeStatus.textContent = name + (assigned ? ' added.' : ' removed.');
+          } catch {
+            checkbox.checked = !assigned;
+            if (request === badgeRequest) badgeStatus.textContent = 'Could not update the badge. Try again.';
+          } finally {
+            checkbox.disabled = false;
+          }
+        });
+        label.append(checkbox, badges.chip(id, name));
+        badgeOptions.append(label);
+      }
+      const age = badges.accountAge(profile.memberSince);
+      if (age) document.getElementById('owner-badge-age').textContent = 'Automatic badge · ' + age.label;
+      badgeStatus.textContent = '';
+    } catch {
+      if (request === badgeRequest) badgeStatus.textContent = 'Could not load badges. Try again.';
+    }
+  }
+
   let profileQuery = '';
   const profiles = paginatedList({
     listId: 'profiles-list', pagesId: 'profile-pages', feedback: profileStatus,
@@ -202,6 +253,9 @@
         published.setAttribute('aria-label', 'Edit published profile for @' + profile.username);
         actions.append(published);
       }
+      const manageBadges = button('Badges', () => { void openBadges(profile.username); });
+      manageBadges.setAttribute('aria-label', 'Manage badges for @' + profile.username);
+      actions.append(manageBadges);
       return item;
     },
     empty: 'No matching profiles.',

@@ -118,6 +118,9 @@
     title.textContent = profile.name;
     header.append(title);
 
+    const badges = window.dimensionBadges.render(profile);
+    if (badges) header.append(badges);
+
     const links = document.createElement('ul');
     links.className = 'member-links';
     const { platforms, icon, href } = window.dimensionSocialIcons;

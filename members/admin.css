@@ -168,6 +168,30 @@ main.owner-wrap {
   margin-top: 16px;
 }
 
+.owner-badge-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.owner-badge-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #45434d;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.owner-badge-options input[type="checkbox"] {
+  width: 1rem;
+  min-height: 0;
+  margin: 0;
+  accent-color: #cbb5ff;
+}
+
 .owner-profile-fields,
 .profile-section-editor-fields,
 .profile-section-link-list {

@@ -58,9 +58,9 @@ try {
   const configScript = 'window.dimensionMembersConfig = ' + JSON.stringify(config) + ';';
   const versionedAssets = new Map();
   const pageAssets = {
-    'index.html': ['members.css', 'editor.css', 'welcome.css', 'profile-view.js', 'social-editor.js', 'sections-editor.js', 'editor.js', 'sign-in.js'],
-    'admin/index.html': ['members.css', 'admin.css', 'profile-view.js', 'sections-editor.js', 'admin.js'],
-    'profile.html': ['members.css', 'social-icons.js', 'profile-view.js', 'music-player.js', 'public-profile.js']
+    'index.html': ['members.css', 'editor.css', 'welcome.css', 'profile-view.js', 'badges.js', 'social-editor.js', 'sections-editor.js', 'editor.js', 'sign-in.js'],
+    'admin/index.html': ['members.css', 'admin.css', 'profile-view.js', 'badges.js', 'sections-editor.js', 'admin.js'],
+    'profile.html': ['members.css', 'social-icons.js', 'profile-view.js', 'badges.js', 'music-player.js', 'public-profile.js']
   };
   for (const [page, assets] of Object.entries(pageAssets)) {
     const path = join(members, page);

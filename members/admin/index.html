@@ -10,6 +10,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
   <script defer src="/members/config.js"></script>
   <script defer src="/members/profile-view.js"></script>
+  <script defer src="/members/badges.js"></script>
   <script defer src="/members/sections-editor.js"></script>
   <script defer src="/members/admin.js"></script>
 </head>
@@ -59,6 +60,14 @@
           </nav>
         </section>
       </div>
+
+      <section id="owner-badges" class="owner-card owner-profile" aria-labelledby="owner-badges-title" hidden>
+        <h2 id="owner-badges-title" tabindex="-1"></h2>
+        <p>Turn badges on or off for this profile. Changes appear on the public profile as soon as they’re saved.</p>
+        <div id="owner-badge-options" class="owner-badge-options" role="group" aria-label="Assignable badges"></div>
+        <p id="owner-badge-age"></p>
+        <p id="owner-badge-status" role="status"></p>
+      </section>
 
       <section id="owner-profile" class="owner-card owner-profile" aria-labelledby="profile-title" hidden>
         <h2 id="profile-title" tabindex="-1"></h2>
