@@ -40,7 +40,11 @@ create or replace function public.dimension_before_user_created(event jsonb)
 returns jsonb language sql stable security definer set search_path = ''
 as $$
   select case
-    when event #>> '{user,app_metadata,provider}' = 'email'
+    when event #>> '{user,app_metadata,provider}' = 'discord'
+      and dimension_private.can_create_discord_account(event #>> '{user,user_metadata,sub}')
+    then '{}'::jsonb
+    when dimension_private.password_signup_enabled()
+      and event #>> '{user,app_metadata,provider}' = 'email'
       and event #>> '{user,email}' ~ '^[a-z0-9][a-z0-9_-]{2,23}@vortex[.]invalid$'
       and exists (
         select 1 from dimension_private.member_invite_keys
@@ -59,7 +63,13 @@ create or replace function dimension_private.claim_signup_invite()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
-  if new.raw_app_meta_data->>'provider' is distinct from 'email'
+  if new.raw_app_meta_data->>'provider' = 'discord'
+    and dimension_private.can_create_discord_account(new.raw_user_meta_data->>'sub') then
+    return new;
+  end if;
+
+  if not dimension_private.password_signup_enabled()
+    or new.raw_app_meta_data->>'provider' is distinct from 'email'
     or new.email is null or new.email !~ '^[a-z0-9][a-z0-9_-]{2,23}@vortex[.]invalid$'
     or coalesce(new.encrypted_password, '') = '' then
     raise exception 'Use a Vortex username and password to register.';
@@ -99,9 +109,12 @@ end;
 $$;
 
 create function dimension_private.reserve_owner_login()
-returns trigger language plpgsql set search_path = ''
+returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
+  if exists (select 1 from dimension_private.member_owner where user_id = old.id) then
+    return new;
+  end if;
   raise exception 'The dimension login is reserved.';
 end;
 $$;
@@ -116,8 +129,8 @@ returns boolean language sql stable security definer set search_path = ''
 as $$
   select exists (
     select 1 from dimension_private.member_owner owner
-    join dimension_private.member_accounts account using (user_id)
-    where owner.user_id = (select auth.uid()) and account.enabled
+    where owner.user_id = (select auth.uid())
+      and dimension_private.has_member_access(owner.user_id)
   );
 $$;
 

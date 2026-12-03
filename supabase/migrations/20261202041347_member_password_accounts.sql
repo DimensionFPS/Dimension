@@ -7,9 +7,29 @@ create table dimension_private.member_accounts (
 alter table dimension_private.member_accounts enable row level security;
 revoke all on dimension_private.member_accounts from public, anon, authenticated;
 
-drop function public.dimension_redeem_invite_key(text);
-drop function dimension_private.redeem_member_invite_key(text);
-revoke usage on schema dimension_private from authenticated;
+create table dimension_private.member_auth_settings (
+  singleton boolean primary key default true check (singleton),
+  password_signup_enabled boolean not null default false
+);
+alter table dimension_private.member_auth_settings enable row level security;
+revoke all on dimension_private.member_auth_settings from public, anon, authenticated;
+insert into dimension_private.member_auth_settings default values;
+
+create function dimension_private.password_signup_enabled()
+returns boolean language sql stable set search_path = ''
+as $$
+  select coalesce((select password_signup_enabled from dimension_private.member_auth_settings), false);
+$$;
+
+create function dimension_private.can_create_discord_account(discord_id text)
+returns boolean language sql stable set search_path = ''
+as $$
+  select not dimension_private.password_signup_enabled() and exists (
+    select 1 from dimension_private.discord_invites where discord_user_id = discord_id and enabled
+  );
+$$;
+revoke all on function dimension_private.password_signup_enabled(),
+  dimension_private.can_create_discord_account(text) from public, anon, authenticated;
 
 create function dimension_private.invite_key_hash(invite_key text)
 returns bytea language sql immutable strict set search_path = ''
@@ -25,7 +45,11 @@ create or replace function public.dimension_before_user_created(event jsonb)
 returns jsonb language sql stable security definer set search_path = ''
 as $$
   select case
-    when event #>> '{user,app_metadata,provider}' = 'email'
+    when event #>> '{user,app_metadata,provider}' = 'discord'
+      and dimension_private.can_create_discord_account(event #>> '{user,user_metadata,sub}')
+    then '{}'::jsonb
+    when dimension_private.password_signup_enabled()
+      and event #>> '{user,app_metadata,provider}' = 'email'
       and event #>> '{user,email}' ~ '^[a-z0-9][a-z0-9_-]{2,23}@vortex[.]invalid$'
       and exists (
         select 1 from dimension_private.member_invite_keys
@@ -45,7 +69,13 @@ create function dimension_private.claim_signup_invite()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
-  if new.raw_app_meta_data->>'provider' is distinct from 'email'
+  if new.raw_app_meta_data->>'provider' = 'discord'
+    and dimension_private.can_create_discord_account(new.raw_user_meta_data->>'sub') then
+    return new;
+  end if;
+
+  if not dimension_private.password_signup_enabled()
+    or new.raw_app_meta_data->>'provider' is distinct from 'email'
     or new.email is null or new.email !~ '^[a-z0-9][a-z0-9_-]{2,23}@vortex[.]invalid$'
     or coalesce(new.encrypted_password, '') = '' then
     raise exception 'Use a Vortex username and password to register.';
@@ -99,7 +129,8 @@ revoke all on function dimension_private.claim_signup_invite(), dimension_privat
 create trigger dimension_claim_signup_invite before insert on auth.users
   for each row execute function dimension_private.claim_signup_invite();
 create trigger dimension_activate_member_account after insert on auth.users
-  for each row execute function dimension_private.activate_member_account();
+  for each row when (new.raw_app_meta_data->>'provider' = 'email')
+  execute function dimension_private.activate_member_account();
 create trigger dimension_strip_user_invite_key before update of raw_user_meta_data on auth.users
   for each row when (new.raw_user_meta_data ? 'vortex_invite_key')
   execute function dimension_private.strip_user_invite_key();

@@ -3,6 +3,7 @@
   const signOut = document.getElementById('sign-out');
   const status = document.getElementById('status');
   const welcome = document.getElementById('member-welcome');
+  const ownerDashboard = document.getElementById('owner-dashboard-link');
   const config = window.dimensionMembersConfig;
 
   if (!config || !window.supabase) {
@@ -18,6 +19,7 @@
     welcome.hidden = Boolean(session);
     signIn.disabled = false;
     signOut.hidden = !session;
+    ownerDashboard.hidden = true;
     window.dimensionEditor.close();
     if (!session) return;
 
@@ -28,7 +30,11 @@
         ? 'Your Discord account is invited and signed in.'
         : 'This Discord account does not have an active invite.';
 
-    if (invited && !error) await window.dimensionEditor.open(client, true);
+    if (invited && !error) {
+      await window.dimensionEditor.open(client, true);
+      const owner = await client.rpc('dimension_is_owner').then(result => result.data === true, () => false);
+      ownerDashboard.hidden = !owner || !welcome.hidden;
+    }
   }
 
   signIn.addEventListener('click', async () => {

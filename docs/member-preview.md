@@ -11,7 +11,15 @@ The `/members/` page uses invite-key registration and username/password sign-in.
 
 The live `feature/member-profiles-preview` branch uses Discord login until the password rollout is ready. After applying the live migrations, configuring Auth, and setting up existing members' password access, set `VORTEX_PASSWORD_ACCOUNTS=true` in the Cloudflare Pages Production environment and redeploy.
 
+At password cutover, enable invite-key signup in the project's SQL Editor.
+
+```sql
+update dimension_private.member_auth_settings set password_signup_enabled = true where singleton;
+```
+
 ## Activate the owner account
+
+If the site already has an owner, that owner can use the dashboard with their existing sign-in. Their account keeps its owner role when migrated to password login because the role follows the Supabase user ID.
 
 In the isolated preview project's SQL Editor, generate a setup key.
 
