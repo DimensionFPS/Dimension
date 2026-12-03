@@ -54,9 +54,9 @@
 
     function visualize() {
       const header = profile.querySelector('.member-profile-header');
-      const avatar = header.querySelector('.member-avatar');
       const ring = document.createElement('div');
       ring.className = 'member-avatar-ring';
+      const avatar = header.querySelector('.member-avatar');
       if (avatar) ring.append(avatar);
       header.prepend(ring);
 
@@ -71,30 +71,23 @@
       if (!graphics) return;
       const context = new AudioContext();
       const analyser = context.createAnalyser();
-      analyser.fftSize = 2048;
-      analyser.smoothingTimeConstant = .55;
-      analyser.minDecibels = -85;
-      analyser.maxDecibels = -20;
+      const style = settings.visualizerStyle;
+      const dots = style === 'dots';
+      const usesWaveSamples = style === 'waveform' || style === 'pulse';
+      // The homepage maps each of its 64 FFT bins directly to a spoke.
+      analyser.fftSize = usesWaveSamples ? 2048 : 128;
       context.createMediaElementSource(audio).connect(analyser);
       analyser.connect(context.destination);
       void context.resume().catch(() => {});
 
-      const bins = new Uint8Array(analyser.frequencyBinCount);
-      const bandCount = 28;
-      const levels = new Float32Array(bandCount);
-      const binHz = context.sampleRate / analyser.fftSize;
-      const topHz = Math.min(12000, context.sampleRate / 2);
-      const edges = Array.from({ length: bandCount + 1 }, (_, i) =>
-        Math.min(bins.length, Math.floor(55 * (topHz / 55) ** (i / bandCount) / binHz)));
-      const spokes = Array.from({ length: bandCount * 2 }, (_, i) => {
-        const angle = (i / bandCount - .5) * Math.PI;
-        return { x: Math.cos(angle), y: Math.sin(angle), band: Math.min(i, bandCount * 2 - 1 - i) };
+      const bins = usesWaveSamples ? null : new Uint8Array(analyser.frequencyBinCount);
+      const spokes = bins && Array.from({ length: bins.length }, (_, i) => {
+        const angle = i / bins.length * Math.PI * 2 - Math.PI / 2;
+        return { x: Math.cos(angle), y: Math.sin(angle) };
       });
       const gain = settings.visualizerSensitivity === 'high' ? 1.45
         : settings.visualizerSensitivity === 'low' ? .75 : 1;
-      const style = settings.visualizerStyle;
-      const dots = style === 'dots';
-      const samples = style === 'waveform' || style === 'pulse' ? new Float32Array(analyser.fftSize) : null;
+      const samples = usesWaveSamples ? new Float32Array(analyser.fftSize) : null;
       const waveform = style === 'waveform' ? Array.from({ length: 112 }, (_, i) => {
         const progress = i / 111;
         const angle = progress * Math.PI * 2 - Math.PI / 2;
@@ -143,7 +136,7 @@
       function draw(now) {
         frame = requestAnimationFrame(draw);
         const elapsed = now - last;
-        if (elapsed < 32) return;
+        if (elapsed < 15) return;
         last = now;
         const size = canvas.clientWidth;
         if (!size) return;
@@ -156,34 +149,34 @@
         graphics.lineWidth = 2.5;
         graphics.lineCap = 'round';
         graphics.strokeStyle = graphics.fillStyle = '#e5bcff';
-        const attack = 1 - Math.exp(-elapsed / 45);
-        const release = 1 - Math.exp(-elapsed / 180);
         if (style === 'waveform') return drawWaveform(center, radius, size);
-        if (style === 'pulse') return drawPulse(center, radius, size, attack, release);
+        if (style === 'pulse') {
+          const attack = 1 - Math.exp(-elapsed / 45);
+          const release = 1 - Math.exp(-elapsed / 180);
+          return drawPulse(center, radius, size, attack, release);
+        }
 
         analyser.getByteFrequencyData(bins);
-        for (let i = 0; i < bandCount; i++) {
-          const end = Math.max(edges[i] + 1, edges[i + 1]);
-          let sum = 0;
-          for (let j = edges[i]; j < end; j++) sum += bins[j] ** 2;
-          const target = Math.min(1, gain * Math.sqrt(sum / (end - edges[i])) / 255);
-          levels[i] += (target - levels[i]) * (target > levels[i] ? attack : release);
-        }
-        graphics.beginPath();
-        for (const { x, y, band } of spokes) {
-          const end = radius + 2 + levels[band] * size * .09;
-          const tipX = center + x * end;
-          const tipY = center + y * end;
+        // Anchor the spokes just outside the photo, including avatars loaded after entry.
+        const avatarRadius = (ring.querySelector('.member-avatar')?.offsetWidth || 104) / 2 + 1;
+        for (let i = 0; i < spokes.length; i++) {
+          const { x, y } = spokes[i];
+          const energy = Math.min(1, bins[i] / 255 * gain);
+          const tip = avatarRadius + 2 + energy * size * .105;
+          const tipX = center + x * tip;
+          const tipY = center + y * tip;
+          graphics.globalAlpha = .45 + energy * .55;
+          graphics.beginPath();
           if (dots) {
-            graphics.moveTo(tipX + 1.8, tipY);
             graphics.arc(tipX, tipY, 1.8, 0, Math.PI * 2);
+            graphics.fill();
           } else {
-            graphics.moveTo(center + x * radius, center + y * radius);
+            graphics.moveTo(center + x * avatarRadius, center + y * avatarRadius);
             graphics.lineTo(tipX, tipY);
+            graphics.stroke();
           }
         }
-        if (dots) graphics.fill();
-        else graphics.stroke();
+        graphics.globalAlpha = 1;
       }
 
       function sync() {
@@ -192,7 +185,6 @@
         } else {
           cancelAnimationFrame(frame);
           frame = last = 0;
-          levels.fill(0);
           pulse = 0;
           graphics.clearRect(0, 0, canvas.width, canvas.height);
         }
