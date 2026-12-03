@@ -7,6 +7,7 @@
   const addLink = document.getElementById('add-custom-link');
   const sectionLinks = new Map();
   const maxCustomLinks = 8;
+  let nextFontId = 0;
 
   function button(label, onClick) {
     const element = document.createElement('button');
@@ -61,6 +62,63 @@
 
   function updateAddLink() {
     addLink.disabled = customLinks.childElementCount >= maxCustomLinks;
+  }
+
+  function appearanceFields(value) {
+    const settings = document.createElement('details');
+    settings.className = 'profile-section-appearance';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Appearance';
+    const fields = document.createElement('div');
+    fields.className = 'profile-section-appearance-fields';
+    const profile = window.dimensionProfile;
+    const appearance = profile.sectionAppearance(value);
+
+    for (const { name, label, min, max, unit } of profile.sectionRanges) {
+      const wrapper = document.createElement('label');
+      const caption = document.createElement('span');
+      caption.textContent = label;
+      const readout = document.createElement('span');
+      readout.className = 'section-setting-value';
+      readout.setAttribute('aria-hidden', 'true');
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.name = 'section-' + name;
+      input.min = min;
+      input.max = max;
+      input.value = appearance[name];
+      const update = () => {
+        readout.textContent = input.value + unit;
+        input.setAttribute('aria-valuetext', readout.textContent);
+      };
+      update();
+      input.addEventListener('input', update);
+      wrapper.append(caption, readout, input);
+      fields.append(wrapper);
+    }
+
+    const font = document.createElement('div');
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    select.name = 'section-font';
+    select.id = 'section-font-' + (++nextFontId);
+    label.htmlFor = select.id;
+    label.textContent = 'Font';
+    for (const [id, label] of profile.sectionFonts) select.add(new Option(label, id));
+    select.value = appearance.font;
+    font.append(label, select);
+    fields.append(font);
+    settings.append(summary, fields);
+    return settings;
+  }
+
+  function readAppearance(row) {
+    const appearance = {};
+    for (const { name } of window.dimensionProfile.sectionRanges) {
+      appearance[name] = row.querySelector('[name="section-' + name + '"]').valueAsNumber;
+    }
+    appearance.font = row.querySelector('[name="section-font"]').value;
+    return appearance;
   }
 
   function appendSection(section) {
@@ -137,7 +195,7 @@
       }
     }
 
-    row.append(header, fields);
+    row.append(header, fields, appearanceFields(section.appearance));
     list.append(row);
     return titleInput;
   }
@@ -166,7 +224,8 @@
       sections: Array.from(list.children, row => ({
         title: row.querySelector('[name="section-title"]').value.trim(),
         body: row.querySelector('[name="section-body"]').value.trim(),
-        links: readLinks(sectionLinks.get(row)?.rows)
+        links: readLinks(sectionLinks.get(row)?.rows),
+        appearance: readAppearance(row)
       })),
       customLinks: readLinks(customLinks)
     };

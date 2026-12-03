@@ -78,10 +78,36 @@
     }
   }
 
+  const sectionFonts = [
+    ['system', 'System'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['mono', 'Monospace']
+  ];
+  const sectionRanges = [
+    { name: 'opacity', label: 'Panel opacity', min: 0, max: 100, initial: 65, unit: '%' },
+    { name: 'width', label: 'Panel width', min: 50, max: 100, initial: 100, unit: '%' },
+    { name: 'blur', label: 'Background blur', min: 0, max: 24, initial: 12, unit: 'px' }
+  ];
+
+  function sectionAppearance(value) {
+    const appearance = {};
+    for (const { name, min, max, initial } of sectionRanges) {
+      const setting = value?.[name];
+      appearance[name] = Number.isInteger(setting) && setting >= min && setting <= max ? setting : initial;
+    }
+    appearance.font = sectionFonts.some(([id]) => id === value?.font) ? value.font : 'system';
+    return appearance;
+  }
+
   function renderSection(section) {
     if (typeof section?.title !== 'string' || !section.title.trim()) return null;
     const content = document.createElement('section');
     content.className = 'member-profile-section';
+    const appearance = sectionAppearance(section.appearance);
+    content.dataset.font = appearance.font;
+    content.style.setProperty('--section-opacity', String(appearance.opacity / 100));
+    content.style.setProperty('--section-width', appearance.width + '%');
+    content.style.setProperty('--section-blur', appearance.blur + 'px');
+    const panel = document.createElement('div');
+    panel.className = 'member-section-panel';
     const heading = document.createElement('h2');
     heading.textContent = section.title;
     content.append(heading);
@@ -89,15 +115,16 @@
     if (typeof section.body === 'string' && section.body.trim()) {
       const body = document.createElement('p');
       body.textContent = section.body;
-      content.append(body);
+      panel.append(body);
     }
 
     const links = document.createElement('ul');
     links.className = 'member-links member-section-links';
     appendCustomLinks(links, section.links);
-    if (links.childElementCount) content.append(links);
-
-    return content.childElementCount > 1 ? content : null;
+    if (links.childElementCount) panel.append(links);
+    if (!panel.childElementCount) return null;
+    content.append(panel);
+    return content;
   }
 
   function createAvatar(url) {
@@ -219,5 +246,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, revealEntry };
+  window.dimensionProfile = { render, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, revealEntry };
 })();

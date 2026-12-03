@@ -371,13 +371,28 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 .member-profile-section {
   margin-top: clamp(24px, 5vw, 42px);
-  padding-top: 22px;
-  border-top: 1px solid #463656;
   overflow-wrap: anywhere;
 }
 
+.member-profile-section[data-font="rounded"]{font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
+.member-profile-section[data-font="serif"]{font-family:Georgia,"Times New Roman",serif}
+.member-profile-section[data-font="mono"]{font-family:ui-monospace,"Courier New",monospace}
+
+.member-profile-section > :is(h2,.member-section-panel) {
+  inline-size: clamp(min(13rem, 100%), var(--section-width, 100%), 100%);
+  margin-inline: auto;
+}
+
+.member-section-panel {
+  padding: clamp(14px, 3vw, 22px);
+  border-radius: 19px;
+  background: rgb(24 16 35 / var(--section-opacity, .65));
+  -webkit-backdrop-filter: blur(var(--section-blur, 12px));
+  backdrop-filter: blur(var(--section-blur, 12px));
+}
+
 .member-profile-section h2 {
-  margin: 0 0 8px;
+  margin-block: 0 10px;
   font-size: 1.15rem;
 }
 
@@ -389,4 +404,52 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-section-links {
   justify-content: flex-start;
   margin-top: 12px;
+}
+
+.member-section-links:first-child {margin-top: 0}
+
+
+.profile-section-appearance {
+  margin-top: 12px;
+}
+
+.profile-section-appearance summary {
+  width: fit-content;
+  color: #decaff;
+  cursor: pointer;
+  font-size: .84rem;
+  font-weight: 650;
+}
+
+.profile-section-appearance-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: 10px 14px;
+  margin-top: 12px;
+}
+
+.profile-section-appearance-fields label:has(input[type="range"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 6px;
+  align-content: start;
+}
+
+.profile-section-appearance-fields input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 28px;
+  padding: 0;
+  accent-color: #b99bee;
+}
+
+.section-setting-value {
+  color: #c5b9d5;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-section-appearance-fields select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
 }
