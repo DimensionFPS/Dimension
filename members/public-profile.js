@@ -147,7 +147,7 @@
       showCursor();
       openFragment();
     }
-    window.dimensionProfileLayout.applyPublic(profileNav, profile.profileLayout);
+    window.dimensionProfileLayout.applyPublic(profileNav, profile.profileLayout, profile.navigationColor);
     finish(track && !trackUrl ? 'The profile music is unavailable.' : '');
   }
 

@@ -133,7 +133,7 @@
   });
 
   function read() {
-    const result = { profileLayout: layout.read() };
+    const result = { profileLayout: layout.read(), navigationColor: layout.readNavigationColor() };
     for (const { input, key } of fields) {
       let target = result;
       for (const part of key.slice(0, -1)) target = target[part] ||= {};
@@ -169,7 +169,7 @@
     updateCursor();
     updateVisualControls();
     updateAppearance();
-    layout.load(data.profileLayout);
+    layout.load(data.profileLayout, data.navigationColor);
     markSaved();
   }
 

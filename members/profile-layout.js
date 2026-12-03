@@ -1,7 +1,28 @@
 (() => {
   const controls = ['volume', 'invite', 'sections'];
   const defaults = { volume: { x: 0, y: 0 }, invite: { x: 100, y: 0 }, sections: { x: 50, y: 35 } };
+  const defaultNavigationColor = '#120d1c';
   const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+
+  function navigationColor(value) {
+    return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : defaultNavigationColor;
+  }
+
+  function paintNavigation(element, value) {
+    const color = navigationColor(value);
+    if (color === defaultNavigationColor) {
+      for (const key of ['background', 'ink', 'shade']) element.style.removeProperty('--member-nav-' + key);
+      return;
+    }
+    const [red, green, blue] = [1, 3, 5].map(index => {
+      const channel = parseInt(color.slice(index, index + 2), 16) / 255;
+      return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+    });
+    const light = red * .2126 + green * .7152 + blue * .0722 >= .179;
+    element.style.setProperty('--member-nav-background', color);
+    element.style.setProperty('--member-nav-ink', light ? '#000' : '#fff');
+    element.style.setProperty('--member-nav-shade', light ? '#fff' : '#000');
+  }
 
   function position(value) {
     if (!Number.isInteger(value?.x) || !Number.isInteger(value?.y)) return null;
@@ -53,7 +74,7 @@
     return x;
   }
 
-  function applyPublic(nav, value) {
+  function applyPublic(nav, value, color) {
     const config = settings(value);
     const items = {
       invite: nav.querySelector('.member-profile-invite'),
@@ -61,6 +82,7 @@
       sections: nav.querySelector('.member-section-nav')
     };
     items.invite.hidden = !config.showInvite;
+    paintNavigation(items.sections, color);
     const moved = controls.filter(key => config[key] && items[key] && (key !== 'invite' || config.showInvite) && (key !== 'sections' || config.showSections));
     if (!moved.length) return;
     for (const key of moved) items[key].classList.add('member-positioned-control');
@@ -88,11 +110,19 @@
     const map = panel.querySelector('.editor-button-map');
     const invite = panel.querySelector('#show-profile-invite');
     const sections = panel.querySelector('#show-profile-sections');
+    const color = panel.querySelector('#navigation-color');
+    const resetColor = panel.querySelector('#reset-navigation-color');
     const badges = panel.querySelector('#badge-position');
     const items = Object.fromEntries(controls.map(key => [key, map.querySelector('[data-position="' + key + '"]')]));
     let positions = settings();
     let selected = 'volume';
     let drag;
+
+    function updateColor() {
+      paintNavigation(items.sections, color.value);
+      color.disabled = !sections.checked;
+      resetColor.disabled = color.disabled || color.value === defaultNavigationColor;
+    }
 
     function paint() {
       items.invite.hidden = !invite.checked;
@@ -162,18 +192,28 @@
     });
     invite.addEventListener('input', paint);
     sections.addEventListener('input', paint);
+    sections.addEventListener('input', updateColor);
+    color.addEventListener('input', updateColor);
+    resetColor.addEventListener('click', () => {
+      color.value = defaultNavigationColor;
+      color.dispatchEvent(new Event('input', { bubbles: true }));
+      color.focus();
+    });
     new ResizeObserver(paint).observe(map);
 
     return {
-      load(value) {
+      load(value, savedColor) {
         positions = settings(value);
         invite.checked = positions.showInvite;
         sections.checked = positions.showSections;
         badges.value = positions.badges;
+        color.value = navigationColor(savedColor);
         selected = 'volume';
         drag = null;
         paint();
+        updateColor();
       },
+      readNavigationColor: () => color.value,
       read() {
         return { ...positions, badges: badges.value, showInvite: invite.checked, showSections: sections.checked };
       }

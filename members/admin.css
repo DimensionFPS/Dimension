@@ -341,6 +341,18 @@ main.owner-wrap {
   border-color: #cbb5ff;
 }
 
+.owner-card .editor-button-map [data-position="sections"] {
+  background: var(--member-nav-background, #120d1c);
+  color: var(--member-nav-ink, #e0caff);
+}
+
+.owner-navigation-color {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .owner-preview {
   position: sticky;
   top: 16px;
