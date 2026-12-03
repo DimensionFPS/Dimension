@@ -160,7 +160,32 @@
 
   function nameParticleStyle(profile) {
     const style = profile?.nameParticles ?? (profile?.nameEffect === 'particles' ? 'dots' : 'none');
-    return ['sparkles', 'dots', 'hearts'].includes(style) ? style : 'none';
+    return ['sparkles', 'dots', 'hearts', 'embers'].includes(style) ? style : 'none';
+  }
+
+  function renderNameParticles(style) {
+    const layer = document.createElement('span');
+    layer.className = 'member-name-particles';
+    layer.setAttribute('aria-hidden', 'true');
+    const count = style === 'embers' ? 26 : 4;
+
+    for (let index = 0; index < count; index++) {
+      const particle = document.createElement('span');
+      if (style === 'embers') {
+        // Stagger short clusters above, below, and behind the letters.
+        const band = index % 5;
+        const x = 4 + (index * 41 % 93);
+        const y = band < 2 ? 9 + (index * 7 % 26)
+          : band < 4 ? 68 + (index * 7 % 27) : 36 + (index * 3 % 33);
+        particle.style.setProperty('--ember-x', x + '%');
+        particle.style.setProperty('--ember-y', y + '%');
+        particle.style.setProperty('--ember-size', (.035 + (index * 7 % 11) / 250) + 'em');
+        particle.style.setProperty('--ember-delay', -(index * 193 % 1800) + 'ms');
+        particle.style.setProperty('--ember-drift', ((index * 3 % 9) - 4) + 'px');
+      }
+      layer.append(particle);
+    }
+    return layer;
   }
 
   const glowParts = [
@@ -233,11 +258,7 @@
     const particleStyle = nameParticleStyle(profile);
     if (particleStyle !== 'none') {
       title.dataset.particles = particleStyle;
-      const particles = document.createElement('span');
-      particles.className = 'member-name-particles';
-      particles.setAttribute('aria-hidden', 'true');
-      for (let i = 0; i < 4; i++) particles.append(document.createElement('span'));
-      title.append(particles);
+      title.append(renderNameParticles(particleStyle));
     }
     header.append(title);
 
