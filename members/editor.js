@@ -22,6 +22,7 @@
   const entryPreview = document.getElementById('entry-preview');
   const resetEntryColor = document.getElementById('reset-entry-color');
   const openingAnimation = document.getElementById('opening-animation');
+  const audioVisualizer = document.getElementById('audio-visualizer');
   const sectionIconColor = document.getElementById('section-icon-color');
   const previewOpening = document.getElementById('preview-opening');
   const entryPreviewName = document.getElementById('entry-preview-name');
@@ -77,6 +78,7 @@
       }
       entryBackground.value = data?.draft.entryBackground || entryBackground.defaultValue;
       openingAnimation.value = data?.draft.openingAnimation || 'fade';
+      audioVisualizer.checked = data?.draft.audioVisualizer !== false;
       if (!openingAnimation.value) openingAnimation.value = 'fade';
       updateEntryPreview();
       sectionIconColor.value = data?.draft.sectionIconColor || sectionIconColor.defaultValue;
@@ -104,6 +106,7 @@
     return {
       name: displayName.value.trim(), bio: bio.value.trim(), avatar, track, sections, customLinks,
       entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
+      audioVisualizer: audioVisualizer.checked,
       sectionIconColor: sectionIconColor.value
     };
   }

@@ -1,5 +1,5 @@
 (() => {
-  function prepare(profile, url, entryBackground, openingAnimation, openFragment) {
+  function prepare(profile, url, entryBackground, openingAnimation, openFragment, showVisualizer) {
     const enter = document.getElementById('enter-profile');
     window.dimensionProfile.setEntryColor(enter, entryBackground);
     const status = document.getElementById('profile-status');
@@ -53,6 +53,13 @@
     }
 
     function visualize() {
+      const header = profile.querySelector('.member-profile-header');
+      const avatar = header.querySelector('.member-avatar');
+      const ring = document.createElement('div');
+      ring.className = 'member-avatar-ring';
+      if (avatar) ring.append(avatar);
+      header.prepend(ring);
+
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const context = new AudioContext();
@@ -62,15 +69,9 @@
       analyser.connect(context.destination);
       void context.resume().catch(() => {});
 
-      const header = profile.querySelector('.member-profile-header');
-      const avatar = header.querySelector('.member-avatar');
-      const ring = document.createElement('div');
-      ring.className = 'member-avatar-ring';
       const canvas = document.createElement('canvas');
       canvas.setAttribute('aria-hidden', 'true');
-      if (avatar) ring.append(avatar);
       ring.append(canvas);
-      header.prepend(ring);
       const graphics = canvas.getContext('2d');
       if (!graphics) return;
 
@@ -91,15 +92,16 @@
         graphics.clearRect(0, 0, size, size);
         analyser.getByteFrequencyData(bins);
         const center = size / 2;
-        const radius = center - 16;
-        graphics.lineWidth = 2;
+        const radius = center - 22;
+        graphics.lineWidth = 2.5
+        graphics.lineCap = 'round';
         for (let i = 0; i < bins.length; i++) {
           const energy = audio.muted ? 0 : bins[i] / 255;
           const angle = (i / bins.length) * Math.PI * 2;
           const x = Math.cos(angle);
           const y = Math.sin(angle);
-          const end = radius + 3 + energy * 11;
-          graphics.strokeStyle = 'rgba(189, 127, 255, ' + (.4 + energy * .55) + ')';
+          const end = radius + 5 + energy * 15;
+          graphics.strokeStyle = 'rgba(216, 167, 255, ' + (.65 + energy * .35) + ')';
           graphics.beginPath();
           graphics.moveTo(center + x * radius, center + y * radius);
           graphics.lineTo(center + x * end, center + y * end);
@@ -127,7 +129,7 @@
       profile.hidden = false;
       window.dimensionProfile.revealEntry(enter, openingAnimation);
       if (!openFragment()) profile.querySelector('h1').focus({ preventScroll: true });
-      try { visualize(); } catch { /* Playback can continue without the visualizer. */ }
+      try { if (showVisualizer) visualize(); } catch { /* Playback can continue without the visualizer. */ }
       audio.addEventListener('error', playError, { once: true });
       audio.play().catch(playError);
     }, { once: true });

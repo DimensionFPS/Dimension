@@ -82,7 +82,7 @@
     const trackUrl = track && await track;
     const openFragment = window.dimensionProfileNavigation.setup(container);
     if (trackUrl) {
-      window.dimensionMusicPlayer.prepare(container, trackUrl, profile.entryBackground, profile.openingAnimation, openFragment);
+      window.dimensionMusicPlayer.prepare(container, trackUrl, profile.entryBackground, profile.openingAnimation, openFragment, profile.audioVisualizer !== false);
     } else {
       container.hidden = false;
       openFragment();

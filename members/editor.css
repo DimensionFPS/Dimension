@@ -796,3 +796,5 @@ main.member-editor-page:has(#editor:not([hidden])) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+#editor label.editor-visualizer-toggle{display:flex;align-items:center;gap:8px;margin-top:12px}
+#editor input#audio-visualizer{width:16px;min-height:16px;margin:0;accent-color:#c49af4}
