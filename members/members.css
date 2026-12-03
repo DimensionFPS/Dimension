@@ -84,6 +84,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-badges .member-badge-trigger,
 .member-badges .member-badge-trigger:hover:not(:disabled){
   width:38px;height:40px;min-height:0;padding:0;border:0;border-radius:9px;background:transparent;
+  color:var(--badge-color);
 }
 .member-badge-trigger svg{display:block;width:24px;height:24px}
 .member-badge-trigger:hover svg{filter:drop-shadow(0 0 4px var(--badge-color))}
