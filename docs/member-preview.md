@@ -9,6 +9,8 @@ The `/members/` page uses invite-key registration and username/password sign-in.
 3. Disable Discord and other sign-in providers, phone and anonymous signups, and manual identity linking. Keep `public.dimension_before_user_created` configured as the **Before User Created** Auth Hook. The hook checks the key, and a trigger consumes it in the same database transaction that creates the user.
 4. Set the Cloudflare Pages preview build variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Build with `node scripts/build-preview.mjs` and output directory `dist`. Keep production on its current deployment.
 
+The live `feature/member-profiles-preview` branch uses Discord login until the password rollout is ready. After applying the live migrations, configuring Auth, and setting up existing members' password access, set `VORTEX_PASSWORD_ACCOUNTS=true` in the Cloudflare Pages Production environment and redeploy.
+
 ## Activate the owner account
 
 In the isolated preview project's SQL Editor, generate a setup key.
