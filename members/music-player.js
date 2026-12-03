@@ -30,6 +30,7 @@
     let analyser;
     let ring;
     let style;
+    let color;
     let dots;
     let gain;
     let pulse = 0;
@@ -95,6 +96,8 @@
       }
       gain = settings.visualizerSensitivity === 'high' ? 1.45
         : settings.visualizerSensitivity === 'low' ? .75 : 1;
+      color = typeof settings.visualizerColor === 'string' && /^#[0-9a-f]{6}$/i.test(settings.visualizerColor)
+        ? settings.visualizerColor : '#e5bcff';
       if (previous !== ring) {
         if (previous) observer?.unobserve(previous);
         visible = !observer;
@@ -148,11 +151,12 @@
       graphics.beginPath();
       graphics.arc(center, center, radius + pulse * size * .045, 0, Math.PI * 2);
       graphics.stroke();
-      graphics.strokeStyle = 'rgba(229, 188, 255, ' + (.2 + pulse * .55) + ')';
+      graphics.globalAlpha = .2 + pulse * .55;
       graphics.lineWidth = 1.5;
       graphics.beginPath();
       graphics.arc(center, center, radius + size * (.024 + pulse * .065), 0, Math.PI * 2);
       graphics.stroke();
+      graphics.globalAlpha = 1;
     }
 
     function draw(now) {
@@ -170,7 +174,7 @@
       const radius = size * .38;
       graphics.lineWidth = 2.5;
       graphics.lineCap = 'round';
-      graphics.strokeStyle = graphics.fillStyle = '#e5bcff';
+      graphics.strokeStyle = graphics.fillStyle = color;
       if (style === 'waveform') return drawWaveform(center, radius, size);
       if (style === 'pulse') {
         const attack = 1 - Math.exp(-elapsed / 45);

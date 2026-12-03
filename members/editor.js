@@ -25,6 +25,7 @@
   const frameFields = frameStyle.closest('.editor-frame-fields');
   const visualizerStyle = document.getElementById('visualizer-style');
   const visualizerSensitivity = document.getElementById('visualizer-sensitivity');
+  const visualizerColor = document.getElementById('visualizer-color');
   const layout = window.dimensionProfileLayout.editor(document.getElementById('profile-layout-settings'));
   const cursor = window.dimensionCursor;
   const cursorPanel = document.getElementById('cursor-settings');
@@ -206,7 +207,8 @@
     previewVisualizer.attach(preview, {
       audioVisualizer: Boolean(previewTrack) && audioVisualizer.checked,
       visualizerStyle: visualizerStyle.value,
-      visualizerSensitivity: visualizerSensitivity.value
+      visualizerSensitivity: visualizerSensitivity.value,
+      visualizerColor: visualizerColor.value
     });
   }
 
@@ -402,6 +404,7 @@
       if (!visualizerStyle.value) visualizerStyle.value = 'bars';
       visualizerSensitivity.value = data?.draft.visualizerSensitivity || 'balanced';
       if (!visualizerSensitivity.value) visualizerSensitivity.value = 'balanced';
+      visualizerColor.value = data?.draft.visualizerColor || visualizerColor.defaultValue;
       if (!openingAnimation.value) openingAnimation.value = 'fade';
       updateVisualizerControls();
       updateEntryPreview();
@@ -441,13 +444,14 @@
       profileLayout: layout.read(),
       visualizerStyle: visualizerStyle.value,
       visualizerSensitivity: visualizerSensitivity.value,
+      visualizerColor: visualizerColor.value,
       audioVisualizer: audioVisualizer.checked,
       sectionIconColor: sectionIconColor.value
     };
   }
 
   function updateVisualizerControls() {
-    visualizerStyle.disabled = visualizerSensitivity.disabled = !audioVisualizer.checked;
+    visualizerStyle.disabled = visualizerSensitivity.disabled = visualizerColor.disabled = !audioVisualizer.checked;
   }
   audioVisualizer.addEventListener('change', updateVisualizerControls);
 
@@ -581,7 +585,7 @@
   }
 
   form.addEventListener('input', event => {
-    if ([audioVisualizer, visualizerStyle, visualizerSensitivity].includes(event.target)) {
+    if ([audioVisualizer, visualizerStyle, visualizerSensitivity, visualizerColor].includes(event.target)) {
       refreshPreviewRing();
       if (!previewAudio.paused) previewVisualizer.resume();
     } else if (cursorPanel.contains(event.target)) {
