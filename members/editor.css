@@ -364,7 +364,7 @@ main.member-editor-page:has(#editor:not([hidden])) {
   font-weight: 400;
 }
 
-#editor :is(input, textarea):focus {
+#editor :is(input, textarea, select):focus {
   border-color: #a68bea;
 }
 
@@ -741,11 +741,11 @@ main.member-editor-page:has(#editor:not([hidden])) {
   font-variant-numeric: tabular-nums;
 }
 
-#editor label[for="opening-animation"] {
+#editor label:has(+ select) {
   margin-top: 13px;
 }
 
-#opening-animation {
+#editor select {
   width: 100%;
   min-height: 36px;
   padding: 5px 8px;
@@ -755,6 +755,10 @@ main.member-editor-page:has(#editor:not([hidden])) {
   color: inherit;
   font: inherit;
   font-size: .875rem;
+}
+
+#editor select:disabled {
+  opacity: .6;
 }
 
 #editor .editor-entry-demo {
