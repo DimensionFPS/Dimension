@@ -77,14 +77,23 @@
     document.title = profile.name + ' | Dimension';
     if (profile.avatar) void showAvatar(profile.avatar, container.querySelector('.member-profile-header'));
 
+    function showBackground() {
+      if (!profile.background) return;
+      const background = window.dimensionBackground;
+      const show = background.player(document.getElementById('public-background'), document.getElementById('public-background-toggle'));
+      show(background.url(profile.background, match[1]), background.format(profile.background));
+    }
+
     // Keep the music entrance intact without waiting for the avatar.
     if (track) container.hidden = true;
     const trackUrl = track && await track;
     const openFragment = window.dimensionProfileNavigation.setup(container);
     if (trackUrl) {
+      document.getElementById('enter-profile').addEventListener('click', showBackground, { once: true });
       window.dimensionMusicPlayer.prepare(container, trackUrl, profile.entryBackground, profile.openingAnimation, openFragment, profile);
     } else {
       container.hidden = false;
+      showBackground();
       openFragment();
     }
     finish(track && !trackUrl ? 'The profile music is unavailable.' : '');

@@ -9,6 +9,7 @@
   <script defer src="/members/config.js"></script>
   <script defer src="/members/social-icons.js"></script>
   <script defer src="/members/discord-presence.js"></script>
+  <script defer src="/members/profile-background.js"></script>
   <script defer src="/members/profile-view.js"></script>
   <script defer src="/members/badges.js"></script>
   <script defer src="/members/profile-navigation.js"></script>
@@ -16,6 +17,8 @@
   <script defer src="/members/public-profile.js"></script>
 </head>
 <body class="member-public-page">
+  <div class="member-background" id="public-background" aria-hidden="true" hidden></div>
+  <button class="member-background-toggle" id="public-background-toggle" type="button" hidden>Pause background</button>
   <header class="member-nav member-profile-nav">
     <a class="member-profile-invite" href="/members/">Want a profile like this?</a>
     <nav class="member-section-nav" aria-label="Profile sections" hidden></nav>

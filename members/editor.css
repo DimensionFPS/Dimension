@@ -613,6 +613,18 @@ main.member-editor-page:has(#editor:not([hidden])) {
   scroll-margin-top: 105px;
 }
 
+.editor-preview-content {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+#editor .editor-preview-content:has(.member-background-toggle:not([hidden])) #profile-preview {
+  padding-bottom: 62px;
+}
+
 #editor #profile-preview {
   min-height: 240px;
   padding: 28px 16px 20px;

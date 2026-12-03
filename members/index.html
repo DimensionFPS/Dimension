@@ -12,6 +12,7 @@
   <script defer src="/members/config.js"></script>
   <script defer src="/members/social-icons.js"></script>
   <script defer src="/members/discord-presence.js"></script>
+  <script defer src="/members/profile-background.js"></script>
   <script defer src="/members/profile-view.js"></script>
   <script defer src="/members/badges.js"></script>
   <script defer src="/members/social-editor.js"></script>
@@ -78,7 +79,7 @@
       <aside class="editor-sidebar">
         <nav aria-label="Profile editor">
           <a id="owner-dashboard-link" href="/members/admin/" hidden>Owner dashboard</a>
-          <a href="#media-settings">Photo and music</a>
+          <a href="#media-settings">Profile media</a>
           <a href="#entry-settings">Entry screen</a>
           <a href="#profile-settings">Profile details</a>
           <a href="#section-settings">Sections</a>
@@ -101,7 +102,7 @@
 
         <div class="editor-layout">
           <fieldset class="editor-group" id="media-settings">
-            <legend>Photo and music</legend>
+            <legend>Profile media</legend>
             <div class="editor-panel editor-media-grid">
               <div class="editor-upload">
                 <label class="editor-media-picker">
@@ -136,6 +137,21 @@
                 <div class="editor-media-footer">
                   <small id="track-help">MP3 · up to 30 MB. Plays after visitors enter.</small>
                   <button id="remove-track" type="button" hidden>Remove track</button>
+                </div>
+              </div>
+              <div class="editor-upload">
+                <label class="editor-media-picker">
+                  <span class="editor-media-art" aria-hidden="true"><span class="editor-media-symbol">▧</span></span>
+                  <span class="editor-media-copy">
+                    <span class="editor-media-title">Profile background</span>
+                    <span class="editor-media-status" id="background-status" aria-live="polite">No background uploaded</span>
+                    <span class="editor-media-action" id="background-action" aria-hidden="true">Choose background</span>
+                  </span>
+                  <input id="background" type="file" accept=".png,.mp4,image/png,video/mp4" aria-label="Profile background" aria-describedby="background-help">
+                </label>
+                <div class="editor-media-footer">
+                  <small id="background-help">PNG up to 12 MB or MP4 up to 50 MB. Video plays silently.</small>
+                  <button id="remove-background" type="button" hidden>Remove background</button>
                 </div>
               </div>
             </div>
@@ -264,7 +280,11 @@
 
           <aside class="editor-preview" aria-labelledby="preview-title">
             <h3 id="preview-title">Private live preview</h3>
-            <article id="profile-preview" class="member-profile" aria-label="Profile preview"></article>
+            <div class="editor-preview-content">
+              <div class="member-background" id="preview-background" aria-hidden="true" hidden></div>
+              <article id="profile-preview" class="member-profile" aria-label="Profile preview"></article>
+              <button class="member-background-toggle" id="preview-background-toggle" type="button" hidden>Pause background</button>
+            </div>
           </aside>
         </div>
       </form>

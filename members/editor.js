@@ -15,6 +15,14 @@
   const bio = document.getElementById('bio');
   const fileInput = document.getElementById('avatar');
   const trackInput = document.getElementById('track');
+  const backgroundInput = document.getElementById('background');
+  const backgroundStatus = document.getElementById('background-status');
+  const backgroundAction = document.getElementById('background-action');
+  const removeBackground = document.getElementById('remove-background');
+  const backgrounds = window.dimensionBackground;
+  const showBackground = backgrounds.player(
+    document.getElementById('preview-background'), document.getElementById('preview-background-toggle')
+  );
   const removeTrack = document.getElementById('remove-track');
   const removePhoto = document.getElementById('remove-avatar');
   const photoThumbnail = document.getElementById('avatar-thumbnail');
@@ -38,8 +46,85 @@
   let savedPhotoUrl = null;
   let photoRequest = 0;
 
+  let backgroundSelection;
+  let savedBackground;
+  let backgroundLoad;
+
+  function clearBackgroundSelection(current) {
+    if (!backgroundSelection) return;
+    URL.revokeObjectURL(backgroundSelection.url);
+    if (current && backgroundSelection.asset) {
+      void backgrounds.discard(current.client, backgroundSelection.asset).catch(() => {});
+    }
+    backgroundSelection = undefined;
+  }
+
+  function clearSavedBackground() {
+    backgroundLoad?.abort();
+    if (savedBackground) URL.revokeObjectURL(savedBackground.url);
+    savedBackground = undefined;
+  }
+
+  function updateBackgroundPicker() {
+    const asset = state?.profile?.draft?.background;
+    const selected = state?.removeBackground ? null : backgroundSelection || savedBackground;
+    showBackground(selected?.url, selected?.type);
+    const hasBackground = !state?.removeBackground && Boolean(backgroundSelection || asset);
+    backgroundStatus.textContent = backgroundSelection?.file.name || (hasBackground ? 'Current background' : 'No background selected');
+    backgroundAction.textContent = hasBackground ? 'Replace background' : 'Choose background';
+    removeBackground.hidden = !hasBackground;
+  }
+
+  async function loadSavedBackground(current) {
+    const asset = current.profile?.draft?.background;
+    if (!asset) return;
+    const controller = new AbortController();
+    backgroundLoad = controller;
+    try {
+      const url = await backgrounds.load(current.client, asset, controller.signal);
+      if (state !== current || controller.signal.aborted) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      savedBackground = { url, type: backgrounds.format(asset) };
+      updateBackgroundPicker();
+    } catch {
+      if (state === current && !controller.signal.aborted && !backgroundSelection && !current.removeBackground) {
+        backgroundStatus.textContent = 'Saved background preview unavailable';
+      }
+    }
+  }
+
+  backgroundInput.addEventListener('change', () => {
+    if (!state || !backgroundInput.files.length) return;
+    clearBackgroundSelection(state);
+    const file = backgroundInput.files[0];
+    try {
+      backgrounds.checkFile(file);
+      backgroundSelection = { file, url: URL.createObjectURL(file), type: file.type };
+      state.removeBackground = false;
+      status.textContent = '';
+    } catch (error) {
+      backgroundInput.value = '';
+      status.textContent = error.message;
+    }
+    updateBackgroundPicker();
+  });
+
+  removeBackground.addEventListener('click', () => {
+    if (!state) return;
+    state.removeBackground = true;
+    backgroundInput.value = '';
+    clearBackgroundSelection(state);
+    updateBackgroundPicker();
+    status.textContent = 'Background marked for removal. Save your draft or publish when ready.';
+  });
+
   function close() {
+    clearBackgroundSelection(state);
+    clearSavedBackground();
     state = null;
+    updateBackgroundPicker();
     window.dimensionSocialEditor.close();
     editor.hidden = true;
     preview.hidden = true;
@@ -102,6 +187,8 @@
       status.textContent = '';
       editor.hidden = false;
       refreshSavedPhoto(current);
+      updateBackgroundPicker();
+      void loadSavedBackground(current);
       window.dimensionSocialEditor.open(client, connections => {
         if (state !== current) return;
         current.connections = connections;
@@ -290,6 +377,15 @@
         details.track = uploadedTrack;
       }
 
+      if (details && current.removeBackground) details.background = null;
+      if (details && backgroundSelection) {
+        const selection = backgroundSelection;
+        selection.asset ||= await backgrounds.upload(current.client, selection.file, percent => {
+          status.textContent = percent === 100 ? 'Finishing background upload…' : 'Uploading background… ' + percent + '%';
+        });
+        details.background = selection.asset;
+      }
+
       const { data, error } = await current.client.rpc('dimension_save_profile', {
         profile_username: username.value.trim(),
         details,
@@ -304,11 +400,20 @@
 
       const abandonedPhotos = new Set([current.profile?.draft.avatar, current.profile?.publicAvatar]);
       const abandonedTracks = new Set([current.profile?.draft.track, current.profile?.publicTrack]);
+      const abandonedBackgrounds = new Set([current.profile?.draft?.background, current.profile?.publicBackground]);
       current.profile = data;
       uploaded = null;
       uploadedTrack = null;
       if (state !== current) return;
       if (action !== 'unpublish') {
+        if (backgroundSelection || current.removeBackground) {
+          clearSavedBackground();
+          savedBackground = backgroundSelection;
+          backgroundSelection = undefined;
+          current.removeBackground = false;
+          backgroundInput.value = '';
+          updateBackgroundPicker();
+        }
         current.removeAvatar = false;
         fileInput.value = '';
         if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -329,6 +434,11 @@
       if (abandonedPhotos.size) void bucket.remove([...abandonedPhotos]).catch(() => {});
       for (const path of abandonedTracks) {
         if (path && path !== data?.draft.track && path !== data?.publicTrack) void tracks.remove([path]).catch(() => {});
+      }
+      for (const asset of abandonedBackgrounds) {
+        if (asset && asset !== data?.draft?.background && asset !== data?.publicBackground) {
+          void backgrounds.discard(current.client, asset).catch(() => {});
+        }
       }
     } catch (error) {
       if (uploaded) void bucket.remove([uploaded]).catch(() => {});
