@@ -264,7 +264,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 .member-entry-surface[data-entry-kon]:hover {background: transparent}
 
-.member-entry-surface[data-entry-kon] > span:not(.member-kon-stage),
+.member-entry-surface[data-entry-art-ready] > span:not(.member-kon-stage),
 .member-entry-active:has(.member-entry[data-entry-kon]) .member-profile-nav {visibility: hidden}
 
 .member-entry[data-entry-kon]:focus-visible {
@@ -275,6 +275,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-kon-stage {
   position: absolute;
   inset: 50% auto auto 50%;
+  width: 88%;
   width: min(88cqw, 156.44cqh);
   aspect-ratio: 16 / 9;
   translate: -50% -50%;
@@ -282,14 +283,24 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   pointer-events: none;
 }
 
-.member-kon-stage::after {
-  content: "";
+.member-kon-hand {
   position: absolute;
   inset: 0;
-  background: url("/members/kon/hand-cutout.webp") center / contain no-repeat;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  visibility: hidden;
 }
 
-.member-entry-surface[data-entry-frame] .member-kon-stage::after {visibility: hidden}
+.member-entry-surface[data-entry-art-ready]:not([data-entry-frame]) .member-kon-hand {visibility: visible}
+
+.member-entry-surface[data-entry-kon]:not([data-entry-art-ready]) > span:not(.member-kon-stage) {
+  z-index: 1;
+  padding: .4em .9em;
+  border-radius: 2em;
+  background: #101018ec;
+  color: #fff;
+}
 
 .member-kon-photo {
   position: absolute;

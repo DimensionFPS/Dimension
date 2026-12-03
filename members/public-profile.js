@@ -95,39 +95,59 @@
       show(background.url(profile.background, match[1]), background.format(profile.background));
     }
 
-    // Keep the entrance intact without waiting for the avatar.
+    // Kon can open while music is still being signed.
     if (track || kon) container.hidden = true;
-    const trackUrl = track && await track;
     const openFragment = window.dimensionProfileNavigation.setup(container, profile.profileLayout?.showSections);
-    const startMusic = trackUrl && window.dimensionMusicPlayer.prepare(container, trackUrl, profile);
+    let startMusic;
+    let entered = false;
 
-    if (startMusic || kon) {
+    function revealProfile() {
+      profileNav.inert = false;
+      document.body.classList.remove('member-entry-active');
+      container.hidden = false;
+      if (!openFragment()) container.querySelector('h1').focus({ preventScroll: true });
+      if (!kon) showBackground();
+      showCursor();
+    }
+
+    function showEntrance() {
       view.setEntryColor(enter, profile.entryBackground);
       if (!kon) view.prepareEntrySurface(enter, profile.openingAnimation);
       profileNav.inert = true;
       document.body.classList.add('member-entry-active');
       enter.hidden = false;
-      if (kon) showBackground();
       enter.addEventListener('click', () => {
         enter.disabled = true;
-        view.revealEntry(enter, profile.openingAnimation, () => {
-          profileNav.inert = false;
-          document.body.classList.remove('member-entry-active');
-          container.hidden = false;
-          if (!kon) showBackground();
-          showCursor();
-          if (!openFragment()) container.querySelector('h1').focus({ preventScroll: true });
-        });
-        // Play from the click gesture so browsers can authorize audible playback.
+        entered = true;
+        try {
+          view.revealEntry(enter, profile.openingAnimation, revealProfile);
+        } catch {
+          enter.hidden = true;
+          revealProfile();
+        }
         if (startMusic) startMusic();
       }, { once: true });
+    }
+
+    if (kon) {
+      showEntrance();
+      showBackground();
+      finish();
+    }
+
+    const trackUrl = track && await track;
+    startMusic = trackUrl && window.dimensionMusicPlayer.prepare(container, trackUrl, profile);
+    if (kon) {
+      if (entered && startMusic) startMusic();
+    } else if (startMusic) {
+      showEntrance();
     } else {
       container.hidden = false;
       showBackground();
       showCursor();
+      openFragment();
     }
     window.dimensionProfileLayout.applyPublic(profileNav, profile.profileLayout);
-    if (!startMusic && !kon) openFragment();
     finish(track && !trackUrl ? 'The profile music is unavailable.' : '');
   }
 

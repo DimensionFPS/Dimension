@@ -52,10 +52,18 @@
       photo.className = 'member-kon-photo';
       photo.alt = '';
       photo.hidden = true;
-      art.append(photo);
+      const hand = new Image(640, 360);
+      hand.className = 'member-kon-hand';
+      hand.alt = '';
+      hand.addEventListener('load', () => {
+        if (art.parentElement === element) element.setAttribute('data-entry-art-ready', '');
+      }, { once: true });
+      art.append(photo, hand);
       element.append(art);
+      hand.src = '/members/kon/hand-cutout.webp';
     } else if (!kon) {
       stage?.remove();
+      element.removeAttribute('data-entry-art-ready');
     }
     if (element instanceof HTMLButtonElement) {
       if (preset === 'kon') element.setAttribute('aria-label', 'Summon Kon and enter profile');
@@ -179,12 +187,12 @@
 
   function revealEntry(element, preset, onReveal = () => {}) {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (preset === 'kon' && !motion.matches) {
+    if (preset === 'kon' && !motion.matches && element.hasAttribute('data-entry-art-ready')) {
       playKon(element, onReveal, motion);
       return;
     }
     onReveal();
-    if (preset === 'none' || motion.matches) {
+    if (preset === 'none' || preset === 'kon' || motion.matches) {
       element.hidden = true;
       return;
     }
