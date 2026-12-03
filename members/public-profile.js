@@ -30,7 +30,7 @@
     });
   }
 
-  async function showAvatar(path, header) {
+  async function showAvatar(path, header, entrance) {
     header.classList.add('is-waiting-for-avatar');
     try {
       const response = await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(path));
@@ -40,6 +40,7 @@
         await avatar.decode();
         const ring = header.querySelector('.member-avatar-ring');
         (ring || header).prepend(avatar);
+        if (entrance) await window.dimensionProfile.setEntryAvatar(entrance, url);
       } finally {
         URL.revokeObjectURL(url);
       }
@@ -77,7 +78,11 @@
     const track = profile.track ? loadTrack(profile.track).catch(() => null) : null;
     window.dimensionProfile.render(container, profile);
     document.title = profile.name + ' | Dimension';
-    if (profile.avatar) void showAvatar(profile.avatar, container.querySelector('.member-profile-header'));
+    const kon = profile.openingAnimation === 'kon';
+    const enter = document.getElementById('enter-profile');
+    const view = window.dimensionProfile;
+    if (kon) view.prepareEntrySurface(enter, 'kon');
+    if (profile.avatar) void showAvatar(profile.avatar, container.querySelector('.member-profile-header'), kon ? enter : null);
 
     function showCursor() {
       if (profile.cursorSettings) window.dimensionCursor.player(document.body)(profile.cursorSettings);
@@ -91,17 +96,14 @@
     }
 
     // Keep the entrance intact without waiting for the avatar.
-    const kon = profile.openingAnimation === 'kon';
     if (track || kon) container.hidden = true;
     const trackUrl = track && await track;
     const openFragment = window.dimensionProfileNavigation.setup(container, profile.profileLayout?.showSections);
     const startMusic = trackUrl && window.dimensionMusicPlayer.prepare(container, trackUrl, profile);
 
     if (startMusic || kon) {
-      const enter = document.getElementById('enter-profile');
-      const view = window.dimensionProfile;
       view.setEntryColor(enter, profile.entryBackground);
-      view.prepareEntrySurface(enter, profile.openingAnimation);
+      if (!kon) view.prepareEntrySurface(enter, profile.openingAnimation);
       profileNav.inert = true;
       document.body.classList.add('member-entry-active');
       enter.hidden = false;

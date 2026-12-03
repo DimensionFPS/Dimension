@@ -432,6 +432,7 @@
   function updateEntryPreview() {
     for (const animation of entryPreview.getAnimations()) animation.cancel();
     window.dimensionProfile.prepareEntrySurface(entryPreview, openingAnimation.value);
+    void window.dimensionProfile.setEntryAvatar(entryPreview, state?.removeAvatar ? null : previewUrl || savedPhotoUrl);
     entryPreview.hidden = false;
     window.dimensionProfile.setEntryColor(entryPreview, entryBackground.value);
     entryColorValue.value = entryBackground.value;
@@ -525,6 +526,7 @@
     if (!state) return;
     const avatarUrl = state.removeAvatar ? null : previewUrl || savedPhotoUrl;
     updatePhotoPicker(avatarUrl);
+    void window.dimensionProfile.setEntryAvatar(entryPreview, avatarUrl);
     window.dimensionProfile.render(preview, {
       name: displayName.value.trim() || 'Your display name',
       nameEffect: nameEffect.value,

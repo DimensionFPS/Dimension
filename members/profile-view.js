@@ -41,10 +41,44 @@
 
   function prepareEntrySurface(element, preset) {
     entryPlayback.get(element)?.abort();
-    element.toggleAttribute('data-entry-kon', preset === 'kon');
+    const kon = preset === 'kon';
+    element.toggleAttribute('data-entry-kon', kon);
+    const stage = element.querySelector('.member-kon-stage');
+    if (kon && !stage) {
+      const art = document.createElement('span');
+      art.className = 'member-kon-stage';
+      art.setAttribute('aria-hidden', 'true');
+      const photo = new Image();
+      photo.className = 'member-kon-photo';
+      photo.alt = '';
+      photo.hidden = true;
+      art.append(photo);
+      element.append(art);
+    } else if (!kon) {
+      stage?.remove();
+    }
     if (element instanceof HTMLButtonElement) {
       if (preset === 'kon') element.setAttribute('aria-label', 'Summon Kon and enter profile');
       else element.removeAttribute('aria-label');
+    }
+  }
+
+  async function setEntryAvatar(element, url) {
+    const photo = element?.querySelector('.member-kon-photo');
+    if (!photo || photo.getAttribute('src') === url) return;
+
+    photo.hidden = true;
+    if (!url) {
+      photo.removeAttribute('src');
+      return;
+    }
+
+    photo.src = url;
+    try {
+      await photo.decode();
+      if (photo.getAttribute('src') === url) photo.hidden = false;
+    } catch {
+      // Keep the hand visible if there is no usable photo.
     }
   }
 
@@ -63,6 +97,8 @@
     entryPlayback.set(element, controller);
     element.setAttribute('data-entry-playing', '');
     const { signal } = controller;
+    const stage = element.querySelector('.member-kon-stage');
+    const photoPath = [[45,45], [46,44], [47,44], [48,45], [48,46], [49,46], [51,46], [57,48]];
     const canvas = document.createElement('canvas');
     canvas.width = 640;
     canvas.height = 360;
@@ -101,6 +137,12 @@
         graphics.clearRect(0, 0, canvas.width, canvas.height);
         graphics.drawImage(atlas, index % 4 * canvas.width, Math.floor(index / 4) * canvas.height,
           canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+        const point = photoPath[index];
+        if (point) {
+          stage.style.setProperty('--kon-photo-x', point[0] + '%');
+          stage.style.setProperty('--kon-photo-y', point[1] + '%');
+        }
+        stage.toggleAttribute('data-photo-swallowed', !point);
         element.setAttribute('data-entry-frame', '');
         lastFrame = index;
       }
@@ -111,6 +153,9 @@
       clearTimeout(timeout);
       cancelAnimationFrame(frameRequest);
       canvas.remove();
+      stage.style.removeProperty('--kon-photo-x');
+      stage.style.removeProperty('--kon-photo-y');
+      stage.removeAttribute('data-photo-swallowed');
       element.removeAttribute('data-entry-playing');
       element.removeAttribute('data-entry-frame');
       entryPlayback.delete(element);
@@ -123,7 +168,7 @@
     atlas.addEventListener('load', () => {
       clearTimeout(timeout);
       timeout = setTimeout(finish, duration + 600);
-      element.append(canvas);
+      stage.append(canvas);
       frameRequest = requestAnimationFrame(draw);
     }, { signal, once: true });
     atlas.addEventListener('error', finish, { signal, once: true });
@@ -445,5 +490,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, revealEntry };
+  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
 })();

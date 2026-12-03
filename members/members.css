@@ -244,7 +244,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   outline: none;
 }
 
-.member-entry:focus-visible span {
+.member-entry:focus-visible > span:not(.member-kon-stage) {
   outline: 2px solid currentColor;
   outline-offset: 7px;
   border-radius: 2px;
@@ -257,30 +257,58 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 .member-entry-surface[data-entry-kon] {
-  background: transparent url("/members/kon/hand-cutout.webp") center / contain no-repeat;
+  container-type: size;
+  background: transparent;
   color: #fff;
 }
 
-.member-entry-surface[data-entry-kon] > span,
-.member-entry-active:has(.member-entry[data-entry-kon]) .member-profile-nav {visibility: hidden}
+.member-entry-surface[data-entry-kon]:hover {background: transparent}
 
-.member-entry[data-entry-kon]:hover:not(:disabled) {
-  filter: drop-shadow(0 0 14px #c084fc80);
-}
+.member-entry-surface[data-entry-kon] > span:not(.member-kon-stage),
+.member-entry-active:has(.member-entry[data-entry-kon]) .member-profile-nav {visibility: hidden}
 
 .member-entry[data-entry-kon]:focus-visible {
   outline: 2px solid #e8cfff;
   outline-offset: -6px;
 }
 
-.member-entry-surface[data-entry-kon][data-entry-frame] {background-image: none}
+.member-kon-stage {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: min(88cqw, 156.44cqh);
+  aspect-ratio: 16 / 9;
+  translate: -50% -50%;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.member-kon-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/members/kon/hand-cutout.webp") center / contain no-repeat;
+}
+
+.member-entry-surface[data-entry-frame] .member-kon-stage::after {visibility: hidden}
+
+.member-kon-photo {
+  position: absolute;
+  top: var(--kon-photo-y, 44%);
+  left: var(--kon-photo-x, 44%);
+  width: 14%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  translate: -50% -50%;
+}
+
+.member-kon-stage[data-photo-swallowed] .member-kon-photo {visibility: hidden}
 
 .member-entry-clip {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
   pointer-events: none;
 }
 
