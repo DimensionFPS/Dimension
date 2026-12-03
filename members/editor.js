@@ -16,6 +16,16 @@
   const profileView = window.dimensionProfile;
   const visualizerStyle = document.getElementById('visualizer-style');
   const visualizerSensitivity = document.getElementById('visualizer-sensitivity');
+  const cursor = window.dimensionCursor;
+  const cursorPanel = document.getElementById('cursor-settings');
+  const cursorTrail = document.getElementById('cursor-trail');
+  const cursorColor = document.getElementById('cursor-color');
+  const cursorHotspot = document.getElementById('cursor-hotspot');
+  const cursorFile = document.getElementById('cursor-file');
+  const cursorImage = document.getElementById('cursor-image');
+  const removeCursor = document.getElementById('remove-cursor');
+  const cursorHotspotRow = document.getElementById('cursor-hotspot-row');
+  const previewCursor = cursor.player(preview);
   const fileInput = document.getElementById('avatar');
   const trackInput = document.getElementById('track');
   const backgroundInput = document.getElementById('background');
@@ -108,6 +118,66 @@
   typingSpeed.addEventListener('input', updateTypingSettings);
   document.getElementById('replay-typing').addEventListener('click', renderPreview);
 
+  function readCursor() {
+    return {
+      trail: cursorTrail.value, color: cursorColor.value,
+      hotspot: cursorHotspot.value, image: state?.cursorImage || null
+    };
+  }
+
+  function updateCursor() {
+    const config = readCursor();
+    cursorColor.disabled = config.trail === 'none';
+    cursorImage.hidden = removeCursor.hidden = cursorHotspotRow.hidden = !config.image;
+    if (config.image) {
+      if (cursorImage.getAttribute('src') !== config.image) cursorImage.src = config.image;
+    } else {
+      cursorImage.removeAttribute('src');
+    }
+    previewCursor(config);
+  }
+
+  function loadCursor(value) {
+    const config = cursor.settings(value);
+    cursorTrail.value = config.trail;
+    cursorColor.value = config.color;
+    cursorHotspot.value = config.hotspot;
+    state.cursorImage = config.image;
+    updateCursor();
+  }
+
+  cursorFile.addEventListener('change', () => {
+    const file = cursorFile.files[0];
+    const current = state;
+    if (!current || !file) return;
+    status.textContent = 'Preparing cursor…';
+    const upload = cursor.resizeImage(file).then(image => {
+      if (state !== current || current.cursorUpload !== upload) return false;
+      current.cursorImage = image;
+      status.textContent = 'Cursor ready. Save your draft or publish to keep it.';
+      updateCursor();
+      return true;
+    }).catch(error => {
+      if (state === current && current.cursorUpload === upload) status.textContent = error.message;
+      return false;
+    }).finally(() => {
+      if (current.cursorUpload === upload) {
+        current.cursorUpload = null;
+        if (state === current) cursorFile.value = '';
+      }
+    });
+    current.cursorUpload = upload;
+  });
+
+  removeCursor.addEventListener('click', () => {
+    if (!state) return;
+    state.cursorUpload = null;
+    state.cursorImage = null;
+    cursorFile.value = '';
+    updateCursor();
+    status.textContent = 'Cursor marked for removal. Save your draft or publish to apply it.';
+  });
+
   let backgroundSelection;
   let savedBackground;
   let backgroundLoad;
@@ -193,6 +263,7 @@
     publicLink.hidden = true;
     unpublish.hidden = true;
     form.reset();
+    updateCursor();
     updateEntryPreview();
     sectionsEditor.load([]);
     username.readOnly = false;
@@ -236,6 +307,7 @@
       typingSpeed.value = profileView.typingSpeed(data?.draft.typingSpeed);
       updateTypingSettings();
       loadGlows(data?.draft);
+      loadCursor(data?.draft.cursorSettings);
       visualizerStyle.value = data?.draft.visualizerStyle || 'bars';
       if (!visualizerStyle.value) visualizerStyle.value = 'bars';
       visualizerSensitivity.value = data?.draft.visualizerSensitivity || 'balanced';
@@ -274,6 +346,7 @@
       nameParticles: nameParticles.value,
       glows: readGlows(),
       typingSpeed: typingSpeed.valueAsNumber,
+      cursorSettings: readCursor(),
       visualizerStyle: visualizerStyle.value,
       visualizerSensitivity: visualizerSensitivity.value,
       audioVisualizer: audioVisualizer.checked,
@@ -408,7 +481,9 @@
   }
 
   form.addEventListener('input', event => {
-    if (glowParts.contains(event.target)) {
+    if (cursorPanel.contains(event.target)) {
+      if (event.target !== cursorFile) updateCursor();
+    } else if (glowParts.contains(event.target)) {
       updateGlowValues();
       profileView.applyGlows(preview, { glows: readGlows() });
     } else if (event.target !== fileInput) renderPreview();
@@ -422,6 +497,12 @@
     let uploaded = null;
     let uploadedTrack = null;
     try {
+      if (action !== 'unpublish' && current.cursorUpload) {
+        form.inert = true;
+        const ready = await current.cursorUpload;
+        form.inert = false;
+        if (!ready || state !== current) return;
+      }
       const details = action === 'unpublish' ? null : readForm();
       if (!details && action !== 'unpublish') return;
       form.inert = true;

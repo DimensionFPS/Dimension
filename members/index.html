@@ -12,6 +12,7 @@
   <script defer src="/members/config.js"></script>
   <script defer src="/members/social-icons.js"></script>
   <script defer src="/members/discord-presence.js"></script>
+  <script defer src="/members/profile-cursor.js"></script>
   <script defer src="/members/profile-background.js"></script>
   <script defer src="/members/profile-view.js"></script>
   <script defer src="/members/badges.js"></script>
@@ -250,6 +251,40 @@
               <details class="editor-glow-settings">
                 <summary>Profile glow</summary>
                 <div id="glow-parts" class="editor-glow-parts"></div>
+              </details>
+              <details class="editor-cursor-settings" id="cursor-settings">
+                <summary>Cursor</summary>
+                <div class="editor-cursor-fields">
+                  <div>
+                    <label for="cursor-trail">Trail style</label>
+                    <select id="cursor-trail">
+                      <option value="none">None</option>
+                      <option value="comet">Comet</option>
+                      <option value="sparkles">Sparkles</option>
+                      <option value="dots">Dots</option>
+                    </select>
+                  </div>
+                  <label for="cursor-color">Trail color
+                    <input id="cursor-color" type="color" value="#ffd18a">
+                  </label>
+                  <p class="editor-cursor-hint">Move your pointer over the live preview to try it.</p>
+                  <div class="editor-cursor-upload">
+                    <label for="cursor-file">Custom cursor</label>
+                    <div class="editor-cursor-file">
+                      <img id="cursor-image" width="32" height="32" alt="" hidden>
+                      <input id="cursor-file" type="file" accept="image/png,image/webp" aria-describedby="cursor-help">
+                      <button id="remove-cursor" type="button" hidden>Remove cursor</button>
+                    </div>
+                    <small id="cursor-help">PNG or WebP up to 1 MB. Best with a square image and a transparent background.</small>
+                  </div>
+                  <div id="cursor-hotspot-row" hidden>
+                    <label for="cursor-hotspot">Click point</label>
+                    <select id="cursor-hotspot">
+                      <option value="tip">Top left</option>
+                      <option value="center">Center</option>
+                    </select>
+                  </div>
+                </div>
               </details>
             </div>
           </fieldset>

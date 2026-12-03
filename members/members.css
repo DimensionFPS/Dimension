@@ -16,6 +16,11 @@ button:hover:not(:disabled){background:#382254}
 [hidden]{display:none!important}
 a{color:#d6adff}
 .member-nav{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.member-cursor-trail{position:fixed;inset:0;z-index:20;width:100%;height:100%;pointer-events:none}
+@media(any-pointer:fine){
+  .has-member-cursor{cursor:var(--member-cursor),auto}
+  .has-member-cursor :is(a,button:not(:disabled),summary){cursor:var(--member-cursor),pointer}
+}
 .member-public-page{isolation:isolate}
 .member-background{
   position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;

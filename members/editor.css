@@ -753,12 +753,13 @@ main.member-editor-page:has(#editor:not([hidden])) {
   margin-top: 13px;
 }
 
-#editor .editor-glow-settings,
+#editor :is(.editor-glow-settings,.editor-cursor-settings),
 .editor-typing-settings {
   grid-column: 1 / -1;
 }
 
-.editor-glow-settings summary {
+.editor-glow-settings summary,
+.editor-cursor-settings summary {
   width: fit-content;
   cursor: pointer;
   color: #decaff;
@@ -896,4 +897,45 @@ main.member-editor-page:has(#editor:not([hidden])) {
 #editor .profile-section-appearance-fields input[type="range"] {
   min-height: 28px;
   padding: 0;
+}
+
+
+.editor-cursor-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(72px, auto);
+  gap: 10px 14px;
+  margin-top: 12px;
+}
+
+.editor-cursor-hint,
+.editor-cursor-upload {
+  grid-column: 1 / -1;
+}
+
+.editor-cursor-hint {
+  margin: 0;
+  font-size: .8rem;
+}
+
+#editor #cursor-color {
+  width: 64px;
+  height: 36px;
+  min-height: 0;
+  padding: 3px;
+  cursor: pointer;
+}
+
+.editor-cursor-file {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#editor #cursor-file {
+  flex: 1 1 180px;
+}
+
+#cursor-image {
+  object-fit: contain;
 }
