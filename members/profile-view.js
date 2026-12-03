@@ -87,6 +87,10 @@
     { name: 'blur', label: 'Background blur', min: 0, max: 24, initial: 12, unit: 'px' }
   ];
 
+  function sectionColor(value) {
+    return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
+  }
+
   function sectionAppearance(value) {
     const appearance = {};
     for (const { name, min, max, initial } of sectionRanges) {
@@ -94,8 +98,8 @@
       appearance[name] = Number.isInteger(setting) && setting >= min && setting <= max ? setting : initial;
     }
     appearance.font = sectionFonts.some(([id]) => id === value?.font) ? value.font : 'system';
-    appearance.color = typeof value?.color === 'string' && /^#[0-9a-f]{6}$/i.test(value.color)
-      ? value.color.toLowerCase() : '#181023';
+    appearance.color = sectionColor(value?.color) || '#181023';
+    appearance.textColor = sectionColor(value?.textColor);
     return appearance;
   }
 
@@ -113,6 +117,7 @@
     content.dataset.font = appearance.font;
     if (section.kind === 'about') content.dataset.sectionKind = 'about';
     content.style.setProperty('--section-color', appearance.color);
+    if (appearance.textColor) content.style.setProperty('--section-text-color', appearance.textColor);
     content.style.setProperty('--section-opacity', appearance.opacity + '%');
     content.style.setProperty('--section-width', appearance.width + '%');
     content.style.setProperty('--section-blur', appearance.blur + 'px');

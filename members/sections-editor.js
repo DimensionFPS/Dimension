@@ -107,13 +107,20 @@
     for (const [id, label] of profile.sectionFonts) select.add(new Option(label, id));
     select.value = appearance.font;
     font.append(label, select);
-    const color = document.createElement('label');
-    const picker = document.createElement('input');
-    picker.type = 'color';
-    picker.name = 'section-color';
-    picker.value = appearance.color;
-    color.append('Panel color', picker);
-    fields.append(font, color);
+    function colorField(label, name, value) {
+      const wrapper = document.createElement('label');
+      const picker = document.createElement('input');
+      picker.type = 'color';
+      picker.name = name;
+      picker.value = value || '#d4c7e6';
+      if (value) picker.dataset.selected = '';
+      picker.addEventListener('input', () => { picker.dataset.selected = ''; });
+      wrapper.append(label, picker);
+      return wrapper;
+    }
+
+    fields.append(font, colorField('Panel color', 'section-color', appearance.color),
+      colorField('Text color', 'section-text-color', appearance.textColor));
     settings.append(summary, fields);
     return settings;
   }
@@ -125,6 +132,8 @@
     }
     appearance.font = row.querySelector('[name="section-font"]').value;
     appearance.color = row.querySelector('[name="section-color"]').value;
+    const textColor = row.querySelector('[name="section-text-color"][data-selected]');
+    if (textColor) appearance.textColor = textColor.value;
     return appearance;
   }
 

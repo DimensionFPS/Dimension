@@ -389,11 +389,13 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 .member-profile-section h2 {
+  color: var(--section-text-color, inherit);
   margin-block: 0 10px;
   font-size: 1.15rem;
 }
 
 .member-profile-section p {
+  color: var(--section-text-color, #d4c7e6);
   margin: 0;
   white-space: pre-wrap;
 }
