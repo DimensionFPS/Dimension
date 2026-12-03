@@ -397,7 +397,7 @@
     return Number.isInteger(value) && value >= 45 && value <= 180 ? value : 110;
   }
 
-  function borderSettings(border) {
+  function photoFrameSettings(border) {
     return {
       style: ['solid', 'dashed', 'dotted'].includes(border?.style) ? border.style : 'none',
       color: sectionColor(border?.color) || '#c6b5e6',
@@ -405,10 +405,13 @@
     };
   }
 
-  function applyBorder(header, value) {
-    const border = borderSettings(value);
-    header.toggleAttribute('data-profile-border', border.style !== 'none');
-    header.style.setProperty('--profile-border', border.width + 'px ' + border.style + ' ' + border.color);
+  function applyPhotoFrame(header, value) {
+    const frame = photoFrameSettings(value);
+    if (frame.style === 'none') {
+      header.style.removeProperty('--profile-photo-frame');
+    } else {
+      header.style.setProperty('--profile-photo-frame', frame.width + 'px ' + frame.style + ' ' + frame.color);
+    }
   }
 
   function render(container, profile, avatarUrl) {
@@ -423,7 +426,7 @@
 
     const header = document.createElement('div');
     header.className = 'member-profile-header';
-    applyBorder(header, profile.profileBorder);
+    applyPhotoFrame(header, profile.profileBorder);
     if (avatarUrl) header.append(createAvatar(avatarUrl));
     const title = document.createElement('h1');
     title.className = 'member-profile-name';
@@ -496,9 +499,7 @@
     }
     appendCustomLinks(links, profile.customLinks, true);
     if (links.childElementCount) header.append(links);
-    const intro = document.createElement('div');
-    intro.append(header);
-    container.replaceChildren(intro);
+    container.replaceChildren(header);
     watchParticles(container, title);
     if (presence) void window.dimensionDiscordPresence.refresh(presence);
 
@@ -515,5 +516,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, borderSettings, applyBorder, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
+  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
 })();

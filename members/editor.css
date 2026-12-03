@@ -782,30 +782,30 @@ main.member-editor-page:has(#editor:not([hidden])) {
   font-weight: 650;
 }
 
-.editor-border-fields {
+.editor-frame-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
   gap: 12px;
   margin-top: 12px;
 }
 
-#profile-border-options:not([hidden]) {
+#photo-frame-options:not([hidden]) {
   display: contents;
 }
 
-#editor #profile-border-color {
+#editor #photo-frame-color {
   width: 48px;
   padding: 3px;
   cursor: pointer;
 }
 
-#editor #profile-border-width {
+#editor #photo-frame-width {
   min-height: 28px;
   padding: 0;
   accent-color: #b99bee;
 }
 
-#profile-border-width-value {
+#photo-frame-width-value {
   color: var(--muted);
   font-size: .72rem;
 }

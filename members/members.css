@@ -95,12 +95,10 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 #member-profile > .member-profile-stop:first-child{padding-block-start:clamp(44px,12vh,120px)}
 #profile-status:empty{position:absolute;margin:0}
 .member-profile-header{text-align:center}
-.member-profile-header[data-profile-border]{
-  border:var(--profile-border);border-radius:20px;padding:clamp(16px,5vw,32px);
-}
 .member-profile-header.is-waiting-for-avatar:not(:has(.member-avatar-ring))::before{content:"";display:block;height:120px}
 .member-avatar{
-  display:block;width:104px;height:104px;object-fit:cover;margin:0 auto 16px;border:3px solid #eee0ff;border-radius:50%;
+  display:block;width:104px;height:104px;object-fit:cover;margin:0 auto 16px;
+  border:var(--profile-photo-frame,3px solid #eee0ff);border-radius:50%;
   box-shadow:var(--glow-photo, 0 0 30px rgba(168,85,247,.55));
 }
 .member-profile-name{margin:0;color:#f1e2ff;overflow-wrap:anywhere}
