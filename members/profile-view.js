@@ -397,6 +397,20 @@
     return Number.isInteger(value) && value >= 45 && value <= 180 ? value : 110;
   }
 
+  function borderSettings(border) {
+    return {
+      style: ['solid', 'dashed', 'dotted'].includes(border?.style) ? border.style : 'none',
+      color: sectionColor(border?.color) || '#c6b5e6',
+      width: Number.isInteger(border?.width) && border.width >= 1 && border.width <= 8 ? border.width : 2
+    };
+  }
+
+  function applyBorder(header, value) {
+    const border = borderSettings(value);
+    header.toggleAttribute('data-profile-border', border.style !== 'none');
+    header.style.setProperty('--profile-border', border.width + 'px ' + border.style + ' ' + border.color);
+  }
+
   function render(container, profile, avatarUrl) {
     applyGlows(container, profile);
     container.classList.toggle('member-lite-effects', liteEffects);
@@ -409,6 +423,7 @@
 
     const header = document.createElement('div');
     header.className = 'member-profile-header';
+    applyBorder(header, profile.profileBorder);
     if (avatarUrl) header.append(createAvatar(avatarUrl));
     const title = document.createElement('h1');
     title.className = 'member-profile-name';
@@ -481,7 +496,9 @@
     }
     appendCustomLinks(links, profile.customLinks, true);
     if (links.childElementCount) header.append(links);
-    container.replaceChildren(header);
+    const intro = document.createElement('div');
+    intro.append(header);
+    container.replaceChildren(intro);
     watchParticles(container, title);
     if (presence) void window.dimensionDiscordPresence.refresh(presence);
 
@@ -498,5 +515,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
+  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, borderSettings, applyBorder, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
 })();

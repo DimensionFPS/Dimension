@@ -17,6 +17,12 @@
   const typingSpeedValue = document.getElementById('typing-speed-value');
   const glowParts = document.getElementById('glow-parts');
   const profileView = window.dimensionProfile;
+  const borderStyle = document.getElementById('profile-border-style');
+  const borderColor = document.getElementById('profile-border-color');
+  const borderWidth = document.getElementById('profile-border-width');
+  const borderOptions = document.getElementById('profile-border-options');
+  const borderWidthValue = document.getElementById('profile-border-width-value');
+  const borderFields = borderStyle.closest('.editor-border-fields');
   const visualizerStyle = document.getElementById('visualizer-style');
   const visualizerSensitivity = document.getElementById('visualizer-sensitivity');
   const layout = window.dimensionProfileLayout.editor(document.getElementById('profile-layout-settings'));
@@ -110,6 +116,16 @@
   function readGlows() {
     return Object.fromEntries(Array.from(glowInputs, ([key, { color, intensity }]) =>
       [key, { color: color.value, intensity: intensity.valueAsNumber }]));
+  }
+
+  function updateBorderSettings() {
+    borderOptions.hidden = borderStyle.value === 'none';
+    borderWidthValue.value = borderWidth.value + ' px';
+    borderWidth.setAttribute('aria-valuetext', borderWidth.value + ' pixels');
+  }
+
+  function readBorder() {
+    return { style: borderStyle.value, color: borderColor.value, width: borderWidth.valueAsNumber };
   }
 
   function updateTypingSettings() {
@@ -375,6 +391,11 @@
       typingSpeed.value = profileView.typingSpeed(data?.draft.typingSpeed);
       updateTypingSettings();
       loadGlows(data?.draft);
+      const border = profileView.borderSettings(data?.draft?.profileBorder);
+      borderStyle.value = border.style;
+      borderColor.value = border.color;
+      borderWidth.value = border.width;
+      updateBorderSettings();
       loadCursor(data?.draft.cursorSettings);
       layout.load(data?.draft.profileLayout);
       visualizerStyle.value = data?.draft.visualizerStyle || 'bars';
@@ -414,6 +435,7 @@
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
       glows: readGlows(),
+      profileBorder: readBorder(),
       typingSpeed: typingSpeed.valueAsNumber,
       cursorSettings: readCursor(),
       profileLayout: layout.read(),
@@ -532,6 +554,7 @@
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
       glows: readGlows(),
+      profileBorder: readBorder(),
       typingSpeed: typingSpeed.valueAsNumber,
       profileLayout: layout.read(),
       connections: state.connections,
@@ -566,6 +589,10 @@
     } else if (glowParts.contains(event.target)) {
       updateGlowValues();
       profileView.applyGlows(preview, { glows: readGlows() });
+    } else if (borderFields.contains(event.target)) {
+      updateBorderSettings();
+      const header = preview.querySelector('.member-profile-header');
+      if (header) profileView.applyBorder(header, readBorder());
     } else if (event.target !== fileInput) renderPreview();
   });
 

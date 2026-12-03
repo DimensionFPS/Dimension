@@ -782,6 +782,34 @@ main.member-editor-page:has(#editor:not([hidden])) {
   font-weight: 650;
 }
 
+.editor-border-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+#profile-border-options:not([hidden]) {
+  display: contents;
+}
+
+#editor #profile-border-color {
+  width: 48px;
+  padding: 3px;
+  cursor: pointer;
+}
+
+#editor #profile-border-width {
+  min-height: 28px;
+  padding: 0;
+  accent-color: #b99bee;
+}
+
+#profile-border-width-value {
+  color: var(--muted);
+  font-size: .72rem;
+}
+
 .editor-glow-parts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));

@@ -290,6 +290,31 @@
                   </div>
                 </div>
               </details>
+              <details class="editor-layout-settings">
+                <summary>Profile border</summary>
+                <div class="editor-border-fields">
+                  <div>
+                    <label for="profile-border-style">Style</label>
+                    <select id="profile-border-style">
+                      <option value="none">None</option>
+                      <option value="solid">Solid</option>
+                      <option value="dashed">Dashed</option>
+                      <option value="dotted">Dotted</option>
+                    </select>
+                  </div>
+                  <div id="profile-border-options" hidden>
+                    <div>
+                      <label for="profile-border-color">Color</label>
+                      <input id="profile-border-color" type="color" value="#c6b5e6">
+                    </div>
+                    <div>
+                      <label for="profile-border-width">Thickness</label>
+                      <input id="profile-border-width" type="range" min="1" max="8" value="2">
+                      <output id="profile-border-width-value" for="profile-border-width">2 px</output>
+                    </div>
+                  </div>
+                </div>
+              </details>
               <details id="profile-layout-settings" class="editor-layout-settings">
                 <summary>Profile layout</summary>
                 <div class="editor-layout-fields">
