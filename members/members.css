@@ -80,7 +80,7 @@ main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bott
 .member-about p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 
 #remove-track{margin-top:8px}
-.member-music{display:inline-flex;align-items:center;position:relative;margin-top:20px}
+.member-music{display:inline-flex;align-items:center;position:relative;margin-inline-end:auto}
 .member-music button{
   width:44px;height:44px;padding:0;border:1px solid #c6d5fd1c;border-radius:12px;color:#fff;
   background:linear-gradient(145deg,#182238b0,#070c18d9);
@@ -92,6 +92,9 @@ main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bott
   position:absolute;inset-inline-start:100%;margin:0;width:84px;height:40px;accent-color:#c9a2ff;
   opacity:0;visibility:hidden;transform:translateX(-5px);
   transition:opacity .2s ease,transform .2s ease,visibility .2s;
+}
+@media(max-width:375px){
+  .member-music input{inset-block-start:100%;inset-inline-start:0;transform:translateY(-5px)}
 }
 .member-music:focus-within input{visibility:visible;opacity:1;transform:none}
 @media(hover:hover){.member-music:hover input{visibility:visible;opacity:1;transform:none}}

@@ -3,6 +3,7 @@
     const enter = document.getElementById('enter-profile');
     window.dimensionProfile.setEntryColor(enter, entryBackground);
     const status = document.getElementById('profile-status');
+    const nav = document.querySelector('.member-profile-nav');
     const audio = new Audio();
     audio.crossOrigin = 'anonymous';
     audio.preload = 'none';
@@ -12,6 +13,7 @@
 
     const controls = document.createElement('div');
     controls.className = 'member-music';
+    controls.hidden = true;
     const mute = document.createElement('button');
     mute.type = 'button';
     mute.setAttribute('aria-label', 'Mute music');
@@ -25,7 +27,7 @@
     slider.value = '.7';
     slider.setAttribute('aria-label', 'Music volume');
     controls.append(mute, slider);
-    profile.querySelector('.member-profile-header').append(controls);
+    nav.prepend(controls);
 
     let lastVolume = audio.volume;
     mute.addEventListener('click', () => {
@@ -95,7 +97,6 @@
       audio.addEventListener('playing', draw, { once: true });
     }
 
-    const nav = document.querySelector('.member-nav');
     profile.hidden = true;
     nav.inert = true;
     document.body.classList.add('member-entry-active');
@@ -103,6 +104,7 @@
     enter.addEventListener('click', () => {
       enter.disabled = true;
       nav.inert = false;
+      controls.hidden = false;
       document.body.classList.remove('member-entry-active');
       profile.hidden = false;
       window.dimensionProfile.revealEntry(enter, openingAnimation);
