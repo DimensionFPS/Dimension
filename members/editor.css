@@ -1002,3 +1002,8 @@ main.member-editor-page:has(#editor:not([hidden])) {
 
 #editor .editor-button-map button:active {cursor: grabbing}
 #editor .editor-button-map button[aria-pressed="true"] {border-color: var(--purple)}
+
+
+.editor-entry-demo:has(.editor-entry-preview[data-entry-kon]:not([hidden])) .editor-entry-result {
+  visibility: hidden;
+}

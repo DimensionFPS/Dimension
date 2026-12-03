@@ -105,13 +105,14 @@
       profileNav.inert = true;
       document.body.classList.add('member-entry-active');
       enter.hidden = false;
+      if (kon) showBackground();
       enter.addEventListener('click', () => {
         enter.disabled = true;
         view.revealEntry(enter, profile.openingAnimation, () => {
           profileNav.inert = false;
           document.body.classList.remove('member-entry-active');
           container.hidden = false;
-          showBackground();
+          if (!kon) showBackground();
           showCursor();
           if (!openFragment()) container.querySelector('h1').focus({ preventScroll: true });
         });

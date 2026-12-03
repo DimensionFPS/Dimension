@@ -257,7 +257,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 .member-entry-surface[data-entry-kon] {
-  background: #100a1c url("/members/kon/hand.webp") center / cover no-repeat;
+  background: transparent url("/members/kon/hand-cutout.webp") center / contain no-repeat;
   color: #fff;
 }
 
@@ -271,19 +271,19 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   color: #fff;
 }
 
-.member-entry-surface[data-entry-playing] > span {visibility: hidden}
+.member-entry-surface[data-entry-playing] > span,
+.member-entry-active:has(.member-entry[data-entry-kon]) .member-profile-nav {visibility: hidden}
+
+.member-entry-surface[data-entry-kon][data-entry-frame] {background-image: none}
 
 .member-entry-clip {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  opacity: 0;
+  object-fit: contain;
   pointer-events: none;
 }
-
-.member-entry-clip.is-playing {opacity: 1}
 
 .member-entry:disabled {
   opacity: 1;

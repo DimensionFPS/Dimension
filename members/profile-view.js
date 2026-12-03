@@ -59,50 +59,69 @@
     entryPlayback.set(element, controller);
     element.setAttribute('data-entry-playing', '');
     const { signal } = controller;
-    const video = document.createElement('video');
-    video.className = 'member-entry-clip';
-    video.setAttribute('aria-hidden', 'true');
-    video.playsInline = true;
-    video.muted = true;
-    video.preload = 'none';
-    let finished = false;
-    let timeout = setTimeout(finish, 2400);
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 360;
+    canvas.className = 'member-entry-clip';
+    canvas.setAttribute('aria-hidden', 'true');
+    const graphics = canvas.getContext('2d');
+    const atlas = new Image();
+    const frameMs = 1000 / 15;
+    const chompFrame = 7;
+    let frameRequest;
+    let lastFrame = -1;
+    let started;
+    let timeout = setTimeout(finish, 2000);
 
     function finish() {
-      if (finished || signal.aborted) return;
-      finished = true;
-      clearTimeout(timeout);
-      video.pause();
+      if (signal.aborted) return;
+      element.hidden = true;
+      controller.abort();
       onReveal();
-      if (motion.matches) {
-        element.hidden = true;
-        controller.abort();
-      } else {
-        void animateEntryExit(element, [{ opacity: 1 }, { opacity: 0 }], 320).finally(() => controller.abort());
+    }
+
+    function draw(now) {
+      if (signal.aborted) return;
+      started ??= now;
+      const index = Math.min(chompFrame, Math.floor((now - started) / frameMs));
+      // Show the chomp even if a slow frame skips ahead.
+      if (lastFrame === chompFrame) {
+        finish();
+        return;
       }
+      if (index !== lastFrame) {
+        graphics.clearRect(0, 0, canvas.width, canvas.height);
+        graphics.drawImage(atlas, index % 4 * canvas.width, Math.floor(index / 4) * canvas.height,
+          canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+        element.setAttribute('data-entry-frame', '');
+        lastFrame = index;
+      }
+      frameRequest = requestAnimationFrame(draw);
     }
 
     signal.addEventListener('abort', () => {
       clearTimeout(timeout);
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      video.remove();
+      cancelAnimationFrame(frameRequest);
+      canvas.remove();
       element.removeAttribute('data-entry-playing');
+      element.removeAttribute('data-entry-frame');
       entryPlayback.delete(element);
     }, { once: true });
-    video.addEventListener('playing', () => {
-      video.classList.add('is-playing');
+    if (!graphics) {
+      finish();
+      return;
+    }
+
+    atlas.addEventListener('load', () => {
       clearTimeout(timeout);
-      timeout = setTimeout(finish, 6200);
+      timeout = setTimeout(finish, 1000);
+      element.append(canvas);
+      frameRequest = requestAnimationFrame(draw);
     }, { signal, once: true });
-    video.addEventListener('ended', finish, { signal, once: true });
-    video.addEventListener('error', finish, { signal, once: true });
+    atlas.addEventListener('error', finish, { signal, once: true });
     motion.addEventListener('change', () => { if (motion.matches) finish(); }, { signal });
     document.addEventListener('keydown', event => { if (event.key === 'Escape') finish(); }, { signal });
-    element.append(video);
-    video.src = '/members/kon/summon.mp4';
-    void video.play().catch(finish);
+    atlas.src = '/members/kon/chomp-cutout.webp';
   }
 
   function revealEntry(element, preset, onReveal = () => {}) {
