@@ -1,6 +1,8 @@
 (() => {
   const signIn = document.getElementById('sign-in-form');
   const signUp = document.getElementById('invite-form');
+  const convert = document.getElementById('convert-form');
+  const passwordSetup = document.getElementById('start-password-setup');
   const signOut = document.getElementById('sign-out');
   const status = document.getElementById('status');
   const authStatus = document.getElementById('auth-status');
@@ -14,12 +16,15 @@
   }
 
   const client = window.supabase.createClient(config.url, config.publishableKey, {
-    auth: { detectSessionInUrl: false }
+    auth: { flowType: 'pkce', detectSessionInUrl: false }
   });
   const controls = [...welcome.querySelectorAll('button')];
   const usernamePattern = /^[a-z0-9][a-z0-9_-]{2,23}$/;
+  const loginDomain = '@vortex.invalid';
+  let setupToken;
 
   function toggleForm(register) {
+    convert.hidden = true;
     signIn.hidden = register;
     signUp.hidden = !register;
     const form = register ? signUp : signIn;
@@ -32,9 +37,24 @@
 
   document.getElementById('show-sign-up').addEventListener('click', () => toggleForm(true));
   document.getElementById('show-sign-in').addEventListener('click', () => toggleForm(false));
+  passwordSetup.addEventListener('click', async () => {
+    passwordSetup.disabled = true;
+    authStatus.textContent = '';
+    try {
+      const { error } = await client.auth.signInWithOAuth({
+        provider: 'discord', options: { redirectTo: new URL('/members/', location.origin).href }
+      });
+      if (!error) return;
+    } catch {
+      // Keep the same retry message for request and provider errors.
+    }
+    authStatus.textContent = 'Could not verify your existing Discord account. Try again.';
+    passwordSetup.disabled = false;
+  });
 
   async function showSession(session) {
     window.dimensionEditor.close();
+    setupToken = null;
     ownerDashboard.hidden = true;
     welcome.hidden = Boolean(session);
     signOut.hidden = !session;
@@ -43,6 +63,8 @@
 
     signIn.reset();
     signUp.reset();
+    convert.reset();
+    convert.hidden = true;
     signOut.disabled = true;
     try {
       const [{ data: invited, error }, owner] = await Promise.all([
@@ -55,6 +77,16 @@
         return;
       }
       const hasDiscord = session.user?.identities?.some(identity => identity.provider === 'discord');
+      if (hasDiscord && !session.user?.email?.endsWith(loginDomain)) {
+        setupToken = session.access_token;
+        welcome.hidden = false;
+        signIn.hidden = signUp.hidden = true;
+        convert.hidden = false;
+        if (owner) convert.elements.username.value = 'dimension';
+        authStatus.textContent = '';
+        convert.elements.username.focus();
+        return;
+      }
       await window.dimensionEditor.open(client, hasDiscord);
       ownerDashboard.hidden = !owner;
     } catch {
@@ -64,49 +96,62 @@
     }
   }
 
-  function signupError(error) {
-    if (error.code === 'user_already_exists' || error.code === 'email_exists') {
-      return 'That username is already taken.';
-    }
-    if (error.code === 'weak_password') return 'Choose a stronger password and try again.';
-    if (error.status === 403) return 'This invite key is invalid, expired, or already used.';
-    if (error.status === 429) return 'Too many attempts. Wait a moment and try again.';
-    return 'Could not create your account. Try again or ask the invite sender for help.';
+  async function saveCredentials(action, username, password) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (action === 'convert') headers.authorization = 'Bearer ' + setupToken;
+    const response = await fetch('/api/member-credentials', {
+      method: 'POST', headers, body: JSON.stringify({
+        action, username, password,
+        inviteKey: action === 'signup' ? document.getElementById('invite-key').value.trim() : undefined
+      })
+    });
+    const result = await response.json().catch(() => ({}));
+    return result.ready === true && response.ok ? null
+      : result.error || 'Could not save these credentials. Try again.';
   }
 
   async function submit(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const register = form === signUp;
+    const action = form === signUp ? 'signup' : form === convert ? 'convert' : null;
     const username = form.elements.username.value.trim().toLowerCase();
     const password = form.elements.password.value;
     if (!usernamePattern.test(username)) {
-      authStatus.textContent = register
+      authStatus.textContent = action
         ? 'Enter a username in the format shown above.'
         : 'Enter a valid username and password.';
       form.elements.username.focus();
       return;
     }
-    if (register && new TextEncoder().encode(password).length > 72) {
+    if (action && new TextEncoder().encode(password).length > 72) {
       authStatus.textContent = 'This password is too long. Choose a shorter password.';
       form.elements.password.focus();
       return;
     }
 
     controls.forEach(button => { button.disabled = true; });
+    signOut.disabled = true;
     authStatus.textContent = '';
     try {
-      const credentials = { email: username + '@vortex.invalid', password };
-      const result = register
-        ? await client.auth.signUp({
-          ...credentials,
-          options: { data: { vortex_invite_key: document.getElementById('invite-key').value.trim() } }
-        })
-        : await client.auth.signInWithPassword(credentials);
+      if (action) {
+        const message = await saveCredentials(action, username, password);
+        if (message) {
+          authStatus.textContent = message;
+          return;
+        }
+      }
+      const result = await client.auth.signInWithPassword({ email: username + loginDomain, password });
       if (result.error) {
-        authStatus.textContent = register ? signupError(result.error)
-          : result.error.status === 429 ? 'Too many attempts. Wait a moment and try again.'
+        if (action) {
+          form.reset();
+          await showSession(null);
+          toggleForm(false);
+          signIn.elements.username.value = username;
+          authStatus.textContent = 'Credentials saved. Sign in with your new password.';
+        } else {
+          authStatus.textContent = result.error.status === 429 ? 'Too many attempts. Wait a moment and try again.'
             : 'Could not sign in. Check your username and password.';
+        }
         return;
       }
       if (!result.data.session) {
@@ -124,11 +169,13 @@
       authStatus.textContent = 'Could not reach sign-in. Try again.';
     } finally {
       controls.forEach(button => { button.disabled = false; });
+      signOut.disabled = false;
     }
   }
 
   signIn.addEventListener('submit', submit);
   signUp.addEventListener('submit', submit);
+  convert.addEventListener('submit', submit);
 
   signOut.addEventListener('click', async () => {
     signOut.disabled = true;
@@ -147,7 +194,11 @@
 
   async function initialize() {
     try {
-      const { data, error } = await client.auth.getSession();
+      const params = new URLSearchParams(location.search);
+      const code = params.get('code');
+      if (params.has('code') || params.has('error')) history.replaceState(null, '', location.pathname);
+      if (params.has('error')) throw new Error('Account verification did not finish');
+      const { data, error } = code ? await client.auth.exchangeCodeForSession(code) : await client.auth.getSession();
       if (error) throw error;
       await showSession(data.session);
     } catch {

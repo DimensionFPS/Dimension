@@ -32,7 +32,6 @@
         <p id="status" role="status" aria-live="polite"></p>
       </div>
       <div class="member-access-actions">
-        <!-- member-sign-in -->
         <div id="member-welcome">
           <form id="sign-in-form" method="post">
             <h2>Sign in</h2>
@@ -42,6 +41,7 @@
             <input id="sign-in-password" name="password" type="password" required autocomplete="current-password">
             <button class="member-auth-submit" type="submit" disabled>Sign in</button>
             <p>Have an invite key? <button class="member-auth-switch" id="show-sign-up" type="button">Create an account</button></p>
+            <p>Used Discord before? <button class="member-auth-switch" id="start-password-setup" type="button" disabled>Set up a password</button></p>
           </form>
           <form id="invite-form" method="post" hidden>
             <h2>Create an account</h2>
@@ -56,9 +56,18 @@
             <button class="member-auth-submit" type="submit" disabled>Create account</button>
             <p>Already have an account? <button class="member-auth-switch" id="show-sign-in" type="button">Sign in</button></p>
           </form>
+          <form id="convert-form" method="post" hidden>
+            <h2>Set up username and password</h2>
+            <p>Your profile and its links will stay with this account.</p>
+            <label for="convert-username">Username</label>
+            <input id="convert-username" name="username" required minlength="3" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false">
+            <label for="convert-password">Password</label>
+            <input id="convert-password" name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="convert-password-help">
+            <small id="convert-password-help">Use at least 12 characters.</small>
+            <button class="member-auth-submit" type="submit" disabled>Save credentials</button>
+          </form>
           <p id="auth-status" role="status"></p>
         </div>
-        <!-- /member-sign-in -->
         <button id="sign-out" type="button" hidden>Sign out</button>
       </div>
     </section>

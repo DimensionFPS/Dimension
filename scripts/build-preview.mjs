@@ -7,10 +7,6 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'dist');
 const url = process.env.SUPABASE_URL?.trim();
 const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
-// The live branch keeps its existing login until Auth and account migration are ready.
-const keepDiscordLogin = process.env.CF_PAGES_BRANCH === 'feature/member-profiles-preview'
-  && process.env.VORTEX_PASSWORD_ACCOUNTS !== 'true';
-const memberSignIn = keepDiscordLogin ? 'discord-sign-in.js' : 'sign-in.js';
 
 if (Boolean(url) !== Boolean(publishableKey)) {
   throw new Error('Set both SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY, or leave both unset.');
@@ -62,18 +58,13 @@ try {
   const configScript = 'window.dimensionMembersConfig = ' + JSON.stringify(config) + ';';
   const versionedAssets = new Map();
   const pageAssets = {
-    'index.html': ['members.css', 'editor.css', 'welcome.css', 'profile-view.js', 'social-editor.js', 'sections-editor.js', 'editor.js', memberSignIn],
+    'index.html': ['members.css', 'editor.css', 'welcome.css', 'profile-view.js', 'social-editor.js', 'sections-editor.js', 'editor.js', 'sign-in.js'],
     'admin/index.html': ['members.css', 'admin.css', 'profile-view.js', 'sections-editor.js', 'admin.js'],
     'profile.html': ['members.css', 'social-icons.js', 'profile-view.js', 'music-player.js', 'public-profile.js']
   };
   for (const [page, assets] of Object.entries(pageAssets)) {
     const path = join(members, page);
     let html = await readFile(path, 'utf8');
-    if (page === 'index.html' && keepDiscordLogin) {
-      html = html.replace('/members/sign-in.js', '/members/discord-sign-in.js')
-        .replace(/<!-- member-sign-in -->[\s\S]*?<!-- \/member-sign-in -->/, () =>
-          '<div id="member-welcome">\n          <h2>Sign in</h2>\n          <button id="discord-sign-in" class="member-auth-submit" type="button" disabled>Sign in with Discord</button>\n        </div>');
-    }
     if (page === 'profile.html') {
       const preconnect = url ? '<link rel="preconnect" href="' + url + '" crossorigin>\n  ' : '';
       html = html.replace('<script defer src="/members/config.js"></script>', () =>

@@ -4,14 +4,10 @@ The `/members/` page uses invite-key registration and username/password sign-in.
 
 ## Preview setup
 
-1. Use a Supabase project separate from production. Apply the migrations in `supabase/migrations/` through `member_owner_dashboard` in order.
-2. In Supabase Auth, enable Email and allow new users to sign up. Turn off **Confirm email** and set the minimum password length to 12. Vortex maps each username to an internal `@vortex.invalid` address. No email inbox is involved.
-3. Disable Discord and other sign-in providers, phone and anonymous signups, and manual identity linking. Keep `public.dimension_before_user_created` configured as the **Before User Created** Auth Hook. The hook checks the key, and a trigger consumes it in the same database transaction that creates the user.
-4. Set the Cloudflare Pages preview build variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Build with `node scripts/build-preview.mjs` and output directory `dist`. Keep production on its current deployment.
-
-The live `feature/member-profiles-preview` branch uses Discord login until the password rollout is ready. After applying the live migrations, configuring Auth, and setting up existing members' password access, set `VORTEX_PASSWORD_ACCOUNTS=true` in the Cloudflare Pages Production environment and redeploy.
-
-At password cutover, enable invite-key signup in the project's SQL Editor.
+1. Use a Supabase project separate from production. Apply the migrations in `supabase/migrations/` through `password_sign_in_cutover` in order.
+2. In Supabase Auth, enable Email, set the minimum password length to 12, and keep `public.dimension_before_user_created` configured as the **Before User Created** hook. Vortex maps usernames to internal `@vortex.invalid` addresses. The Pages function confirms the internal address once the invite key is validated.
+3. Set the Cloudflare Pages build variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, and the runtime secret `SUPABASE_SERVER_KEY`. Build with `node scripts/build-preview.mjs` and output directory `dist`. The server key is used only in the Pages function.
+4. Enable invite-key signup in the project's SQL Editor after the account endpoint has deployed.
 
 ```sql
 update dimension_private.member_auth_settings set password_signup_enabled = true where singleton;
@@ -43,19 +39,9 @@ Send the returned key privately. It can be used once and expires after seven day
 
 ## Set up password login for an existing member
 
-Keep the existing Supabase user ID so the member retains their profile, uploads, and connections. For each existing invited Discord member, use Supabase Auth Admin's `updateUserById` from a trusted server or local admin script with the preview project's server key. Set these fields on the **existing** user ID.
+Existing members choose **Set up a password** on `/members/` and verify the Discord account they used before. They can then choose a username and password. A member with an existing Discord session goes directly to the setup form. The existing Supabase user ID, profile, uploads, verified links, and owner role are preserved. The owner can use `dimension` as their sign-in username.
 
-```js
-await admin.auth.admin.updateUserById(existingUserId, {
-  email: chosenUsername.toLowerCase() + '@vortex.invalid',
-  email_confirm: true,
-  password: newPassword
-});
-```
-
-Choose a unique username of 3–24 letters, numbers, hyphens, or underscores, starting with a letter or number. Use a strong unique password and share access privately. Check the returned error before sharing the credentials. The existing Discord invite record still controls membership for that user, even after the Discord provider is disabled. The owner's Auth Admin credentials stay outside browser code.
-
-Vortex does not collect recovery email addresses. Users who lose their password need an owner-assisted password reset using the same Auth Admin API after confirming their identity.
+Keep the Discord provider enabled while existing members still need to verify their accounts. After they switch, remove the setup link and disable the provider. Lost passwords require an owner-assisted reset through the [Supabase Auth Admin API](https://supabase.com/docs/reference/javascript/auth-admin-updateuserbyid) after confirming the member's identity.
 
 ## Preview checks
 
