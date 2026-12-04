@@ -340,6 +340,10 @@
     return ['sparkles', 'dots', 'hearts', 'embers'].includes(style) ? style : 'none';
   }
 
+  function emberColor(value) {
+    return sectionColor(value) || '#ff3d77';
+  }
+
   function renderNameParticles(style) {
     const layer = document.createElement('span');
     layer.className = 'member-name-particles';
@@ -416,6 +420,7 @@
 
   function render(container, profile, avatarUrl) {
     applyGlows(container, profile);
+    container.style.setProperty('--ember-color', emberColor(profile.emberColor));
     container.classList.toggle('member-lite-effects', liteEffects);
     const tint = profile.sectionIconColor;
     if (typeof tint === 'string' && /^#[0-9a-f]{6}$/i.test(tint)) {
@@ -515,5 +520,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
+  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, emberColor, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
 })();

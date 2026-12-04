@@ -27,6 +27,7 @@
   const view = window.dimensionProfile;
   const settings = window.dimensionOwnerSettings;
   const preview = document.getElementById('owner-preview-profile');
+  const showEffects = window.dimensionProfileEffects.player(document.getElementById('owner-preview-effects'));
   const entry = document.getElementById('owner-preview-entry');
   const configureCursor = window.dimensionCursor.player(preview);
   const media = window.dimensionOwnerMedia.setup(client, renderPreview);
@@ -211,6 +212,7 @@
   function renderPreview() {
     if (!selected) return;
     const controls = settings.read();
+    showEffects(controls.backgroundEffect);
     view.render(preview, {
       ...selected.data, ...sections.read(), ...controls,
       name: editForm.elements.displayName.value.trim() || 'Display name',

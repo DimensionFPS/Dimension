@@ -68,6 +68,10 @@
       const show = background.player(document.getElementById('public-background'));
       show(background.url(profile.background, username), background.format(profile.background));
     }
+    if (window.dimensionProfileEffects.normalize(profile.backgroundEffect) !== 'none') {
+      const showEffects = window.dimensionProfileEffects.player(document.getElementById('public-effects'));
+      showEffects(profile.backgroundEffect);
+    }
     window.dimensionProfile.render(container, profile);
     document.title = profile.name + ' | Dimension';
     const kon = profile.openingAnimation === 'kon';

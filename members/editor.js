@@ -12,6 +12,12 @@
   const displayName = document.getElementById('display-name');
   const nameEffect = document.getElementById('name-effect');
   const nameParticles = document.getElementById('name-particles');
+  const emberColor = document.getElementById('ember-color');
+  const emberSettings = document.getElementById('ember-settings');
+  const backgroundEffect = document.getElementById('background-effect');
+  const effects = window.dimensionProfileEffects;
+  const showEffects = effects.player(document.getElementById('preview-effects'));
+  for (const [value, label] of effects.options) backgroundEffect.add(new Option(label, value));
   const typingSettings = document.getElementById('typing-settings');
   const typingSpeed = document.getElementById('typing-speed');
   const typingSpeedValue = document.getElementById('typing-speed-value');
@@ -339,6 +345,7 @@
 
   function close() {
     void setPreviewTrack(null);
+    showEffects('none');
     clearBackgroundSelection(state);
     clearSavedBackground();
     state = null;
@@ -390,6 +397,10 @@
       nameEffect.value = data?.draft.nameEffect || 'none';
       if (!nameEffect.value) nameEffect.value = 'none';
       nameParticles.value = window.dimensionProfile.nameParticleStyle(data?.draft);
+      emberColor.value = profileView.emberColor(data?.draft.emberColor);
+      emberSettings.hidden = nameParticles.value !== 'embers';
+      backgroundEffect.value = effects.normalize(data?.draft.backgroundEffect);
+      showEffects(backgroundEffect.value);
       typingSpeed.value = profileView.typingSpeed(data?.draft.typingSpeed);
       updateTypingSettings();
       loadGlows(data?.draft);
@@ -437,6 +448,8 @@
       entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
+      emberColor: emberColor.value,
+      backgroundEffect: backgroundEffect.value,
       glows: readGlows(),
       profileBorder: readFrame(),
       typingSpeed: typingSpeed.valueAsNumber,
@@ -558,6 +571,7 @@
       name: displayName.value.trim() || 'Your display name',
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
+      emberColor: emberColor.value,
       glows: readGlows(),
       profileBorder: readFrame(),
       typingSpeed: typingSpeed.valueAsNumber,
@@ -586,6 +600,15 @@
   }
 
   form.addEventListener('input', event => {
+    if (event.target === nameParticles) emberSettings.hidden = nameParticles.value !== 'embers';
+    if (event.target === emberColor) {
+      preview.style.setProperty('--ember-color', emberColor.value);
+      return;
+    }
+    if (event.target === backgroundEffect) {
+      showEffects(backgroundEffect.value);
+      return;
+    }
     if ([audioVisualizer, visualizerStyle, visualizerSensitivity, visualizerColor].includes(event.target)) {
       refreshPreviewRing();
       if (!previewAudio.paused) previewVisualizer.resume();

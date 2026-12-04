@@ -68,9 +68,12 @@
 
   const appearance = document.getElementById('owner-appearance-settings');
   const effect = select(appearance, ['nameEffect'], 'Display name effect', [['none', 'None'], ['rainbow', 'Rainbow'], ['typing', 'Typewriter']]);
-  select(appearance, ['nameParticles'], 'Name particles', [
+  const nameParticles = select(appearance, ['nameParticles'], 'Name particles', [
     ['none', 'None'], ['sparkles', 'Sparkles'], ['embers', 'Embers'], ['dots', 'Dots'], ['hearts', 'Hearts']
   ]);
+  const emberColor = color(appearance, ['emberColor'], 'Ember color', '#ff3d77');
+  select(document.getElementById('owner-background-effects-settings'), ['backgroundEffect'],
+    'Background effect', window.dimensionProfileEffects.options);
   const typing = range(appearance, ['typingSpeed'], 'Typing speed', 45, 180, 110, ' ms');
   const frame = select(appearance, ['profileBorder', 'style'], 'Picture frame style', [
     ['none', 'Default'], ['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']
@@ -81,9 +84,11 @@
 
   function updateAppearance() {
     typing.parentElement.hidden = effect.value !== 'typing';
+    emberColor.parentElement.hidden = nameParticles.value !== 'embers';
     frameColor.parentElement.hidden = frameWidth.parentElement.hidden = frame.value === 'none';
   }
   effect.addEventListener('input', updateAppearance);
+  nameParticles.addEventListener('input', updateAppearance);
   frame.addEventListener('input', updateAppearance);
 
   const glows = document.getElementById('owner-glow-settings');

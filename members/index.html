@@ -16,6 +16,7 @@
   <script defer src="/members/profile-background.js"></script>
   <script defer src="/members/profile-layout.js"></script>
   <script defer src="/members/profile-view.js"></script>
+  <script defer src="/members/profile-effects.js"></script>
   <script defer src="/members/badges.js"></script>
   <script defer src="/members/social-editor.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
@@ -157,6 +158,8 @@
                   <small id="background-help">PNG or GIF up to 12 MB, or MP4 up to 50 MB. Video plays silently.</small>
                   <button id="remove-background" type="button" hidden>Remove background</button>
                 </div>
+                <label for="background-effect">Background effect</label>
+                <select id="background-effect"></select>
               </div>
             </div>
           </fieldset>
@@ -248,6 +251,17 @@
                   <option value="dots">Dots</option>
                   <option value="hearts">Hearts</option>
                 </select>
+              </div>
+              <div id="ember-settings" hidden>
+                <label for="ember-color">Ember color</label>
+                <div class="editor-color-row"><input id="ember-color" type="color" value="#ff3d77" list="ember-palette"></div>
+                <datalist id="ember-palette">
+                  <option value="#ff3d77" label="Rose"></option>
+                  <option value="#ff9248" label="Amber"></option>
+                  <option value="#70f3b2" label="Mint"></option>
+                  <option value="#49caff" label="Ice blue"></option>
+                  <option value="#b792ff" label="Violet"></option>
+                </datalist>
               </div>
               <div id="typing-settings" class="editor-typing-settings" hidden>
                 <label for="typing-speed">Typing speed</label>
@@ -405,6 +419,7 @@
             </h3>
             <div class="editor-preview-content">
               <div class="member-background" id="preview-background" aria-hidden="true" hidden></div>
+              <div id="preview-effects" class="member-background-effects" aria-hidden="true" hidden></div>
               <article id="profile-preview" class="member-profile" aria-label="Profile preview"></article>
               <button class="member-background-toggle" id="preview-background-toggle" type="button" hidden>Pause background</button>
             </div>

@@ -14,6 +14,7 @@
   <script defer src="/members/profile-layout.js"></script>
   <script defer src="/members/profile-background.js"></script>
   <script defer src="/members/profile-view.js"></script>
+  <script defer src="/members/profile-effects.js"></script>
   <script defer src="/members/badges.js"></script>
   <script defer src="/members/sections-editor.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
@@ -104,6 +105,7 @@
                   <small>PNG or GIF up to 12 MB, or MP4 up to 50 MB</small>
                   <p role="status"></p>
                   <button type="button">Remove background</button>
+                  <div id="owner-background-effects-settings"></div>
                 </div>
               </div>
             </details>
@@ -190,6 +192,7 @@
             </div>
             <div class="owner-preview-surface">
               <div id="owner-preview-background" class="member-background" aria-hidden="true" hidden></div>
+              <div id="owner-preview-effects" class="member-background-effects" aria-hidden="true" hidden></div>
               <article id="owner-preview-profile"></article>
               <div id="owner-preview-entry" class="member-entry-surface" aria-hidden="true" hidden><span>click to enter…</span></div>
             </div>
