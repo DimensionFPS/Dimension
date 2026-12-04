@@ -170,10 +170,12 @@ main.member-editor-page{max-width:690px}
 #remove-avatar{margin-top:8px}
 #profile-preview{margin-top:25px;padding:24px;border:1px solid #3b2b53;border-radius:18px}
 main.member-page{max-width:660px;margin:clamp(34px,10vh,100px) auto;padding-bottom:72px}
+main.member-page:has(.member-anilist){max-width:1100px}
 main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 #member-profile > .member-profile-stop{
   min-height:calc(100dvh - var(--member-nav-height,0px));margin:0;padding-block:clamp(30px,9vh,100px);
 }
+#member-profile > .member-profile-stop:not(.member-anilist){max-width:612px;margin-inline:auto}
 #member-profile > .member-profile-header.member-profile-stop{
   align-content:center;padding-block:clamp(24px,6vh,64px);
 }
@@ -723,7 +725,13 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   border: 1px solid #d9c5ff32;
   border-radius: 16px;
   background: #140e21e8;
+  background: color-mix(in srgb, var(--anilist-panel-color, #140e21) var(--anilist-panel-opacity, 91%), transparent);
+  color: var(--anilist-panel-ink, #f6f0ff);
+  -webkit-backdrop-filter: var(--anilist-panel-filter, none);
+  backdrop-filter: var(--anilist-panel-filter, none);
 }
+
+.member-anilist-panel button {color:#f6f0ff}
 
 .member-anilist > h2 {
   margin: 0 0 12px;
@@ -743,9 +751,9 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   overflow-wrap: anywhere;
 }
 
-.member-anilist-summary span,
+.member-anilist-summary a,
 .member-anilist-status {
-  color: #d4c7e6;
+  color: inherit;
 }
 
 .member-anilist-controls {
@@ -765,7 +773,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   border: 1px solid #635276;
   border-radius: 7px;
   background: #120d1c;
-  color: inherit;
+  color: #f6f0ff;
   font: inherit;
 }
 
@@ -832,6 +840,29 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   accent-color: #cbb5ff;
 }
 
-.member-anilist-settings > div {
+.member-anilist-settings > div:not(.member-anilist-appearance) {
   max-width: 22rem;
+}
+
+.member-anilist-appearance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: 10px;
+}
+
+#editor .member-anilist-appearance input[type="color"],
+.owner-card .member-anilist-appearance input[type="color"] {
+  display: block;
+  width: 45px;
+  padding: 3px;
+}
+
+.member-anilist-appearance input[type="range"] {
+  display: block;
+  width: 100%;
+}
+
+.member-anilist-appearance output {
+  margin-inline-start: 4px;
+  font-variant-numeric: tabular-nums;
 }

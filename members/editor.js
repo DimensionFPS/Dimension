@@ -400,7 +400,7 @@
       nameEffect.value = data?.draft.nameEffect || 'none';
       if (!nameEffect.value) nameEffect.value = 'none';
       nameParticles.value = window.dimensionProfile.nameParticleStyle(data?.draft);
-      anilist.load(data?.draft.anilist);
+      anilist.load(data?.draft);
       emberColor.value = profileView.emberColor(data?.draft.emberColor);
       emberSettings.hidden = nameParticles.value !== 'embers';
       backgroundEffect.value = effects.normalize(data?.draft.backgroundEffect);
@@ -452,7 +452,7 @@
       entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
-      anilist: anilist.read(),
+      ...anilist.read(),
       emberColor: emberColor.value,
       backgroundEffect: backgroundEffect.value,
       glows: readGlows(),
@@ -576,7 +576,7 @@
       name: displayName.value.trim() || 'Your display name',
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
-      anilist: anilist.read(),
+      ...anilist.read(),
       emberColor: emberColor.value,
       glows: readGlows(),
       profileBorder: readFrame(),
@@ -606,6 +606,10 @@
   }
 
   form.addEventListener('input', event => {
+    if (event.target.closest('.member-anilist-appearance')) {
+      window.dimensionAniList.applyAppearance(preview.querySelector('.member-anilist'), anilist.read().anilistAppearance);
+      return;
+    }
     if (event.target.name === 'anilistUsername') {
       clearTimeout(anilistPreview);
       anilistPreview = setTimeout(renderPreview, 400);

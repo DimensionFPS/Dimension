@@ -315,6 +315,10 @@
 
   editForm.addEventListener('input', event => {
     dirty = true;
+    if (event.target.closest('.member-anilist-appearance')) {
+      window.dimensionAniList.applyAppearance(preview.querySelector('.member-anilist'), settings.read().anilistAppearance);
+      return;
+    }
     if (event.target.name === 'anilistUsername') {
       clearTimeout(anilistPreview);
       anilistPreview = setTimeout(renderPreview, 400);

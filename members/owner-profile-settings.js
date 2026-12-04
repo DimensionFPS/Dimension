@@ -139,7 +139,7 @@
   });
 
   function read() {
-    const result = { profileLayout: layout.read(), anilist: anilist.read(), ...layout.readColors() };
+    const result = { profileLayout: layout.read(), ...anilist.read(), ...layout.readColors() };
     for (const { input, key } of fields) {
       let target = result;
       for (const part of key.slice(0, -1)) target = target[part] ||= {};
@@ -176,7 +176,7 @@
     updateVisualControls();
     updateAppearance();
     layout.load(data);
-    anilist.load(data.anilist);
+    anilist.load(data);
     markSaved();
   }
 

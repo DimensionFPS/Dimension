@@ -25,23 +25,66 @@
     return { enabled: value?.enabled === true, username };
   }
 
+  function appearance(value) {
+    return {
+      color: typeof value?.color === 'string' && /^#[0-9a-f]{6}$/i.test(value.color) ? value.color : '#140e21',
+      opacity: Number.isInteger(value?.opacity) && value.opacity >= 0 && value.opacity <= 100 ? value.opacity : 91,
+      blur: Number.isInteger(value?.blur) && value.blur >= 0 && value.blur <= 24 ? value.blur : 0
+    };
+  }
+
+  function applyAppearance(section, value) {
+    if (!section) return;
+    const { color, opacity, blur } = appearance(value);
+    const [red, green, blue] = color.slice(1).match(/../g).map(hex => {
+      const srgb = parseInt(hex, 16) / 255;
+      return srgb <= .04045 ? srgb / 12.92 : ((srgb + .055) / 1.055) ** 2.4;
+    });
+    const light = opacity >= 65 && red * .2126 + green * .7152 + blue * .0722 >= .3;
+    section.style.setProperty('--anilist-panel-color', color);
+    section.style.setProperty('--anilist-panel-opacity', opacity + '%');
+    section.style.setProperty('--anilist-panel-filter', blur ? 'blur(' + blur + 'px)' : 'none');
+    section.style.setProperty('--anilist-panel-ink', light ? '#160f20' : '#f6f0ff');
+  }
+
   function editor(form) {
     const enabled = form.querySelector('#show-anilist');
     const username = form.querySelector('#anilist-username');
+    const panel = form.querySelector('.member-anilist-appearance');
+    const color = form.querySelector('#anilist-color');
+    const opacity = form.querySelector('#anilist-opacity');
+    const blur = form.querySelector('#anilist-blur');
+    function updateReadout(input, unit) {
+      const value = input.value + unit;
+      input.labels[0].querySelector('output').value = value;
+      input.setAttribute('aria-valuetext', value);
+    }
     function update() {
       username.required = enabled.checked;
       username.disabled = !enabled.checked;
+      panel.hidden = !enabled.checked;
     }
     enabled.addEventListener('input', update);
+    opacity.addEventListener('input', () => updateReadout(opacity, '%'));
+    blur.addEventListener('input', () => updateReadout(blur, ' px'));
     return {
-      load(value) {
-        const saved = settings(value);
+      load(profile) {
+        const saved = settings(profile?.anilist);
+        const style = appearance(profile?.anilistAppearance);
         enabled.checked = saved.enabled;
         username.value = saved.username;
+        color.value = style.color;
+        opacity.value = style.opacity;
+        blur.value = style.blur;
+        updateReadout(opacity, '%');
+        updateReadout(blur, ' px');
         update();
       },
       read() {
-        return { enabled: enabled.checked, username: username.value.trim() };
+        return {
+          anilist: { enabled: enabled.checked, username: username.value.trim() },
+          anilistAppearance: { color: color.value, opacity: opacity.valueAsNumber, blur: blur.valueAsNumber }
+        };
       }
     };
   }
@@ -243,5 +286,5 @@
     return section;
   }
 
-  window.dimensionAniList = { settings, editor, render };
+  window.dimensionAniList = { settings, editor, render, applyAppearance };
 })();
