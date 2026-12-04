@@ -461,7 +461,6 @@
     const badges = window.dimensionBadges.render(profile);
     const badgesAbove = profile.profileLayout?.badges === 'above';
     if (badgesAbove && badges) {
-      badges.classList.add('member-badges-above');
       title.before(badges);
     } else if (badges) {
       title.after(badges);

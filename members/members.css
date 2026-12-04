@@ -97,10 +97,17 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 #member-profile > .member-profile-stop{
   min-height:calc(100dvh - var(--member-nav-height,0px));margin:0;padding-block:clamp(30px,9vh,100px);
 }
-#member-profile > .member-profile-stop:first-child{padding-block-start:clamp(44px,12vh,120px)}
+#member-profile > .member-profile-header.member-profile-stop{
+  align-content:center;padding-block:clamp(24px,6vh,64px);
+}
 #profile-status:empty{position:absolute;margin:0}
-.member-profile-header{text-align:center}
-.member-profile-header.is-waiting-for-avatar:not(:has(.member-avatar-ring))::before{content:"";display:block;height:120px}
+.member-profile-header{
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:12px;text-align:center;
+}
+.member-profile-header > :is(.member-avatar,.member-avatar-ring,.member-badges,.member-discord-status,.member-social-links){
+  margin:0;
+}
+.member-profile-header.is-waiting-for-avatar:not(:has(.member-avatar-ring))::before{content:"";height:104px}
 .member-avatar{
   display:block;width:104px;height:104px;object-fit:cover;margin:0 auto 16px;
   border:var(--profile-photo-frame,3px solid #eee0ff);border-radius:50%;
@@ -108,17 +115,17 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 .member-profile-name{margin:0;color:#f1e2ff;overflow-wrap:anywhere}
 .member-discord-status:not([hidden]){
-  display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0;
+  display:flex;align-items:center;justify-content:center;gap:6px;
   color:#ded7e6;font-size:.8rem;
 }
 .member-discord-status::before{
-  content:"";width:8px;height:8px;border-radius:50%;background:var(--status-color,#80848e);
+  content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--status-color,#80848e);
 }
 .member-discord-status[data-presence="online"]{--status-color:#3ba55c}
 .member-discord-status[data-presence="idle"]{--status-color:#faa61a}
 .member-discord-status[data-presence="dnd"]{--status-color:#ed4245}
-.member-badges{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin:12px 0 0;padding:0;list-style:none}
-.member-badges-above{margin:0 0 12px}
+.member-badges{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:3px;width:100%;padding:0;list-style:none}
+.member-badges li{display:grid;place-items:center}
 .member-badge{
   --badge-color:#ddd0f1;
   display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;
@@ -504,7 +511,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-links img.loaded {
   opacity: 1;
 }
-.member-social-links{gap:3px}
+.member-social-links{gap:3px;width:100%}
 .member-social-links a{width:38px;height:40px;border-color:transparent;border-radius:9px;background:transparent}
 .member-social-links a:is(:hover,:focus-visible){
   border-color:transparent;background:color-mix(in srgb,var(--icon-tint) 20%,transparent);box-shadow:none;
