@@ -508,9 +508,11 @@
     if (enabled && username) {
       const item = document.createElement('li');
       const anchor = document.createElement('a');
-      anchor.href = '#anilist';
-      anchor.title = 'Anime list';
-      anchor.setAttribute('aria-label', 'Open anime list');
+      anchor.href = 'https://anilist.co/user/' + encodeURIComponent(username) + '/';
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.title = 'AniList profile';
+      anchor.setAttribute('aria-label', 'Open AniList profile for @' + username);
       anchor.append(window.dimensionSocialIcons.linkIcon('anilist.co'));
       item.append(anchor);
       links.append(item);
