@@ -293,9 +293,24 @@
     return [{ title: 'About me', body: profile.bio, kind: 'about', links: [] }, ...sections];
   }
 
-  function sectionPhotoPosition(element, { x, y }) {
+  const sectionPhotoPlacements = [
+    ['inside', 'Inside panel'], ['above', 'Above panel'], ['below', 'Below panel'],
+    ['left', 'Left of panel'], ['right', 'Right of panel']
+  ];
+  const sectionPhotoSizes = { min: 15, max: 90, default: 55 };
+
+  function sectionPhotoLayout(value) {
+    const { min, max } = sectionPhotoSizes;
+    const size = Number.isInteger(value?.size) && value.size >= min && value.size <= max
+      ? value.size : sectionPhotoSizes.default;
+    const placement = sectionPhotoPlacements.some(([key]) => key === value?.placement) ? value.placement : 'inside';
+    return { size, placement };
+  }
+
+  function sectionPhotoPosition(element, { x, y, size }) {
     element.style.setProperty('--photo-x', x + '%');
     element.style.setProperty('--photo-y', y + '%');
+    element.style.setProperty('--photo-size', size + '%');
   }
 
   function renderSection(section, loadSectionPhoto) {
@@ -317,6 +332,8 @@
     content.append(heading);
 
     const photo = section.photo;
+    const { size, placement } = sectionPhotoLayout(photo);
+    let outsidePhoto;
     if (typeof photo?.path === 'string' && photo.path && loadSectionPhoto && [photo.x, photo.y].every(value => Number.isInteger(value) && value >= 0 && value <= 100)) {
       const stage = document.createElement('div');
       stage.className = 'member-section-photo-stage';
@@ -324,9 +341,10 @@
       image.className = 'member-section-photo-placement';
       image.alt = typeof photo.alt === 'string' ? photo.alt : '';
       image.decoding = 'async';
-      sectionPhotoPosition(image, photo);
+      sectionPhotoPosition(image, { ...photo, size });
       stage.append(image);
-      panel.append(stage);
+      if (placement === 'inside') panel.append(stage);
+      else outsidePhoto = stage;
       function load() {
         void Promise.resolve(loadSectionPhoto(photo.path)).then(url => {
           if (!url) { stage.remove(); return; }
@@ -354,8 +372,20 @@
     links.className = 'member-links member-section-links';
     appendCustomLinks(links, section.links);
     if (links.childElementCount) panel.append(links);
-    if (!panel.childElementCount) return null;
-    content.append(panel);
+    if (outsidePhoto) {
+      const frame = document.createElement('div');
+      frame.className = 'member-section-photo-layout';
+      content.dataset.photoPlacement = placement;
+      frame.append(outsidePhoto);
+      if (panel.childElementCount) {
+        if (placement === 'right' || placement === 'below') frame.prepend(panel);
+        else frame.append(panel);
+      }
+      content.append(frame);
+    } else {
+      if (!panel.childElementCount) return null;
+      content.append(panel);
+    }
     return content;
   }
 
@@ -578,5 +608,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionPhotoPosition, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, emberColor, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
+  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionPhotoPosition, sectionPhotoLayout, sectionPhotoPlacements, sectionPhotoSizes, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, emberColor, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
 })();

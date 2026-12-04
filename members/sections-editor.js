@@ -130,7 +130,10 @@
     summary.textContent = 'Photo and placement';
     const fields = document.createElement('div');
     fields.className = 'profile-section-photo-fields';
-    const photo = { path: saved?.path || '', x: saved?.x ?? 50, y: saved?.y ?? 50 };
+    const view = window.dimensionProfile;
+    const photo = {
+      path: saved?.path || '', x: saved?.x ?? 50, y: saved?.y ?? 50, ...view.sectionPhotoLayout(saved)
+    };
     photos.set(row, photo);
     const fileField = document.createElement('label');
     const file = document.createElement('input');
@@ -147,8 +150,23 @@
     const alt = altField.querySelector('input');
     alt.required = false;
     photo.alt = alt;
+    const placementField = document.createElement('label');
+    const placement = document.createElement('select');
+    for (const [value, label] of view.sectionPhotoPlacements) placement.add(new Option(label, value));
+    placement.value = photo.placement;
+    placementField.append('Placement', placement);
+
+    const sizeField = document.createElement('label');
+    const sizeReadout = document.createElement('span');
+    sizeReadout.className = 'section-setting-value';
+    sizeReadout.setAttribute('aria-hidden', 'true');
+    const size = document.createElement('input');
+    size.type = 'range';
+    size.min = view.sectionPhotoSizes.min;
+    size.max = view.sectionPhotoSizes.max;
+    size.value = photo.size;
+    sizeField.append('Photo size ', sizeReadout, size);
     const instructions = document.createElement('p');
-    instructions.textContent = 'Drag the photo, tap a position, or use the arrow keys.';
     const map = document.createElement('div');
     map.className = 'member-section-photo-stage section-photo-map';
     const tile = document.createElement('button');
@@ -162,9 +180,26 @@
     map.append(tile);
 
     function paint() {
-      window.dimensionProfile.sectionPhotoPosition(tile, photo);
+      view.sectionPhotoPosition(tile, photo);
+      sizeReadout.textContent = photo.size + '%';
+      size.setAttribute('aria-valuetext', sizeReadout.textContent);
       tile.setAttribute('aria-label', 'Place section photo, horizontal ' + photo.x + '%, vertical ' + photo.y + '%');
     }
+
+    function updatePlacement() {
+      const area = photo.placement === 'inside' ? 'inside the panel' : placement.selectedOptions[0].textContent.toLowerCase();
+      instructions.textContent = 'Drag the photo ' + area + ', tap a position, or use the arrow keys.';
+    }
+
+    placement.addEventListener('input', () => {
+      photo.placement = placement.value;
+      updatePlacement();
+    });
+    size.addEventListener('input', () => {
+      photo.size = size.valueAsNumber;
+      paint();
+    });
+    updatePlacement();
 
     function updateImage() {
       const path = photo.url || photo.path;
@@ -235,14 +270,17 @@
     });
     const remove = button('Remove photo', () => {
       if (photo.url) URL.revokeObjectURL(photo.url);
-      Object.assign(photo, { url: null, file: null, path: '', x: 50, y: 50 });
+      Object.assign(photo, { url: null, file: null, path: '', x: 50, y: 50 }, view.sectionPhotoLayout());
+      placement.value = photo.placement;
+      size.value = photo.size;
+      updatePlacement();
       alt.value = '';
       file.focus();
       feedback.textContent = 'Photo removed.';
       updateImage();
       notify();
     });
-    positioning.append(altField, instructions, map, remove);
+    positioning.append(altField, placementField, sizeField, instructions, map, remove);
     fields.append(fileField, feedback, positioning);
     settings.append(summary, fields);
     updateImage();
@@ -455,14 +493,14 @@
   function read() {
     return {
       sections: Array.from(list.children, row => {
-        const { file, url, path, x, y, alt } = photos.get(row);
+        const { file, url, path, x, y, alt, size, placement } = photos.get(row);
         const source = file ? url : path;
         return {
           title: row.querySelector('[name="section-title"]').value.trim(),
           body: row.querySelector('[name="section-body"]').value.trim(),
           links: readLinks(sectionLinks.get(row)?.rows),
           appearance: readAppearance(row),
-          ...(source && { photo: { path: source, x, y, alt: alt.value.trim() } }),
+          ...(source && { photo: { path: source, x, y, alt: alt.value.trim(), size, placement } }),
           ...(row.dataset.sectionKind && { kind: row.dataset.sectionKind })
         };
       }),

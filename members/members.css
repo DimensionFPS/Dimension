@@ -627,7 +627,8 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-profile-section[data-font="serif"]{font-family:Georgia,"Times New Roman",serif}
 .member-profile-section[data-font="mono"]{font-family:ui-monospace,"Courier New",monospace}
 
-.member-profile-section > :is(h2,.member-section-panel) {
+.member-profile-section > :is(h2,.member-section-panel),
+.member-section-photo-layout > .member-section-panel {
   inline-size: clamp(min(13rem, 100%), var(--section-width, 100%), 100%);
   margin-inline: auto;
 }
@@ -885,13 +886,41 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   overflow: hidden;
 }
 
+.member-profile-section[data-photo-placement] {
+  container-type: inline-size;
+}
+
+.member-section-photo-layout {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+}
+
+.member-section-photo-layout > * {
+  min-width: 0;
+}
+
+@container (min-width: 32rem) {
+  [data-photo-placement="left"] > .member-section-photo-layout:has(> .member-section-panel) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--section-width, 100%), 65%));
+  }
+
+  [data-photo-placement="right"] > .member-section-photo-layout:has(> .member-section-panel) {
+    grid-template-columns: minmax(0, min(var(--section-width, 100%), 65%)) minmax(0, 1fr);
+  }
+
+  :is([data-photo-placement="left"], [data-photo-placement="right"]) > .member-section-photo-layout > .member-section-panel {
+    inline-size: 100%;
+  }
+}
+
 .member-section-photo-placement {
   position: absolute;
   left: var(--photo-x, 50%);
   top: var(--photo-y, 50%);
   transform: translate(calc(-1 * var(--photo-x, 50%)), calc(-1 * var(--photo-y, 50%)));
-  width: 55%;
-  height: 65%;
+  width: var(--photo-size, 55%);
+  height: min(95%, calc(var(--photo-size, 55%) * 65 / 55));
   object-fit: contain;
   object-position: var(--photo-x, 50%) var(--photo-y, 50%);
 }
