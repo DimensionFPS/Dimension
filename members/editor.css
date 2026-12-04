@@ -1032,8 +1032,13 @@ main.member-editor-page:has(#editor:not([hidden])) {
 #editor .editor-button-map button[aria-pressed="true"] {border-color: var(--purple)}
 
 #editor .editor-button-map [data-position="sections"] {
-  background: var(--member-nav-background, #120d1c);
-  color: var(--member-nav-ink, #e0caff);
+  background: var(--member-control-background, #120d1c);
+  color: var(--member-control-ink, #e0caff);
+}
+
+#editor .editor-button-map [data-position="volume"] {
+  background: var(--member-control-background, #152035);
+  color: var(--member-control-ink, #fff);
 }
 
 .editor-entry-demo:has(.editor-entry-preview[data-entry-kon]:not([hidden])) .editor-entry-result {

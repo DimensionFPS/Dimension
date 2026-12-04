@@ -342,11 +342,16 @@ main.owner-wrap {
 }
 
 .owner-card .editor-button-map [data-position="sections"] {
-  background: var(--member-nav-background, #120d1c);
-  color: var(--member-nav-ink, #e0caff);
+  background: var(--member-control-background, #120d1c);
+  color: var(--member-control-ink, #e0caff);
 }
 
-.owner-navigation-color {
+.owner-card .editor-button-map [data-position="volume"] {
+  background: var(--member-control-background, #152035);
+  color: var(--member-control-ink, #fff);
+}
+
+.owner-control-colors {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

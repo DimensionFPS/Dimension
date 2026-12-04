@@ -1,27 +1,38 @@
 (() => {
   const controls = ['volume', 'invite', 'sections'];
   const defaults = { volume: { x: 0, y: 0 }, invite: { x: 100, y: 0 }, sections: { x: 50, y: 35 } };
-  const defaultNavigationColor = '#120d1c';
   const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 
-  function navigationColor(value) {
-    return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : defaultNavigationColor;
+  function hexColor(value) {
+    return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
   }
 
-  function paintNavigation(element, value) {
-    const color = navigationColor(value);
-    if (color === defaultNavigationColor) {
-      for (const key of ['background', 'ink', 'shade']) element.style.removeProperty('--member-nav-' + key);
-      return;
-    }
+  function contrastingInk(color) {
     const [red, green, blue] = [1, 3, 5].map(index => {
       const channel = parseInt(color.slice(index, index + 2), 16) / 255;
       return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
     });
-    const light = red * .2126 + green * .7152 + blue * .0722 >= .179;
-    element.style.setProperty('--member-nav-background', color);
-    element.style.setProperty('--member-nav-ink', light ? '#000' : '#fff');
-    element.style.setProperty('--member-nav-shade', light ? '#fff' : '#000');
+    return red * .2126 + green * .7152 + blue * .0722 >= .179 ? '#000000' : '#ffffff';
+  }
+
+  const colorControls = {
+    sections: { id: 'navigation', background: 'navigationColor', ink: 'navigationTextColor', defaultBackground: '#120d1c' },
+    volume: { id: 'audio-button', background: 'audioButtonColor', ink: 'audioButtonTextColor', defaultBackground: '#152035' }
+  };
+
+  function paintColors(element, config, values) {
+    const color = hexColor(values[config.background]);
+    const background = color === config.defaultBackground ? null : color;
+    const automatic = background && contrastingInk(background);
+    const ink = hexColor(values[config.ink]);
+    for (const [key, value] of Object.entries({
+      background,
+      ink: ink || automatic,
+      shade: background && contrastingInk(ink || automatic)
+    })) {
+      if (value) element.style.setProperty('--member-control-' + key, value);
+      else element.style.removeProperty('--member-control-' + key);
+    }
   }
 
   function position(value) {
@@ -74,15 +85,17 @@
     return x;
   }
 
-  function applyPublic(nav, value, color) {
-    const config = settings(value);
+  function applyPublic(nav, profile) {
+    const config = settings(profile.profileLayout);
     const items = {
       invite: nav.querySelector('.member-profile-invite'),
       volume: nav.querySelector('.member-music'),
       sections: nav.querySelector('.member-section-nav')
     };
     items.invite.hidden = !config.showInvite;
-    paintNavigation(items.sections, color);
+    for (const [key, colorConfig] of Object.entries(colorControls)) {
+      if (items[key]) paintColors(items[key], colorConfig, profile);
+    }
     const moved = controls.filter(key => config[key] && items[key] && (key !== 'invite' || config.showInvite) && (key !== 'sections' || config.showSections));
     if (!moved.length) return;
     for (const key of moved) items[key].classList.add('member-positioned-control');
@@ -110,19 +123,51 @@
     const map = panel.querySelector('.editor-button-map');
     const invite = panel.querySelector('#show-profile-invite');
     const sections = panel.querySelector('#show-profile-sections');
-    const color = panel.querySelector('#navigation-color');
-    const resetColor = panel.querySelector('#reset-navigation-color');
     const badges = panel.querySelector('#badge-position');
     const items = Object.fromEntries(controls.map(key => [key, map.querySelector('[data-position="' + key + '"]')]));
     let positions = settings();
     let selected = 'volume';
     let drag;
 
-    function updateColor() {
-      paintNavigation(items.sections, color.value);
-      color.disabled = !sections.checked;
-      resetColor.disabled = color.disabled || color.value === defaultNavigationColor;
-    }
+    const colors = Object.entries(colorControls).map(([key, config]) => {
+      const background = panel.querySelector('#' + config.id + '-color');
+      const ink = panel.querySelector('#' + config.id + '-text-color');
+      const automatic = panel.querySelector('#' + config.id + '-text-auto');
+      const reset = panel.querySelector('#reset-' + config.id + '-color');
+
+      function read() {
+        return { [config.background]: background.value, [config.ink]: automatic.checked ? null : ink.value };
+      }
+
+      function update() {
+        paintColors(items[key], config, read());
+        background.disabled = automatic.disabled = key === 'sections' && !sections.checked;
+        ink.disabled = automatic.disabled || automatic.checked;
+        if (automatic.checked) {
+          ink.value = background.value === config.defaultBackground ? ink.defaultValue : contrastingInk(background.value);
+        }
+        reset.disabled = background.disabled || background.value === config.defaultBackground;
+      }
+
+      for (const field of [background, ink, automatic]) field.addEventListener('input', update);
+      reset.addEventListener('click', () => {
+        background.value = config.defaultBackground;
+        background.dispatchEvent(new Event('input', { bubbles: true }));
+        background.focus();
+      });
+      if (key === 'sections') sections.addEventListener('input', update);
+
+      return {
+        read,
+        load(value) {
+          background.value = hexColor(value?.[config.background]) || config.defaultBackground;
+          const savedInk = hexColor(value?.[config.ink]);
+          automatic.checked = !savedInk;
+          ink.value = savedInk || ink.defaultValue;
+          update();
+        }
+      };
+    });
 
     function paint() {
       items.invite.hidden = !invite.checked;
@@ -192,28 +237,20 @@
     });
     invite.addEventListener('input', paint);
     sections.addEventListener('input', paint);
-    sections.addEventListener('input', updateColor);
-    color.addEventListener('input', updateColor);
-    resetColor.addEventListener('click', () => {
-      color.value = defaultNavigationColor;
-      color.dispatchEvent(new Event('input', { bubbles: true }));
-      color.focus();
-    });
     new ResizeObserver(paint).observe(map);
 
     return {
-      load(value, savedColor) {
-        positions = settings(value);
+      load(profile) {
+        positions = settings(profile?.profileLayout);
         invite.checked = positions.showInvite;
         sections.checked = positions.showSections;
         badges.value = positions.badges;
-        color.value = navigationColor(savedColor);
         selected = 'volume';
         drag = null;
         paint();
-        updateColor();
+        for (const control of colors) control.load(profile);
       },
-      readNavigationColor: () => color.value,
+      readColors: () => Object.assign({}, ...colors.map(control => control.read())),
       read() {
         return { ...positions, badges: badges.value, showInvite: invite.checked, showSections: sections.checked };
       }

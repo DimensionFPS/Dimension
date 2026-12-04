@@ -399,7 +399,7 @@
       frameWidth.value = frame.width;
       updateFrameSettings();
       loadCursor(data?.draft.cursorSettings);
-      layout.load(data?.draft.profileLayout, data?.draft.navigationColor);
+      layout.load(data?.draft);
       visualizerStyle.value = data?.draft.visualizerStyle || 'bars';
       if (!visualizerStyle.value) visualizerStyle.value = 'bars';
       visualizerSensitivity.value = data?.draft.visualizerSensitivity || 'balanced';
@@ -442,7 +442,7 @@
       typingSpeed: typingSpeed.valueAsNumber,
       cursorSettings: readCursor(),
       profileLayout: layout.read(),
-      navigationColor: layout.readNavigationColor(),
+      ...layout.readColors(),
       visualizerStyle: visualizerStyle.value,
       visualizerSensitivity: visualizerSensitivity.value,
       visualizerColor: visualizerColor.value,
