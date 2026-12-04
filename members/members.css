@@ -717,3 +717,121 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   margin-top: 5px;
   cursor: pointer;
 }
+
+.member-anilist-panel {
+  padding: clamp(12px, 3vw, 22px);
+  border: 1px solid #d9c5ff32;
+  border-radius: 16px;
+  background: #140e21e8;
+}
+
+.member-anilist > h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+}
+
+.member-anilist-summary,
+.member-anilist-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.member-anilist-summary {
+  justify-content: space-between;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.member-anilist-summary span,
+.member-anilist-status {
+  color: #d4c7e6;
+}
+
+.member-anilist-controls {
+  margin-top: 14px;
+}
+
+.member-anilist-controls label {
+  flex: 1 1 110px;
+  min-width: 0;
+  font-size: .75rem;
+}
+
+.member-anilist-controls :is(input,select) {
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid #635276;
+  border-radius: 7px;
+  background: #120d1c;
+  color: inherit;
+  font: inherit;
+}
+
+.member-anilist-status:empty {display:none}
+
+.member-anilist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,120px),1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.member-anilist-grid article {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #e6d6ff26;
+  border-radius: 10px;
+  background: #221a30;
+}
+
+.member-anilist-cover {
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #38294a;
+}
+
+.member-anilist-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.member-anilist-grid h3,
+.member-anilist-grid p {
+  margin: 6px 0 0;
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+}
+
+.member-anilist-grid p {color:#d4c7e6}
+.member-anilist-note {white-space:pre-wrap}
+
+.member-anilist-settings {
+  display: grid;
+  gap: 10px;
+  margin-block: 12px;
+}
+
+#editor label.member-anilist-toggle,
+.owner-card label.member-anilist-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#editor .member-anilist-toggle input,
+.owner-card .member-anilist-toggle input {
+  flex: none;
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+  accent-color: #cbb5ff;
+}
+
+.member-anilist-settings > div {
+  max-width: 22rem;
+}

@@ -502,6 +502,18 @@
       links.append(item);
     }
     appendCustomLinks(links, profile.customLinks, true);
+    const { enabled, username } = window.dimensionAniList.settings(profile.anilist);
+    const previousList = container.querySelector(':scope > .member-anilist');
+    if (enabled && username) {
+      const item = document.createElement('li');
+      const anchor = document.createElement('a');
+      anchor.href = '#anilist';
+      anchor.title = 'Anime list';
+      anchor.setAttribute('aria-label', 'Open anime list');
+      anchor.append(window.dimensionSocialIcons.linkIcon('anilist.co'));
+      item.append(anchor);
+      links.append(item);
+    }
     if (links.childElementCount) header.append(links);
     container.replaceChildren(header);
     watchParticles(container, title);
@@ -510,6 +522,9 @@
     for (const section of profileSections(profile)) {
       const content = renderSection(section);
       if (content) container.append(content);
+    }
+    if (enabled && username) {
+      container.append(previousList?.dataset.anilistUsername === username ? previousList : window.dimensionAniList.render(username));
     }
     container.hidden = false;
   }

@@ -38,6 +38,7 @@
   let profileRequest = 0;
   let badgeRequest = 0;
   let entryPreset;
+  let anilistPreview;
 
   async function rpc(name, data) {
     const result = await client.rpc(name, data);
@@ -184,6 +185,7 @@
       }
 
       selected = { params, version: data.version, data };
+      clearTimeout(anilistPreview);
       editForm.elements.displayName.value = data.name || '';
       sections.load(view.profileSections(data), data.customLinks);
       settings.load(data);
@@ -313,6 +315,11 @@
 
   editForm.addEventListener('input', event => {
     dirty = true;
+    if (event.target.name === 'anilistUsername') {
+      clearTimeout(anilistPreview);
+      anilistPreview = setTimeout(renderPreview, 400);
+      return;
+    }
     if (event.target.name?.startsWith('visualizer') || event.target.name === 'audioVisualizer') {
       media.updateVisualizer(settings.read());
     } else if (event.target.type !== 'file') renderPreview();

@@ -368,7 +368,7 @@ main.owner-wrap {
   border-radius: 12px;
 }
 
-.owner-preview h3 {
+.owner-preview > h3 {
   margin: 14px 14px 0;
   font-size: .95rem;
 }

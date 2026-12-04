@@ -15,6 +15,7 @@
   <script defer src="/members/profile-cursor.js"></script>
   <script defer src="/members/profile-background.js"></script>
   <script defer src="/members/profile-layout.js"></script>
+  <script defer src="/members/anilist.js"></script>
   <script defer src="/members/profile-view.js"></script>
   <script defer src="/members/profile-effects.js"></script>
   <script defer src="/members/badges.js"></script>
@@ -392,6 +393,13 @@
               <div class="editor-color-row editor-link-tint">
                 <label for="section-icon-color">Icon background color</label>
                 <input id="section-icon-color" type="color" value="#c6b5e6">
+              </div>
+              <div class="member-anilist-settings">
+                <label class="member-anilist-toggle"><input id="show-anilist" type="checkbox"> Show my anime list</label>
+                <div>
+                  <label for="anilist-username">AniList username</label>
+                  <input id="anilist-username" name="anilistUsername" maxlength="40" pattern="[A-Za-z0-9_\-]{2,40}" autocapitalize="none" spellcheck="false" disabled>
+                </div>
               </div>
               <div class="editor-link-settings">
                 <section aria-labelledby="verified-socials-title">

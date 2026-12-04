@@ -5,6 +5,7 @@
   const cursorStatus = document.getElementById('owner-cursor-status');
   const removeCursor = document.getElementById('owner-remove-cursor');
   const layout = window.dimensionProfileLayout.editor(document.getElementById('profile-layout-settings'));
+  const anilist = window.dimensionAniList.editor(document.getElementById('edit-profile'));
   const fields = [];
   let initial;
   let cursorImage;
@@ -138,7 +139,7 @@
   });
 
   function read() {
-    const result = { profileLayout: layout.read(), ...layout.readColors() };
+    const result = { profileLayout: layout.read(), anilist: anilist.read(), ...layout.readColors() };
     for (const { input, key } of fields) {
       let target = result;
       for (const part of key.slice(0, -1)) target = target[part] ||= {};
@@ -175,6 +176,7 @@
     updateVisualControls();
     updateAppearance();
     layout.load(data);
+    anilist.load(data.anilist);
     markSaved();
   }
 

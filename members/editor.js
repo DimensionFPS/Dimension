@@ -12,6 +12,7 @@
   const displayName = document.getElementById('display-name');
   const nameEffect = document.getElementById('name-effect');
   const nameParticles = document.getElementById('name-particles');
+  const anilist = window.dimensionAniList.editor(form);
   const emberColor = document.getElementById('ember-color');
   const emberSettings = document.getElementById('ember-settings');
   const backgroundEffect = document.getElementById('background-effect');
@@ -75,6 +76,7 @@
   let previewUrl = null;
   let savedPhotoUrl = null;
   let photoRequest = 0;
+  let anilistPreview;
 
   function glowControl(label, input) {
     const wrapper = document.createElement('label');
@@ -344,6 +346,7 @@
   });
 
   function close() {
+    clearTimeout(anilistPreview);
     void setPreviewTrack(null);
     showEffects('none');
     clearBackgroundSelection(state);
@@ -397,6 +400,7 @@
       nameEffect.value = data?.draft.nameEffect || 'none';
       if (!nameEffect.value) nameEffect.value = 'none';
       nameParticles.value = window.dimensionProfile.nameParticleStyle(data?.draft);
+      anilist.load(data?.draft.anilist);
       emberColor.value = profileView.emberColor(data?.draft.emberColor);
       emberSettings.hidden = nameParticles.value !== 'embers';
       backgroundEffect.value = effects.normalize(data?.draft.backgroundEffect);
@@ -448,6 +452,7 @@
       entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
+      anilist: anilist.read(),
       emberColor: emberColor.value,
       backgroundEffect: backgroundEffect.value,
       glows: readGlows(),
@@ -571,6 +576,7 @@
       name: displayName.value.trim() || 'Your display name',
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
+      anilist: anilist.read(),
       emberColor: emberColor.value,
       glows: readGlows(),
       profileBorder: readFrame(),
@@ -600,6 +606,11 @@
   }
 
   form.addEventListener('input', event => {
+    if (event.target.name === 'anilistUsername') {
+      clearTimeout(anilistPreview);
+      anilistPreview = setTimeout(renderPreview, 400);
+      return;
+    }
     if (event.target === nameParticles) emberSettings.hidden = nameParticles.value !== 'embers';
     if (event.target === emberColor) {
       preview.style.setProperty('--ember-color', emberColor.value);

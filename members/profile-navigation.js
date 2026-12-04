@@ -6,8 +6,8 @@
     let sectionNumber = 0;
     const stops = Array.from(profile.children).map((section, index) => {
       const heading = section.querySelector(':scope > :is(h1, h2)');
-      const isAbout = section.dataset.sectionKind === 'about';
-      const id = index === 0 ? 'profile' : isAbout ? 'about' : 'section-' + (++sectionNumber);
+      const kind = section.dataset.sectionKind;
+      const id = index === 0 ? 'profile' : ['about', 'anilist'].includes(kind) ? kind : 'section-' + (++sectionNumber);
       section.id = id;
       section.classList.add('member-profile-stop');
       heading.tabIndex = -1;
