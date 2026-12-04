@@ -526,6 +526,7 @@
     if (enabled && username) {
       const list = previousList?.dataset.anilistUsername === username ? previousList : window.dimensionAniList.render(username);
       window.dimensionAniList.applyAppearance(list, profile.anilistAppearance);
+      window.dimensionAniList.applyNote(list, profile.anilistNote);
       container.append(list);
     }
     container.hidden = false;

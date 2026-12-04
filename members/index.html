@@ -400,6 +400,11 @@
                   <label for="anilist-username">AniList username</label>
                   <input id="anilist-username" name="anilistUsername" maxlength="40" pattern="[A-Za-z0-9_\-]{2,40}" autocapitalize="none" spellcheck="false" disabled>
                 </div>
+                <div id="anilist-note-field" hidden>
+                  <label for="anilist-note">AniList note (optional)</label>
+                  <textarea id="anilist-note" maxlength="500" rows="3" aria-describedby="anilist-note-help"></textarea>
+                  <small id="anilist-note-help">Up to 500 characters. Shown above your public anime list.</small>
+                </div>
                 <div class="member-anilist-appearance" hidden>
                   <label for="anilist-color">AniList panel color
                     <input id="anilist-color" type="color" value="#140e21">

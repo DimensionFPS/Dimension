@@ -756,6 +756,16 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   color: inherit;
 }
 
+.member-anilist-intro {
+  margin: 14px 0 0;
+  padding: 8px 12px;
+  border-inline-start: 2px solid currentColor;
+  color: inherit;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .member-anilist-controls {
   margin-top: 14px;
 }

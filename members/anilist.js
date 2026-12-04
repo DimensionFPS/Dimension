@@ -47,9 +47,18 @@
     section.style.setProperty('--anilist-panel-ink', light ? '#160f20' : '#f6f0ff');
   }
 
+  function applyNote(section, value) {
+    if (!section) return;
+    const note = section.querySelector('.member-anilist-intro');
+    note.textContent = typeof value === 'string' ? value.trim() : '';
+    note.hidden = !note.textContent;
+  }
+
   function editor(form) {
     const enabled = form.querySelector('#show-anilist');
     const username = form.querySelector('#anilist-username');
+    const noteField = form.querySelector('#anilist-note-field');
+    const note = form.querySelector('#anilist-note');
     const panel = form.querySelector('.member-anilist-appearance');
     const color = form.querySelector('#anilist-color');
     const opacity = form.querySelector('#anilist-opacity');
@@ -62,6 +71,7 @@
     function update() {
       username.required = enabled.checked;
       username.disabled = !enabled.checked;
+      noteField.hidden = !enabled.checked;
       panel.hidden = !enabled.checked;
     }
     enabled.addEventListener('input', update);
@@ -73,6 +83,7 @@
         const style = appearance(profile?.anilistAppearance);
         enabled.checked = saved.enabled;
         username.value = saved.username;
+        note.value = profile?.anilistNote || '';
         color.value = style.color;
         opacity.value = style.opacity;
         blur.value = style.blur;
@@ -83,6 +94,7 @@
       read() {
         return {
           anilist: { enabled: enabled.checked, username: username.value.trim() },
+          anilistNote: note.value.trim(),
           anilistAppearance: { color: color.value, opacity: opacity.valueAsNumber, blur: blur.valueAsNumber }
         };
       }
@@ -181,6 +193,7 @@
       <h2>AniList</h2>
       <div class="member-anilist-panel">
         <div class="member-anilist-summary"><span></span></div>
+        <p class="member-anilist-intro" hidden></p>
         <div class="member-anilist-controls" hidden>
           <label>Status <select aria-label="Anime status"></select></label>
           <label>Search <input type="search" placeholder="Search titles" aria-label="Search anime" autocomplete="off"></label>
@@ -286,5 +299,5 @@
     return section;
   }
 
-  window.dimensionAniList = { settings, editor, render, applyAppearance };
+  window.dimensionAniList = { settings, editor, render, applyAppearance, applyNote };
 })();

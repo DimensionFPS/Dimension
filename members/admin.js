@@ -315,6 +315,10 @@
 
   editForm.addEventListener('input', event => {
     dirty = true;
+    if (event.target.id === 'anilist-note') {
+      window.dimensionAniList.applyNote(preview.querySelector('.member-anilist'), event.target.value);
+      return;
+    }
     if (event.target.closest('.member-anilist-appearance')) {
       window.dimensionAniList.applyAppearance(preview.querySelector('.member-anilist'), settings.read().anilistAppearance);
       return;
