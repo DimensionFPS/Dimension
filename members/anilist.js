@@ -14,6 +14,7 @@
     MediaListCollection(userName: $username, type: ANIME, forceSingleCompletedList: true, chunk: $chunk, perChunk: 500) {
       hasNextChunk
       lists {
+        name isCustomList
         entries {
           private status score(format: POINT_10_DECIMAL) progress updatedAt notes
           media { id episodes title { english romaji native } coverImage { large } }
@@ -28,7 +29,11 @@
   }
 
   function visibleStatus(value) {
-    return statusLabels.has(value) ? value : 'ALL';
+    return value === 'CUSTOM' || statusLabels.has(value) ? value : 'ALL';
+  }
+
+  function customListName(value) {
+    return typeof value === 'string' ? value.trim() : '';
   }
 
   function titleColors(value) {
@@ -80,6 +85,8 @@
     const username = form.querySelector('#anilist-username');
     const statusField = form.querySelector('#anilist-status-field');
     const status = form.querySelector('#anilist-visible-status');
+    const customField = form.querySelector('#anilist-custom-list-field');
+    const customList = form.querySelector('#anilist-custom-list');
     const noteField = form.querySelector('#anilist-note-field');
     const note = form.querySelector('#anilist-note');
     const panel = form.querySelector('.member-anilist-appearance');
@@ -88,7 +95,10 @@
     const blur = form.querySelector('#anilist-blur');
     const cardBackground = form.querySelector('#anilist-title-background');
     const titleText = form.querySelector('#anilist-title-color');
-    status.replaceChildren(...statuses.map(([key, label]) => new Option(key === 'ALL' ? 'All anime' : label, key)));
+    status.replaceChildren(
+      ...statuses.map(([key, label]) => new Option(key === 'ALL' ? 'All anime' : label, key)),
+      new Option('Custom list', 'CUSTOM')
+    );
     function updateReadout(input, unit) {
       const value = input.value + unit;
       input.labels[0].querySelector('output').value = value;
@@ -98,10 +108,15 @@
       username.required = enabled.checked;
       username.disabled = !enabled.checked;
       statusField.hidden = !enabled.checked;
+      const showCustom = enabled.checked && status.value === 'CUSTOM';
+      customField.hidden = !showCustom;
+      customList.disabled = !showCustom;
+      customList.required = showCustom;
       noteField.hidden = !enabled.checked;
       panel.hidden = !enabled.checked;
     }
     enabled.addEventListener('input', update);
+    status.addEventListener('input', update);
     opacity.addEventListener('input', () => updateReadout(opacity, '%'));
     blur.addEventListener('input', () => updateReadout(blur, ' px'));
     return {
@@ -111,6 +126,7 @@
         const colors = titleColors(profile?.anilistTitleColors);
         enabled.checked = saved.enabled;
         status.value = visibleStatus(profile?.anilistStatus);
+        customList.value = customListName(profile?.anilistCustomList);
         cardBackground.value = colors.background;
         titleText.value = colors.text;
         username.value = saved.username;
@@ -123,10 +139,12 @@
         update();
       },
       read() {
+        const listName = status.value === 'CUSTOM' ? customListName(customList.value) : '';
         return {
           anilist: { enabled: enabled.checked, username: username.value.trim() },
           anilistNote: note.value.trim(),
-          anilistStatus: status.value,
+          anilistStatus: !enabled.checked && status.value === 'CUSTOM' && !listName ? 'ALL' : status.value,
+          anilistCustomList: listName,
           anilistTitleColors: { background: cardBackground.value, text: titleText.value },
           anilistAppearance: { color: color.value, opacity: opacity.valueAsNumber, blur: blur.valueAsNumber }
         };
@@ -136,6 +154,7 @@
 
   async function fetchList(username) {
     const entries = new Map();
+    const customLists = new Map();
     const profile = window.dimensionPublicProfileData?.username;
     let useSiteRoute = false;
     let more = true;
@@ -164,15 +183,19 @@
       const collection = result.data?.MediaListCollection;
       if (!collection || result.errors?.length) throw new Error('This AniList profile is unavailable or private.');
       for (const list of collection.lists || []) {
+        const name = list.isCustomList === true ? customListName(list.name) : '';
+        if (name && !customLists.has(name)) customLists.set(name, new Map());
+        const members = customLists.get(name);
         for (const entry of list.entries || []) {
           if (entry?.private !== true && Number.isSafeInteger(entry?.media?.id) && entry.media.id > 0) {
             entries.set(entry.media.id, entry);
+            members?.set(entry.media.id, entry);
           }
         }
       }
       more = collection.hasNextChunk;
     }
-    return { entries: [...entries.values()], more };
+    return { entries: [...entries.values()], customLists, more };
   }
 
   function load(username) {
@@ -228,13 +251,14 @@
     return item;
   }
 
-  function render(username, status) {
+  function render(username, status, customList) {
     const section = document.createElement('section');
     section.id = 'anilist';
     section.className = 'member-anilist';
     section.dataset.sectionKind = 'anilist';
     section.dataset.anilistUsername = username;
     section.dataset.anilistStatus = status;
+    section.dataset.anilistCustomList = customList;
     section.innerHTML = `
       <h2>AniList</h2>
       <div class="member-anilist-panel">
@@ -260,6 +284,7 @@
     const controls = section.querySelector('.member-anilist-controls');
     const [filter, search, sort] = controls.querySelectorAll('input, select');
     const restricted = status !== 'ALL';
+    const custom = status === 'CUSTOM';
     filter.closest('label').hidden = restricted;
     const note = section.querySelector('.member-anilist-status');
     const grid = section.querySelector('.member-anilist-grid');
@@ -292,7 +317,8 @@
       available.sort(compare[sort.value]);
       grid.replaceChildren();
       appendNext();
-      const emptyMessage = restricted ? 'No public anime entries in this status yet.' : 'No public anime entries yet.';
+      const emptyMessage = custom ? 'No public anime entries in this list yet.'
+        : restricted ? 'No public anime entries in this status yet.' : 'No public anime entries yet.';
       note.textContent = available.length ? '' : entries.length ? 'No titles match these filters.' : emptyMessage;
     }
 
@@ -307,10 +333,23 @@
 
     async function showList() {
       retry.hidden = true;
+      if (custom && !customList) {
+        note.textContent = 'Enter the name of a custom AniList list.';
+        return;
+      }
       note.textContent = 'Loading anime list…';
       try {
         const result = await load(username);
-        entries = restricted ? result.entries.filter(entry => group(entry.status) === status) : result.entries;
+        if (custom) {
+          const list = result.customLists.get(customList);
+          if (!list) {
+            note.textContent = 'Could not find a public AniList list named “' + customList + '”.';
+            return;
+          }
+          entries = [...list.values()];
+        } else {
+          entries = restricted ? result.entries.filter(entry => group(entry.status) === status) : result.entries;
+        }
         const counts = { ALL: entries.length };
         let episodes = 0;
         let totalScore = 0;
@@ -324,7 +363,7 @@
           }
         }
         summary.querySelector('span').textContent = [
-          restricted ? statusLabels.get(status) : null,
+          restricted ? (custom ? customList : statusLabels.get(status)) : null,
           entries.length + (result.more ? '+' : '') + ' anime',
           restricted ? null : (counts.COMPLETED || 0) + ' completed',
           restricted ? null : (counts.CURRENT || 0) + ' watching',
@@ -355,5 +394,5 @@
     return section;
   }
 
-  window.dimensionAniList = { settings, editor, render, visibleStatus, applyAppearance, applyNote };
+  window.dimensionAniList = { settings, editor, render, visibleStatus, customListName, applyAppearance, applyNote };
 })();

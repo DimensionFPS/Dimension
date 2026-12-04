@@ -188,6 +188,11 @@
                   <label for="anilist-visible-status">Anime to show</label>
                   <select id="anilist-visible-status"></select>
                 </div>
+                <div id="anilist-custom-list-field" hidden>
+                  <label for="anilist-custom-list">Custom list name</label>
+                  <input id="anilist-custom-list" name="anilistCustomList" maxlength="100" pattern=".*\S.*" aria-describedby="anilist-custom-list-help" disabled>
+                  <small id="anilist-custom-list-help">Enter the exact list name from AniList, including capitalization.</small>
+                </div>
                 <div id="anilist-note-field" hidden>
                   <label for="anilist-note">AniList note (optional)</label>
                   <textarea id="anilist-note" maxlength="500" rows="3" aria-describedby="anilist-note-help"></textarea>

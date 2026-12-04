@@ -526,8 +526,10 @@
     }
     if (enabled && username) {
       const status = anilist.visibleStatus(profile.anilistStatus);
-      const sameList = previousList?.dataset.anilistUsername === username && previousList.dataset.anilistStatus === status;
-      const list = sameList ? previousList : anilist.render(username, status);
+      const customList = status === 'CUSTOM' ? anilist.customListName(profile.anilistCustomList) : '';
+      const sameList = previousList?.dataset.anilistUsername === username
+        && previousList.dataset.anilistStatus === status && previousList.dataset.anilistCustomList === customList;
+      const list = sameList ? previousList : anilist.render(username, status, customList);
       anilist.applyAppearance(list, profile.anilistAppearance, profile.anilistTitleColors);
       anilist.applyNote(list, profile.anilistNote);
       container.append(list);

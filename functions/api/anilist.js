@@ -4,6 +4,7 @@ const query = `query ($username: String!, $chunk: Int!) {
   MediaListCollection(userName: $username, type: ANIME, forceSingleCompletedList: true, chunk: $chunk, perChunk: 500) {
     hasNextChunk
     lists {
+      name isCustomList
       entries {
         private status score(format: POINT_10_DECIMAL) progress updatedAt notes
         media { id episodes title { english romaji native } coverImage { large } }
@@ -38,7 +39,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
     }
 
     // Key the short-lived cache by the published account and check opt-in before reading it.
-    url.search = new URLSearchParams({ profile: member, account: username.toLowerCase(), chunk }).toString();
+    url.search = new URLSearchParams({ profile: member, account: username.toLowerCase(), chunk, format: 'groups' }).toString();
     const cache = caches.default;
     const cached = await cache.match(url.href);
     if (cached) return cached;
@@ -60,6 +61,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
       MediaListCollection: {
         hasNextChunk: collection.hasNextChunk === true,
         lists: (collection.lists || []).map(list => ({
+          name: list.name,
+          isCustomList: list.isCustomList,
           entries: (list.entries || []).filter(entry => entry?.private !== true)
         }))
       }

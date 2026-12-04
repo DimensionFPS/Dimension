@@ -616,7 +616,7 @@
       window.dimensionAniList.applyAppearance(preview.querySelector('.member-anilist'), anilistAppearance, anilistTitleColors);
       return;
     }
-    if (event.target.name === 'anilistUsername') {
+    if (['anilistUsername', 'anilistCustomList'].includes(event.target.name)) {
       clearTimeout(anilistPreview);
       anilistPreview = setTimeout(renderPreview, 400);
       return;
