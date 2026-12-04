@@ -69,6 +69,9 @@ try {
       const preconnect = url ? '<link rel="preconnect" href="' + url + '" crossorigin>\n  ' : '';
       html = html.replace('<script defer src="/members/config.js"></script>', () =>
         preconnect + '<script>' + configScript + '</script>');
+      const profileData = await readFile(join(members, 'public-profile-data.js'), 'utf8');
+      html = html.replace('<script defer src="/members/public-profile-data.js"></script>', () =>
+        '<script>\n' + profileData.trimEnd() + '\n</script>');
     }
     for (const asset of assets) {
       if (asset.endsWith('.css')) {

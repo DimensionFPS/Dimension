@@ -21,7 +21,10 @@ a{color:#d6adff}
   .has-member-cursor{cursor:var(--member-cursor),auto}
   .has-member-cursor :is(a,button:not(:disabled),summary){cursor:var(--member-cursor),pointer}
 }
-.member-public-page{isolation:isolate}
+.member-public-page{
+  isolation:isolate;
+  background:radial-gradient(ellipse at 50% 38%,#191125,#080510 68%) fixed;
+}
 .member-background{
   position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
 }
@@ -101,6 +104,14 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   align-content:center;padding-block:clamp(24px,6vh,64px);
 }
 #profile-status:empty{position:absolute;margin:0}
+.member-profile-placeholder{display:none}
+.member-page[aria-busy="true"] .member-profile-placeholder{
+  display:grid;justify-items:center;align-content:center;gap:15px;min-height:65dvh;
+}
+.member-profile-placeholder span{height:12px;border-radius:999px;background:#bda2ff24}
+.member-profile-placeholder span:nth-child(1){width:88px;height:88px;margin-bottom:4px}
+.member-profile-placeholder span:nth-child(2){width:min(176px,70%);height:20px}
+.member-profile-placeholder span:nth-child(3){width:min(104px,45%)}
 .member-profile-header{
   display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:12px;text-align:center;
 }

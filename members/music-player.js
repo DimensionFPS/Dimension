@@ -224,12 +224,14 @@
     return { attach, resume };
   }
 
-  function prepare(profile, url, settings) {
+  function prepare(profile, settings) {
     const status = document.getElementById('profile-status');
     const nav = document.querySelector('.member-profile-nav');
     const audio = createAudio();
-    audio.src = url;
     const visual = visualizer(audio);
+    let entered = false;
+    let needsPlay = false;
+    let unavailable = false;
 
     const controls = document.createElement('div');
     controls.className = 'member-music';
@@ -251,6 +253,10 @@
 
     let lastVolume = audio.volume;
     mute.addEventListener('click', () => {
+      if (needsPlay) {
+        play();
+        return;
+      }
       if (!audio.volume) {
         audio.volume = lastVolume;
         slider.value = String(lastVolume);
@@ -267,18 +273,43 @@
     });
 
     function playError() {
+      unavailable = true;
       controls.hidden = true;
-      status.textContent = 'The profile music could not play.';
-      status.hidden = false;
+      status.textContent = 'The profile music is unavailable.';
     }
 
-
-    return function startMusic() {
+    function play() {
       controls.hidden = false;
-      visual.attach(profile, settings);
       visual.resume();
-      audio.addEventListener('error', playError, { once: true });
-      audio.play().catch(playError);
+      audio.play().then(() => {
+        needsPlay = false;
+        mute.setAttribute('aria-label', 'Mute music');
+        mute.setAttribute('aria-pressed', String(audio.muted || !audio.volume));
+      }).catch(error => {
+        if (error.name !== 'NotAllowedError') {
+          playError();
+          return;
+        }
+        needsPlay = true;
+        mute.setAttribute('aria-label', 'Play music');
+        mute.setAttribute('aria-pressed', 'true');
+      });
+    }
+
+    audio.addEventListener('error', playError, { once: true });
+    return {
+      load(url) {
+        audio.src = url;
+        if (entered) play();
+      },
+      start() {
+        if (unavailable) return;
+        entered = true;
+        visual.attach(profile, settings);
+        if (audio.src) play();
+        else visual.resume();
+      },
+      unavailable: playError
     };
   }
 

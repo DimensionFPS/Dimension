@@ -2,32 +2,20 @@
   const page = document.querySelector('.member-page');
   const status = document.getElementById('profile-status');
   const container = document.getElementById('member-profile');
-  const match = location.pathname.match(/^\/u\/([a-z0-9][a-z0-9_-]{2,23})\/?$/);
-  const config = window.dimensionMembersConfig;
+  const { username, config, request, profile: profileRequest } = window.dimensionPublicProfileData;
 
   function finish(message = '') {
     status.textContent = message;
     page.removeAttribute('aria-busy');
   }
 
-  if (!match || match[1] === 'dimension') {
+  if (!username) {
     finish('Profile not found.');
     return;
   }
   if (!config) {
     finish('Member profiles are not configured for this preview.');
     return;
-  }
-
-  function request(path, { timeout = 12000, ...options } = {}) {
-    return fetch(config.url + path, {
-      ...options,
-      signal: AbortSignal.timeout(timeout),
-      headers: { apikey: config.publishableKey, ...options.headers }
-    }).then(response => {
-      if (!response.ok) throw new Error('Profile request failed');
-      return response;
-    });
   }
 
   async function showAvatar(path, header, entrance) {
@@ -65,9 +53,8 @@
   }
 
   async function showProfile() {
-    const query = new URLSearchParams({ profile_username: match[1] });
-    const response = await request('/rest/v1/rpc/dimension_public_profile?' + query, { cache: 'no-store' });
-    const profile = await response.json();
+    const profile = await profileRequest;
+    if (profile === undefined) throw new Error('Profile request failed');
     if (!profile) {
       finish('This profile hasn’t been published or the link is incorrect.');
       return;
@@ -76,6 +63,11 @@
     const profileNav = document.querySelector('.member-profile-nav');
     profileNav.querySelector('.member-profile-invite').hidden = profile.profileLayout?.showInvite === false;
     const track = profile.track ? loadTrack(profile.track).catch(() => null) : null;
+    if (profile.background) {
+      const background = window.dimensionBackground;
+      const show = background.player(document.getElementById('public-background'));
+      show(background.url(profile.background, username), background.format(profile.background));
+    }
     window.dimensionProfile.render(container, profile);
     document.title = profile.name + ' | Dimension';
     const kon = profile.openingAnimation === 'kon';
@@ -88,17 +80,9 @@
       if (profile.cursorSettings) window.dimensionCursor.player(document.body)(profile.cursorSettings);
     }
 
-    function showBackground() {
-      if (!profile.background) return;
-      const background = window.dimensionBackground;
-      const show = background.player(document.getElementById('public-background'));
-      show(background.url(profile.background, match[1]), background.format(profile.background));
-    }
-
-    // Kon can open while music is still being signed.
     if (track || kon) container.hidden = true;
     const openFragment = window.dimensionProfileNavigation.setup(container, profile.profileLayout?.showSections);
-    let startMusic;
+    const music = track && window.dimensionMusicPlayer.prepare(container, profile);
     let entered = false;
 
     function revealProfile() {
@@ -106,7 +90,6 @@
       document.body.classList.remove('member-entry-active');
       container.hidden = false;
       if (!openFragment()) container.querySelector('h1').focus({ preventScroll: true });
-      if (!kon) showBackground();
       showCursor();
     }
 
@@ -125,30 +108,30 @@
           enter.hidden = true;
           revealProfile();
         }
-        if (startMusic) startMusic();
+        music?.start();
       }, { once: true });
     }
 
-    if (kon) {
-      showEntrance();
-      showBackground();
-      finish();
-    }
-
-    const trackUrl = track && await track;
-    startMusic = trackUrl && window.dimensionMusicPlayer.prepare(container, trackUrl, profile);
-    if (kon) {
-      if (entered && startMusic) startMusic();
-    } else if (startMusic) {
+    if (kon || track) {
       showEntrance();
     } else {
-      container.hidden = false;
-      showBackground();
       showCursor();
       openFragment();
     }
     window.dimensionProfileLayout.applyPublic(profileNav, profile);
-    finish(track && !trackUrl ? 'The profile music is unavailable.' : '');
+    finish();
+
+    if (track) {
+      const url = await track;
+      if (url) music.load(url);
+      else {
+        music.unavailable();
+        if (!kon && !entered) {
+          enter.hidden = true;
+          revealProfile();
+        }
+      }
+    }
   }
 
   showProfile().catch(() => { finish('Could not load this profile. Please try again.'); });

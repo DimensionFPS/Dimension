@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Member profile | Dimension</title>
-  <link rel="stylesheet" href="/members/members.css">
   <script defer src="/members/config.js"></script>
+  <script defer src="/members/public-profile-data.js"></script>
+  <link rel="stylesheet" href="/members/members.css">
   <script defer src="/members/social-icons.js"></script>
   <script defer src="/members/discord-presence.js"></script>
   <script defer src="/members/profile-cursor.js"></script>
@@ -26,9 +27,13 @@
   </header>
   <main class="member-page" aria-busy="true">
     <p id="profile-status" role="status"></p>
+    <div class="member-profile-placeholder" aria-hidden="true"><span></span><span></span><span></span></div>
     <button id="enter-profile" class="member-entry member-entry-surface" type="button" hidden><span>click to enter...</span></button>
     <article class="member-profile" id="member-profile" hidden aria-label="Member profile"></article>
-    <noscript><p>Enable JavaScript to view this profile.</p></noscript>
+    <noscript>
+      <style>.member-profile-placeholder{display:none!important}</style>
+      <p>Enable JavaScript to view this profile.</p>
+    </noscript>
   </main>
 </body>
 </html>
