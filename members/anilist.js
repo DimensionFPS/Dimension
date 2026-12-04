@@ -103,14 +103,26 @@
 
   async function fetchList(username) {
     const entries = new Map();
+    const profile = window.dimensionPublicProfileData?.username;
+    let useSiteRoute = false;
     let more = true;
     for (let chunk = 1; more && chunk <= 6; chunk++) {
-      const response = await fetch('https://graphql.anilist.co', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ query, variables: { username, chunk } }),
-        signal: AbortSignal.timeout(8000)
-      });
+      let response;
+      if (!useSiteRoute) {
+        response = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ query, variables: { username, chunk } }),
+          signal: AbortSignal.timeout(8000)
+        }).catch(() => null);
+        useSiteRoute = Boolean(profile && (!response || response.status === 403));
+      }
+      if (useSiteRoute) {
+        response = await fetch('/api/anilist?' + new URLSearchParams({ profile, chunk }), {
+          signal: AbortSignal.timeout(13000)
+        });
+      }
+      if (!response) throw new Error('AniList could not be reached. Try again.');
       if (response.status === 429) throw new Error('AniList is busy. Try again in a moment.');
       if (response.status === 404) throw new Error('This AniList profile is unavailable or private.');
       if (!response.ok) throw new Error('AniList could not be reached. Try again.');

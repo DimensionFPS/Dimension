@@ -9,6 +9,7 @@
   const welcome = document.getElementById('member-welcome');
   const ownerDashboard = document.getElementById('owner-dashboard-link');
   const loading = document.getElementById('member-loading');
+  const retry = document.getElementById('retry-member-access');
   const access = document.querySelector('.member-access');
   const config = window.dimensionMembersConfig;
 
@@ -17,8 +18,19 @@
     access.hidden = pending;
   }
 
+  function withDeadline(operation) {
+    let timer;
+    const timeout = new Promise((resolve, reject) => {
+      timer = setTimeout(() => reject(new DOMException('The request took too long.', 'TimeoutError')), 12000);
+    });
+    return Promise.race([operation, timeout]).finally(() => clearTimeout(timer));
+  }
+
+  retry.addEventListener('click', () => location.reload());
+
   if (!config || !window.supabase) {
-    status.textContent = 'Member sign-in is not configured for this preview.';
+    status.textContent = config ? 'The sign-in service couldn’t load. Try again.' : 'Member sign-in is not configured for this preview.';
+    retry.hidden = !config;
     setLoading(false);
     return;
   }
@@ -64,13 +76,16 @@
   async function showSession(session) {
     const view = ++sessionView;
     setLoading(Boolean(session));
-    window.dimensionEditor.close();
     setupToken = null;
     ownerDashboard.hidden = true;
     welcome.hidden = Boolean(session);
     signOut.hidden = true;
+    retry.hidden = true;
     status.textContent = '';
-    if (!session) return;
+    if (!session) {
+      window.dimensionEditor?.close();
+      return;
+    }
 
     signIn.reset();
     signUp.reset();
@@ -78,12 +93,14 @@
     convert.hidden = true;
     signOut.disabled = true;
     try {
+      if (!window.dimensionEditor) throw new Error('Editor failed to load.');
+      window.dimensionEditor.close();
       const hasDiscord = session.user?.identities?.some(identity => identity.provider === 'discord');
       const needsPassword = hasDiscord && !session.user?.email?.endsWith(loginDomain);
-      const membership = client.rpc('dimension_is_invited');
-      const owner = client.rpc('dimension_is_owner').then(result => result.data === true, () => false);
+      const membership = withDeadline(client.rpc('dimension_is_invited'));
+      const owner = withDeadline(client.rpc('dimension_is_owner')).then(result => result.data === true, () => false);
       // The profile RPC checks membership itself. Keep its result private until access is confirmed here.
-      const profile = needsPassword ? null : client.rpc('dimension_my_profile').then(result => result, error => ({ error }));
+      const profile = needsPassword ? null : withDeadline(client.rpc('dimension_my_profile')).catch(error => ({ error }));
       const { data: invited, error } = await membership;
       if (error) throw error;
       if (!invited) {
@@ -100,11 +117,15 @@
         return;
       }
       await window.dimensionEditor.open(client, hasDiscord, profile);
+      retry.hidden = !document.getElementById('editor').hidden;
       void owner.then(isOwner => {
         if (view === sessionView) ownerDashboard.hidden = !isOwner;
       });
-    } catch {
-      status.textContent = 'We could not check your membership. Try signing in again.';
+    } catch (error) {
+      status.textContent = error.name === 'TimeoutError'
+        ? 'Checking your membership took too long. Try loading the editor again.'
+        : 'We could not open the editor. Try loading it again.';
+      retry.hidden = false;
     } finally {
       setLoading(false);
       signOut.hidden = false;
@@ -157,7 +178,7 @@
           return;
         }
       }
-      const result = await client.auth.signInWithPassword({ email: username + loginDomain, password });
+      const result = await withDeadline(client.auth.signInWithPassword({ email: username + loginDomain, password }));
       if (result.error) {
         if (action) {
           form.reset();
@@ -215,11 +236,12 @@
       const code = params.get('code');
       if (params.has('code') || params.has('error')) history.replaceState(null, '', location.pathname);
       if (params.has('error')) throw new Error('Account verification did not finish');
-      const { data, error } = code ? await client.auth.exchangeCodeForSession(code) : await client.auth.getSession();
+      const { data, error } = await withDeadline(code ? client.auth.exchangeCodeForSession(code) : client.auth.getSession());
       if (error) throw error;
       await showSession(data.session);
     } catch {
       status.textContent = 'Sign-in did not finish. Try again from this browser.';
+      retry.hidden = false;
       setLoading(false);
     } finally {
       controls.forEach(button => { button.disabled = false; });

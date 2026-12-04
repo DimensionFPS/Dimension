@@ -12,7 +12,8 @@
   const displayName = document.getElementById('display-name');
   const nameEffect = document.getElementById('name-effect');
   const nameParticles = document.getElementById('name-particles');
-  const anilist = window.dimensionAniList.editor(form);
+  const anilist = window.dimensionAniList?.editor(form);
+  if (!anilist) form.querySelector('.member-anilist-settings').hidden = true;
   const emberColor = document.getElementById('ember-color');
   const emberSettings = document.getElementById('ember-settings');
   const backgroundEffect = document.getElementById('background-effect');
@@ -400,7 +401,7 @@
       nameEffect.value = data?.draft.nameEffect || 'none';
       if (!nameEffect.value) nameEffect.value = 'none';
       nameParticles.value = window.dimensionProfile.nameParticleStyle(data?.draft);
-      anilist.load(data?.draft);
+      anilist?.load(data?.draft);
       emberColor.value = profileView.emberColor(data?.draft.emberColor);
       emberSettings.hidden = nameParticles.value !== 'embers';
       backgroundEffect.value = effects.normalize(data?.draft.backgroundEffect);
@@ -452,7 +453,7 @@
       entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
-      ...anilist.read(),
+      ...anilist?.read(),
       emberColor: emberColor.value,
       backgroundEffect: backgroundEffect.value,
       glows: readGlows(),
@@ -576,7 +577,7 @@
       name: displayName.value.trim() || 'Your display name',
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
-      ...anilist.read(),
+      ...anilist?.read(),
       emberColor: emberColor.value,
       glows: readGlows(),
       profileBorder: readFrame(),
