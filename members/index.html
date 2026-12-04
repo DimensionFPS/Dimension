@@ -28,7 +28,8 @@
 <body>
   <header class="member-nav"><a class="brand" href="/members/">Vortex</a></header>
   <main class="member-editor-page">
-    <section class="member-access" aria-label="Member access">
+    <div id="member-loading" role="status">Opening Vortex…</div>
+    <section class="member-access" aria-label="Member access" hidden>
       <a class="brand editor-brand" href="/members/">Vortex</a>
       <div class="member-access-copy">
         <div class="member-access-intro">
@@ -422,7 +423,10 @@
         <p>Vortex prohibits sharing non-consensual intimate imagery, including AI-generated imagery.</p>
       </details>
     </footer>
-    <noscript><p>Enable JavaScript to sign in to Vortex.</p></noscript>
+    <noscript>
+      <style>#member-loading{display:none}</style>
+      <p>Enable JavaScript to sign in to Vortex.</p>
+    </noscript>
   </main>
 </body>
 </html>

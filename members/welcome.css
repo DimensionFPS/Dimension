@@ -33,6 +33,15 @@ main.member-editor-page:not(:has(#editor:not([hidden]))) {
   background: none;
 }
 
+#member-loading {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  min-height: 200px;
+  color: #c4bdcf;
+  font-size: .95rem;
+}
+
 .member-access-intro h1 {
   max-width: 14ch;
   font-size: clamp(2.85rem, 6vw, 4.75rem);

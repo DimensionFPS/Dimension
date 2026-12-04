@@ -8,10 +8,18 @@
   const authStatus = document.getElementById('auth-status');
   const welcome = document.getElementById('member-welcome');
   const ownerDashboard = document.getElementById('owner-dashboard-link');
+  const loading = document.getElementById('member-loading');
+  const access = document.querySelector('.member-access');
   const config = window.dimensionMembersConfig;
+
+  function setLoading(pending) {
+    loading.hidden = !pending;
+    access.hidden = pending;
+  }
 
   if (!config || !window.supabase) {
     status.textContent = 'Member sign-in is not configured for this preview.';
+    setLoading(false);
     return;
   }
 
@@ -22,6 +30,7 @@
   const usernamePattern = /^[a-z0-9][a-z0-9_-]{2,23}$/;
   const loginDomain = '@vortex.invalid';
   let setupToken;
+  let sessionView = 0;
 
   function toggleForm(register) {
     convert.hidden = true;
@@ -53,11 +62,13 @@
   });
 
   async function showSession(session) {
+    const view = ++sessionView;
+    setLoading(Boolean(session));
     window.dimensionEditor.close();
     setupToken = null;
     ownerDashboard.hidden = true;
     welcome.hidden = Boolean(session);
-    signOut.hidden = !session;
+    signOut.hidden = true;
     status.textContent = '';
     if (!session) return;
 
@@ -67,32 +78,38 @@
     convert.hidden = true;
     signOut.disabled = true;
     try {
-      const [{ data: invited, error }, owner] = await Promise.all([
-        client.rpc('dimension_is_invited'),
-        client.rpc('dimension_is_owner').then(result => result.data === true, () => false)
-      ]);
+      const hasDiscord = session.user?.identities?.some(identity => identity.provider === 'discord');
+      const needsPassword = hasDiscord && !session.user?.email?.endsWith(loginDomain);
+      const membership = client.rpc('dimension_is_invited');
+      const owner = client.rpc('dimension_is_owner').then(result => result.data === true, () => false);
+      // The profile RPC checks membership itself. Keep its result private until access is confirmed here.
+      const profile = needsPassword ? null : client.rpc('dimension_my_profile').then(result => result, error => ({ error }));
+      const { data: invited, error } = await membership;
       if (error) throw error;
       if (!invited) {
         status.textContent = 'This account does not have an active membership.';
         return;
       }
-      const hasDiscord = session.user?.identities?.some(identity => identity.provider === 'discord');
-      if (hasDiscord && !session.user?.email?.endsWith(loginDomain)) {
+      if (needsPassword) {
         setupToken = session.access_token;
         welcome.hidden = false;
         signIn.hidden = signUp.hidden = true;
         convert.hidden = false;
-        if (owner) convert.elements.username.value = 'dimension';
+        if (await owner) convert.elements.username.value = 'dimension';
         authStatus.textContent = '';
-        convert.elements.username.focus();
         return;
       }
-      await window.dimensionEditor.open(client, hasDiscord);
-      ownerDashboard.hidden = !owner;
+      await window.dimensionEditor.open(client, hasDiscord, profile);
+      void owner.then(isOwner => {
+        if (view === sessionView) ownerDashboard.hidden = !isOwner;
+      });
     } catch {
       status.textContent = 'We could not check your membership. Try signing in again.';
     } finally {
+      setLoading(false);
+      signOut.hidden = false;
       signOut.disabled = false;
+      if (!welcome.hidden && !convert.hidden) convert.elements.username.focus();
     }
   }
 
@@ -203,6 +220,7 @@
       await showSession(data.session);
     } catch {
       status.textContent = 'Sign-in did not finish. Try again from this browser.';
+      setLoading(false);
     } finally {
       controls.forEach(button => { button.disabled = false; });
     }

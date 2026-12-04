@@ -370,11 +370,11 @@
     else publicLink.removeAttribute('href');
   }
 
-  async function open(client, hasDiscord) {
+  async function open(client, hasDiscord, profile) {
     const current = { client, profile: null, removeAvatar: false, removeTrack: false };
     state = current;
     try {
-      const { data, error } = await client.rpc('dimension_my_profile');
+      const { data, error } = await profile;
       if (error) throw error;
       if (state !== current) return;
       current.profile = data;
