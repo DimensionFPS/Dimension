@@ -401,6 +401,10 @@
                   <label for="anilist-username">AniList username</label>
                   <input id="anilist-username" name="anilistUsername" maxlength="40" pattern="[A-Za-z0-9_\-]{2,40}" autocapitalize="none" spellcheck="false" disabled>
                 </div>
+                <div id="anilist-status-field" hidden>
+                  <label for="anilist-visible-status">Anime to show</label>
+                  <select id="anilist-visible-status"></select>
+                </div>
                 <div id="anilist-note-field" hidden>
                   <label for="anilist-note">AniList note (optional)</label>
                   <textarea id="anilist-note" maxlength="500" rows="3" aria-describedby="anilist-note-help"></textarea>
@@ -417,6 +421,12 @@
                   <label for="anilist-blur">AniList background blur
                     <output for="anilist-blur" aria-hidden="true">0 px</output>
                     <input id="anilist-blur" type="range" min="0" max="24" value="0">
+                  </label>
+                  <label for="anilist-title-background">Anime card color
+                    <input id="anilist-title-background" type="color" value="#221a30">
+                  </label>
+                  <label for="anilist-title-color">Anime title text color
+                    <input id="anilist-title-color" type="color" value="#d6adff">
                   </label>
                 </div>
               </div>

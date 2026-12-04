@@ -320,7 +320,8 @@
       return;
     }
     if (event.target.closest('.member-anilist-appearance')) {
-      window.dimensionAniList.applyAppearance(preview.querySelector('.member-anilist'), settings.read().anilistAppearance);
+      const { anilistAppearance, anilistTitleColors } = settings.read();
+      window.dimensionAniList.applyAppearance(preview.querySelector('.member-anilist'), anilistAppearance, anilistTitleColors);
       return;
     }
     if (event.target.name === 'anilistUsername') {

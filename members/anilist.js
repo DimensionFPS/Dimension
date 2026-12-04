@@ -5,6 +5,8 @@
     ['ALL', 'All'], ['CURRENT', 'Watching'], ['COMPLETED', 'Completed'],
     ['PLANNING', 'Planning'], ['PAUSED', 'Paused'], ['DROPPED', 'Dropped']
   ];
+  const statusLabels = new Map(statuses);
+  const colorPattern = /^#[0-9a-f]{6}$/i;
   const group = status => status === 'REPEATING' ? 'CURRENT' : status;
   const title = entry => entry.media.title?.english || entry.media.title?.romaji || entry.media.title?.native || 'Untitled';
   let latest;
@@ -25,26 +27,45 @@
     return { enabled: value?.enabled === true, username };
   }
 
+  function visibleStatus(value) {
+    return statusLabels.has(value) ? value : 'ALL';
+  }
+
+  function titleColors(value) {
+    return {
+      background: typeof value?.background === 'string' && colorPattern.test(value.background) ? value.background.toLowerCase() : '#221a30',
+      text: typeof value?.text === 'string' && colorPattern.test(value.text) ? value.text.toLowerCase() : '#d6adff'
+    };
+  }
+
   function appearance(value) {
     return {
-      color: typeof value?.color === 'string' && /^#[0-9a-f]{6}$/i.test(value.color) ? value.color : '#140e21',
+      color: typeof value?.color === 'string' && colorPattern.test(value.color) ? value.color : '#140e21',
       opacity: Number.isInteger(value?.opacity) && value.opacity >= 0 && value.opacity <= 100 ? value.opacity : 91,
       blur: Number.isInteger(value?.blur) && value.blur >= 0 && value.blur <= 24 ? value.blur : 0
     };
   }
 
-  function applyAppearance(section, value) {
-    if (!section) return;
-    const { color, opacity, blur } = appearance(value);
+  function isLight(color) {
     const [red, green, blue] = color.slice(1).match(/../g).map(hex => {
       const srgb = parseInt(hex, 16) / 255;
       return srgb <= .04045 ? srgb / 12.92 : ((srgb + .055) / 1.055) ** 2.4;
     });
-    const light = opacity >= 65 && red * .2126 + green * .7152 + blue * .0722 >= .3;
+    return red * .2126 + green * .7152 + blue * .0722 >= .3;
+  }
+
+  function applyAppearance(section, value, cardColors) {
+    if (!section) return;
+    const { color, opacity, blur } = appearance(value);
+    const { background, text } = titleColors(cardColors);
+    const light = opacity >= 65 && isLight(color);
     section.style.setProperty('--anilist-panel-color', color);
     section.style.setProperty('--anilist-panel-opacity', opacity + '%');
     section.style.setProperty('--anilist-panel-filter', blur ? 'blur(' + blur + 'px)' : 'none');
     section.style.setProperty('--anilist-panel-ink', light ? '#160f20' : '#f6f0ff');
+    section.style.setProperty('--anilist-card-background', background);
+    section.style.setProperty('--anilist-title-color', text);
+    section.style.setProperty('--anilist-card-ink', isLight(background) ? '#160f20' : '#d4c7e6');
   }
 
   function applyNote(section, value) {
@@ -57,12 +78,17 @@
   function editor(form) {
     const enabled = form.querySelector('#show-anilist');
     const username = form.querySelector('#anilist-username');
+    const statusField = form.querySelector('#anilist-status-field');
+    const status = form.querySelector('#anilist-visible-status');
     const noteField = form.querySelector('#anilist-note-field');
     const note = form.querySelector('#anilist-note');
     const panel = form.querySelector('.member-anilist-appearance');
     const color = form.querySelector('#anilist-color');
     const opacity = form.querySelector('#anilist-opacity');
     const blur = form.querySelector('#anilist-blur');
+    const cardBackground = form.querySelector('#anilist-title-background');
+    const titleText = form.querySelector('#anilist-title-color');
+    status.replaceChildren(...statuses.map(([key, label]) => new Option(key === 'ALL' ? 'All anime' : label, key)));
     function updateReadout(input, unit) {
       const value = input.value + unit;
       input.labels[0].querySelector('output').value = value;
@@ -71,6 +97,7 @@
     function update() {
       username.required = enabled.checked;
       username.disabled = !enabled.checked;
+      statusField.hidden = !enabled.checked;
       noteField.hidden = !enabled.checked;
       panel.hidden = !enabled.checked;
     }
@@ -81,7 +108,11 @@
       load(profile) {
         const saved = settings(profile?.anilist);
         const style = appearance(profile?.anilistAppearance);
+        const colors = titleColors(profile?.anilistTitleColors);
         enabled.checked = saved.enabled;
+        status.value = visibleStatus(profile?.anilistStatus);
+        cardBackground.value = colors.background;
+        titleText.value = colors.text;
         username.value = saved.username;
         note.value = profile?.anilistNote || '';
         color.value = style.color;
@@ -95,6 +126,8 @@
         return {
           anilist: { enabled: enabled.checked, username: username.value.trim() },
           anilistNote: note.value.trim(),
+          anilistStatus: status.value,
+          anilistTitleColors: { background: cardBackground.value, text: titleText.value },
           anilistAppearance: { color: color.value, opacity: opacity.valueAsNumber, blur: blur.valueAsNumber }
         };
       }
@@ -195,12 +228,13 @@
     return item;
   }
 
-  function render(username) {
+  function render(username, status) {
     const section = document.createElement('section');
     section.id = 'anilist';
     section.className = 'member-anilist';
     section.dataset.sectionKind = 'anilist';
     section.dataset.anilistUsername = username;
+    section.dataset.anilistStatus = status;
     section.innerHTML = `
       <h2>AniList</h2>
       <div class="member-anilist-panel">
@@ -225,6 +259,8 @@
     summary.prepend(externalLink('https://anilist.co/user/' + encodeURIComponent(username) + '/animelist', 'View @' + username + ' on AniList'));
     const controls = section.querySelector('.member-anilist-controls');
     const [filter, search, sort] = controls.querySelectorAll('input, select');
+    const restricted = status !== 'ALL';
+    filter.closest('label').hidden = restricted;
     const note = section.querySelector('.member-anilist-status');
     const grid = section.querySelector('.member-anilist-grid');
     const more = section.querySelector('.member-anilist-more');
@@ -256,7 +292,8 @@
       available.sort(compare[sort.value]);
       grid.replaceChildren();
       appendNext();
-      note.textContent = available.length ? '' : entries.length ? 'No titles match these filters.' : 'No public anime entries yet.';
+      const emptyMessage = restricted ? 'No public anime entries in this status yet.' : 'No public anime entries yet.';
+      note.textContent = available.length ? '' : entries.length ? 'No titles match these filters.' : emptyMessage;
     }
 
     filter.addEventListener('change', resetList);
@@ -273,7 +310,7 @@
       note.textContent = 'Loading anime list…';
       try {
         const result = await load(username);
-        entries = result.entries;
+        entries = restricted ? result.entries.filter(entry => group(entry.status) === status) : result.entries;
         const counts = { ALL: entries.length };
         let episodes = 0;
         let totalScore = 0;
@@ -287,9 +324,10 @@
           }
         }
         summary.querySelector('span').textContent = [
+          restricted ? statusLabels.get(status) : null,
           entries.length + (result.more ? '+' : '') + ' anime',
-          (counts.COMPLETED || 0) + ' completed',
-          (counts.CURRENT || 0) + ' watching',
+          restricted ? null : (counts.COMPLETED || 0) + ' completed',
+          restricted ? null : (counts.CURRENT || 0) + ' watching',
           episodes.toLocaleString() + ' episodes',
           scored ? (totalScore / scored).toFixed(1) + ' mean score' : null
         ].filter(Boolean).join(' · ');
@@ -317,5 +355,5 @@
     return section;
   }
 
-  window.dimensionAniList = { settings, editor, render, applyAppearance, applyNote };
+  window.dimensionAniList = { settings, editor, render, visibleStatus, applyAppearance, applyNote };
 })();

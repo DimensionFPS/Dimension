@@ -801,7 +801,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   padding: 8px;
   border: 1px solid #e6d6ff26;
   border-radius: 10px;
-  background: #221a30;
+  background: var(--anilist-card-background, #221a30);
 }
 
 .member-anilist-cover {
@@ -825,7 +825,8 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   overflow-wrap: anywhere;
 }
 
-.member-anilist-grid p {color:#d4c7e6}
+.member-anilist-grid h3 a {color:var(--anilist-title-color,#d6adff)}
+.member-anilist-grid p {color:var(--anilist-card-ink,#d4c7e6)}
 .member-anilist-note {white-space:pre-wrap}
 
 .member-anilist-settings {
