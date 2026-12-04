@@ -218,11 +218,22 @@
     const more = section.querySelector('.member-anilist-more');
     const retry = section.querySelector('.member-anilist-retry');
     let entries = [];
-    let limit = pageSize;
+    let available = [];
+    const pagination = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting && !more.hidden && document.activeElement !== more) appendNext();
+    }, { rootMargin: '0px 0px 220px' }) : null;
 
-    function paint() {
+    function appendNext() {
+      const start = grid.childElementCount;
+      grid.append(...available.slice(start, start + pageSize).map(card));
+      more.hidden = available.length <= grid.childElementCount;
+      pagination?.unobserve(more);
+      if (!more.hidden) pagination?.observe(more);
+    }
+
+    function resetList() {
       const keyword = search.value.trim().toLowerCase();
-      const available = entries.filter(entry => (filter.value === 'ALL' || group(entry.status) === filter.value)
+      available = entries.filter(entry => (filter.value === 'ALL' || group(entry.status) === filter.value)
         && Object.values(entry.media.title || {}).some(value => typeof value === 'string' && value.toLowerCase().includes(keyword)));
       const compare = {
         updated: (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0),
@@ -231,22 +242,17 @@
         progress: (a, b) => (b.progress || 0) - (a.progress || 0)
       };
       available.sort(compare[sort.value]);
-      grid.replaceChildren(...available.slice(0, limit).map(card));
-      more.hidden = available.length <= limit;
+      grid.replaceChildren();
+      appendNext();
       note.textContent = available.length ? '' : entries.length ? 'No titles match these filters.' : 'No public anime entries yet.';
     }
 
-    function resetList() {
-      limit = pageSize;
-      paint();
-    }
     filter.addEventListener('change', resetList);
     search.addEventListener('input', resetList);
     sort.addEventListener('change', resetList);
     more.addEventListener('click', () => {
-      const firstAdded = limit;
-      limit += pageSize;
-      paint();
+      const firstAdded = grid.childElementCount;
+      appendNext();
       grid.children[firstAdded]?.querySelector('a').focus();
     });
 
@@ -278,7 +284,7 @@
         filter.replaceChildren(...statuses.filter(([key]) => key === 'ALL' || counts[key])
           .map(([key, label]) => new Option(label + ' (' + counts[key] + ')', key)));
         controls.hidden = !entries.length;
-        paint();
+        resetList();
       } catch (error) {
         note.textContent = error instanceof Error && !['TimeoutError', 'TypeError'].includes(error.name)
           ? error.message : 'AniList could not be reached. Try again.';
