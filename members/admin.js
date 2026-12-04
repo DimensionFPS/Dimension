@@ -187,7 +187,7 @@
       selected = { params, version: data.version, data };
       clearTimeout(anilistPreview);
       editForm.elements.displayName.value = data.name || '';
-      sections.load(view.profileSections(data), data.customLinks);
+      sections.load(view.profileSections(data), data.customLinks, client);
       settings.load(data);
       for (const animation of entry.getAnimations()) animation.cancel();
       view.prepareEntrySurface(entry, 'none');
@@ -219,7 +219,7 @@
       ...selected.data, ...sections.read(), ...controls,
       name: editForm.elements.displayName.value.trim() || 'Display name',
       bio: ''
-    }, media.avatar());
+    }, media.avatar(), sections.loadPhoto);
     configureCursor(controls.cursorSettings);
     media.updateVisualizer(controls);
     if (entryPreset !== controls.openingAnimation) {
@@ -355,14 +355,20 @@
     editForm.inert = true;
     editStatus.textContent = '';
     const uploaded = {};
+    const uploadedSectionPhotos = [];
     try {
       await settings.ready();
       Object.assign(details, settings.changes());
       await media.uploadChanges(details, uploaded, message => { editStatus.textContent = message; });
+      await sections.uploadPhotos(client, current.data.memberId, details.sections, uploadedSectionPhotos);
       editStatus.textContent = 'Saving…';
       current.version = await rpc('dimension_owner_save_profile', {
         ...current.params, expected_version: current.version, details
       });
+      const savedPaths = new Set(sections.photoPaths(details.sections));
+      sections.discardPhotos(client, sections.photoPaths(current.data.sections).filter(path => !savedPaths.has(path)));
+      uploadedSectionPhotos.length = 0;
+      sections.commitPhotos(details.sections);
       Object.assign(current.data, details);
       settings.markSaved();
       media.commit(details);
@@ -370,6 +376,7 @@
       editStatus.textContent = current.params.published_copy ? 'Published profile saved.' : 'Draft saved.';
       if (!current.params.published_copy) void profiles.load();
     } catch (error) {
+      sections.discardPhotos(client, uploadedSectionPhotos);
       media.discard(uploaded, current.params);
       dirty = true;
       editStatus.textContent = error instanceof Error || ['22023', '40001'].includes(error.code)

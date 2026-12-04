@@ -384,6 +384,12 @@
             <legend>Sections</legend>
             <div class="editor-panel">
               <button id="add-profile-section" type="button">Add section</button>
+              <details id="arrange-profile-sections" hidden>
+                <summary>Arrange sections</summary>
+                <p id="arrange-sections-help">Drag to change the order, or focus a section and use the Up and Down arrow keys.</p>
+                <div class="section-arrange-list" aria-describedby="arrange-sections-help"></div>
+                <span class="section-arrange-status" role="status"></span>
+              </details>
               <div id="profile-sections"></div>
             </div>
           </fieldset>

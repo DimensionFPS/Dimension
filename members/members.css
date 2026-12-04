@@ -877,3 +877,85 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   margin-inline-start: 4px;
   font-variant-numeric: tabular-nums;
 }
+
+.member-section-photo-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.3;
+  overflow: hidden;
+}
+
+.member-section-photo-placement {
+  position: absolute;
+  left: var(--photo-x, 50%);
+  top: var(--photo-y, 50%);
+  transform: translate(calc(-1 * var(--photo-x, 50%)), calc(-1 * var(--photo-y, 50%)));
+  width: 55%;
+  height: 65%;
+  object-fit: contain;
+  object-position: var(--photo-x, 50%) var(--photo-y, 50%);
+}
+
+.profile-section-photo-fields {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.profile-section-photo-fields p {
+  margin: 0;
+  font-size: .85rem;
+}
+
+.section-photo-map {
+  border: 1px dashed #705d87;
+  border-radius: 12px;
+  background: #110d19;
+}
+
+.section-photo-map .member-section-photo-placement {
+  padding: 0;
+  border: 1px solid #aa90cf;
+  border-radius: 7px;
+  background: #21172e;
+  touch-action: none;
+  cursor: grab;
+}
+
+.section-photo-map .member-section-photo-placement:active,
+.section-arrange-list button:active {cursor: grabbing}
+
+.section-photo-map img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: var(--photo-x, 50%) var(--photo-y, 50%);
+  pointer-events: none;
+}
+
+.section-arrange-list {
+  display: grid;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.section-arrange-list button {
+  width: 100%;
+  text-align: left;
+  touch-action: none;
+  cursor: grab;
+}
+
+.section-arrange-list button[data-dragging] {
+  outline: 2px solid #c7a7f7;
+  outline-offset: -2px;
+}
+
+.section-arrange-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -74,7 +74,16 @@
       const showEffects = effects.player(document.getElementById('public-effects'));
       showEffects(profile.backgroundEffect);
     }
-    window.dimensionProfile.render(container, profile);
+    const photoUrls = new Map();
+    function loadSectionPhoto(path) {
+      if (!photoUrls.has(path)) {
+        const resource = path.split('/').map(encodeURIComponent).join('/');
+        photoUrls.set(path, request('/storage/v1/object/dimension-section-photos/' + resource)
+          .then(response => response.blob()).then(blob => URL.createObjectURL(blob)));
+      }
+      return photoUrls.get(path);
+    }
+    window.dimensionProfile.render(container, profile, undefined, loadSectionPhoto);
     document.title = profile.name + ' | Dimension';
     const kon = profile.openingAnimation === 'kon';
     const enter = document.getElementById('enter-profile');

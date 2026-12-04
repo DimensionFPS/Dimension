@@ -2,6 +2,15 @@
   const list = document.getElementById('profile-sections');
   const add = document.getElementById('add-profile-section');
   const maxSections = 9;
+  const arrange = document.getElementById('arrange-profile-sections');
+  const arrangeList = arrange.querySelector('.section-arrange-list');
+  const arrangeStatus = arrange.querySelector('[role="status"]');
+  const arrangeButtons = new Map();
+  const photos = new Map();
+  const photoBucket = 'dimension-section-photos';
+  const photoFormats = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
+  let photoClient;
+  let photoUrls = new Map();
   const customLinks = document.getElementById('custom-links');
   const linkGroups = document.getElementById('section-link-groups');
   const addLink = document.getElementById('add-custom-link');
@@ -41,7 +50,203 @@
       row.querySelector('[data-move="up"]').disabled = index === 0;
       row.querySelector('[data-move="down"]').disabled = index === rows.length - 1;
     });
+    const buttons = rows.map(row => arrangeButtons.get(row));
+    buttons.forEach((control, index) => {
+      if (arrangeList.children[index] !== control) arrangeList.insertBefore(control, arrangeList.children[index] || null);
+    });
+    for (const control of Array.from(arrangeList.children)) {
+      if (!buttons.includes(control)) control.remove();
+    }
+    arrange.hidden = rows.length < 2;
     add.disabled = rows.length >= maxSections;
+  }
+
+  function arrangeButton(row) {
+    const control = document.createElement('button');
+    control.type = 'button';
+    let destination;
+    let drag;
+
+    function move(before, after) {
+      if (before) before.before(row);
+      else if (after) after.after(row);
+      else return;
+      updateOrder();
+      control.focus();
+      arrangeStatus.textContent = control.textContent + ' moved to position ' + (Array.from(list.children).indexOf(row) + 1) + '.';
+      notify();
+    }
+
+    control.addEventListener('keydown', event => {
+      if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      event.preventDefault();
+      if (event.key === 'ArrowUp') move(row.previousElementSibling);
+      else move(null, row.nextElementSibling);
+    });
+    control.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      drag = event.pointerId;
+      control.setPointerCapture(drag);
+    });
+    control.addEventListener('pointermove', event => {
+      if (drag !== event.pointerId) return;
+      const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('button');
+      if (destination) delete destination.dataset.dragging;
+      destination = hit !== control && hit?.parentElement === arrangeList ? hit : null;
+      if (destination) destination.dataset.dragging = '';
+    });
+    control.addEventListener('pointerup', event => {
+      if (drag !== event.pointerId || !destination) return;
+      const target = Array.from(list.children).find(item => arrangeButtons.get(item) === destination);
+      const box = destination.getBoundingClientRect();
+      if (event.clientY < box.top + box.height / 2) move(target);
+      else move(null, target);
+    });
+    control.addEventListener('lostpointercapture', () => {
+      drag = null;
+      if (destination) delete destination.dataset.dragging;
+      destination = null;
+    });
+    arrangeButtons.set(row, control);
+    return control;
+  }
+
+  function loadPhoto(path) {
+    if (path.startsWith('blob:')) return Promise.resolve(path);
+    if (!photoClient) return Promise.resolve(null);
+    if (!photoUrls.has(path)) {
+      const cache = photoUrls;
+      cache.set(path, photoClient.storage.from(photoBucket).download(path).then(({ data, error }) => (
+        data && !error && cache === photoUrls ? URL.createObjectURL(data) : null
+      )).catch(() => null));
+    }
+    return photoUrls.get(path);
+  }
+
+  function photoFields(row, saved) {
+    const settings = document.createElement('details');
+    settings.className = 'profile-section-appearance';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Photo and placement';
+    const fields = document.createElement('div');
+    fields.className = 'profile-section-photo-fields';
+    const photo = { path: saved?.path || '', x: saved?.x ?? 50, y: saved?.y ?? 50 };
+    photos.set(row, photo);
+    const fileField = document.createElement('label');
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.accept = Object.keys(photoFormats).join(',');
+    fileField.append('Upload section photo', file);
+    const feedback = document.createElement('p');
+    feedback.setAttribute('role', 'status');
+    feedback.textContent = 'JPG, PNG, WebP, or GIF, up to 5 MB.';
+
+    const positioning = document.createElement('div');
+    positioning.className = 'profile-section-photo-fields';
+    const altField = field('Image description (optional)', 'section-photo-alt', saved?.alt, 160);
+    const alt = altField.querySelector('input');
+    alt.required = false;
+    photo.alt = alt;
+    const instructions = document.createElement('p');
+    instructions.textContent = 'Drag the photo, tap a position, or use the arrow keys.';
+    const map = document.createElement('div');
+    map.className = 'member-section-photo-stage section-photo-map';
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'member-section-photo-placement';
+    tile.setAttribute('aria-label', 'Place section photo');
+    const image = new Image();
+    image.alt = '';
+    image.draggable = false;
+    tile.append(image);
+    map.append(tile);
+
+    function paint() {
+      window.dimensionProfile.sectionPhotoPosition(tile, photo);
+      tile.setAttribute('aria-label', 'Place section photo, horizontal ' + photo.x + '%, vertical ' + photo.y + '%');
+    }
+
+    function updateImage() {
+      const path = photo.url || photo.path;
+      positioning.hidden = !path;
+      image.removeAttribute('src');
+      if (path) void loadPhoto(path).then(url => {
+        if (url && path === (photo.url || photo.path)) image.src = url;
+      });
+      paint();
+    }
+
+    const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
+    function move(x, y) {
+      photo.x = clamp(x);
+      photo.y = clamp(y);
+      paint();
+    }
+
+    function moveAt(event, offsetX, offsetY) {
+      const bounds = map.getBoundingClientRect();
+      const availableX = Math.max(1, map.clientWidth - tile.offsetWidth);
+      const availableY = Math.max(1, map.clientHeight - tile.offsetHeight);
+      move((event.clientX - bounds.left - map.clientLeft - offsetX) / availableX * 100,
+        (event.clientY - bounds.top - map.clientTop - offsetY) / availableY * 100);
+    }
+
+    let drag;
+    tile.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      const box = tile.getBoundingClientRect();
+      drag = { id: event.pointerId, x: event.clientX - box.left, y: event.clientY - box.top };
+      tile.setPointerCapture(drag.id);
+    });
+    tile.addEventListener('pointermove', event => {
+      if (drag?.id === event.pointerId) moveAt(event, drag.x, drag.y);
+    });
+    tile.addEventListener('lostpointercapture', () => {
+      if (!drag) return;
+      drag = null;
+      notify();
+    });
+    tile.addEventListener('keydown', event => {
+      const delta = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      move(photo.x + delta[0], photo.y + delta[1]);
+      notify();
+    });
+    map.addEventListener('click', event => {
+      if (event.target !== map) return;
+      moveAt(event, tile.offsetWidth / 2, tile.offsetHeight / 2);
+      notify();
+    });
+    file.addEventListener('change', () => {
+      const selected = file.files[0];
+      file.value = '';
+      if (!selected) return;
+      if (!Object.hasOwn(photoFormats, selected.type) || !selected.size || selected.size > 5000000) {
+        feedback.textContent = 'Choose a JPG, PNG, WebP, or GIF up to 5 MB.';
+        return;
+      }
+      if (photo.url) URL.revokeObjectURL(photo.url);
+      photo.file = selected;
+      photo.url = URL.createObjectURL(selected);
+      feedback.textContent = selected.name + ' is ready to save.';
+      updateImage();
+      notify();
+    });
+    const remove = button('Remove photo', () => {
+      if (photo.url) URL.revokeObjectURL(photo.url);
+      Object.assign(photo, { url: null, file: null, path: '', x: 50, y: 50 });
+      alt.value = '';
+      file.focus();
+      feedback.textContent = 'Photo removed.';
+      updateImage();
+      notify();
+    });
+    positioning.append(altField, instructions, map, remove);
+    fields.append(fileField, feedback, positioning);
+    settings.append(summary, fields);
+    updateImage();
+    return settings;
   }
 
   function appendLink(container, link, afterRemove) {
@@ -147,8 +352,10 @@
     const bodyField = field('Text', 'section-body', section.body, 1200, 'textarea');
     const titleInput = titleField.querySelector('input');
     const heading = document.createElement('h3');
+    const arrangeControl = arrangeButton(row);
     const updateHeading = () => {
       heading.textContent = titleInput.value.trim() || 'New section';
+      arrangeControl.textContent = '↕  ' + heading.textContent;
       const group = sectionLinks.get(row);
       if (group) group.heading.textContent = 'Links in ' + heading.textContent;
     };
@@ -174,6 +381,9 @@
     const remove = button('Remove', () => {
       const neighbor = row.nextElementSibling || row.previousElementSibling;
       row.remove();
+      if (photos.get(row)?.url) URL.revokeObjectURL(photos.get(row).url);
+      photos.delete(row);
+      arrangeButtons.delete(row);
       sectionLinks.get(row)?.element.remove();
       sectionLinks.delete(row);
       updateOrder();
@@ -212,12 +422,18 @@
       }
     }
 
-    row.append(header, fields, appearanceFields(section.appearance));
+    row.append(header, fields, appearanceFields(section.appearance), photoFields(row, section.photo));
     list.append(row);
     return titleInput;
   }
 
-  function load(sections, links) {
+  function load(sections, links, client) {
+    photoClient = client;
+    for (const photo of photos.values()) if (photo.url) URL.revokeObjectURL(photo.url);
+    for (const value of photoUrls.values()) void value.then(url => { if (url) URL.revokeObjectURL(url); });
+    photoUrls = new Map();
+    photos.clear();
+    arrangeButtons.clear();
     list.replaceChildren();
     customLinks.replaceChildren();
     linkGroups.replaceChildren();
@@ -238,13 +454,18 @@
 
   function read() {
     return {
-      sections: Array.from(list.children, row => ({
-        title: row.querySelector('[name="section-title"]').value.trim(),
-        body: row.querySelector('[name="section-body"]').value.trim(),
-        links: readLinks(sectionLinks.get(row)?.rows),
-        appearance: readAppearance(row),
-        ...(row.dataset.sectionKind && { kind: row.dataset.sectionKind })
-      })),
+      sections: Array.from(list.children, row => {
+        const { file, url, path, x, y, alt } = photos.get(row);
+        const source = file ? url : path;
+        return {
+          title: row.querySelector('[name="section-title"]').value.trim(),
+          body: row.querySelector('[name="section-body"]').value.trim(),
+          links: readLinks(sectionLinks.get(row)?.rows),
+          appearance: readAppearance(row),
+          ...(source && { photo: { path: source, x, y, alt: alt.value.trim() } }),
+          ...(row.dataset.sectionKind && { kind: row.dataset.sectionKind })
+        };
+      }),
       customLinks: readLinks(customLinks)
     };
   }
@@ -260,9 +481,9 @@
 
   function readForSave() {
     const profileLinks = read();
-    for (const { title, body, links } of profileLinks.sections) {
+    for (const { title, body, links, photo } of profileLinks.sections) {
       if (!title) throw new Error('Enter a heading for each profile section.');
-      if (!body && !links.length) throw new Error('Add text to “' + title + '” or remove that section.');
+      if (!body && !links.length && !photo) throw new Error('Add text or a photo to “' + title + '” or remove that section.');
       normalizeLinks(links, 'Links in “' + title + '” need a valid HTTPS URL.');
     }
     normalizeLinks(profileLinks.customLinks, 'Enter a valid HTTPS URL for each custom link.');
@@ -282,5 +503,39 @@
     notify();
   });
 
-  window.dimensionSectionsEditor = { load, read, readForSave };
+  async function uploadPhotos(client, profileId, sections, uploaded) {
+    const rows = Array.from(list.children);
+    const staged = rows.map(row => photos.get(row).file);
+    if (!staged.some(Boolean)) return;
+    if (!profileId) profileId = (await client.auth.getSession()).data?.session?.user?.id;
+    if (!profileId) throw new Error('Sign in again to upload section photos.');
+    const bucket = client.storage.from(photoBucket);
+    for (const [index, file] of staged.entries()) {
+      if (!file) continue;
+      const path = profileId + '/' + crypto.randomUUID() + '.' + photoFormats[file.type];
+      const { error } = await bucket.upload(path, file, { cacheControl: '60', contentType: file.type });
+      if (error) throw new Error('Could not upload a section photo. Try again.');
+      uploaded.push(path);
+      sections[index].photo.path = path;
+    }
+  }
+
+  function commitPhotos(sections) {
+    for (const [index, row] of Array.from(list.children).entries()) {
+      const photo = photos.get(row);
+      if (!photo.file) continue;
+      photo.path = sections[index].photo.path;
+      photo.file = null;
+    }
+  }
+
+  function photoPaths(sections) {
+    return (sections || []).map(section => section?.photo?.path).filter(Boolean);
+  }
+
+  function discardPhotos(client, paths) {
+    if (paths.length) void client.storage.from(photoBucket).remove([...new Set(paths)]).catch(() => {});
+  }
+
+  window.dimensionSectionsEditor = { load, read, readForSave, loadPhoto, uploadPhotos, commitPhotos, photoPaths, discardPhotos };
 })();

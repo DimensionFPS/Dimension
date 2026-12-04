@@ -425,7 +425,7 @@
       updateVisualizerControls();
       updateEntryPreview();
       sectionIconColor.value = data?.draft.sectionIconColor || sectionIconColor.defaultValue;
-      sectionsEditor.load(window.dimensionProfile.profileSections(data?.draft), data?.draft.customLinks);
+      sectionsEditor.load(window.dimensionProfile.profileSections(data?.draft), data?.draft.customLinks, client);
       updateLinks(data);
       updateTrackPicker();
       status.textContent = '';
@@ -588,7 +588,7 @@
       memberSince: state.memberSince,
       ...sectionsEditor.read(),
       sectionIconColor: sectionIconColor.value
-    }, avatarUrl);
+    }, avatarUrl, sectionsEditor.loadPhoto);
     refreshPreviewRing();
   }
 
@@ -652,6 +652,7 @@
     const tracks = current.client.storage.from('dimension-tracks');
     let uploaded = null;
     let uploadedTrack = null;
+    const uploadedSectionPhotos = [];
     try {
       if (action !== 'unpublish' && current.cursorUpload) {
         form.inert = true;
@@ -690,6 +691,15 @@
         details.background = selection.asset;
       }
 
+      if (details) await sectionsEditor.uploadPhotos(current.client, null, details.sections, uploadedSectionPhotos);
+      const previousSectionPhotos = sectionsEditor.photoPaths(current.profile?.draft?.sections);
+      if (current.profile?.published && action !== 'draft') {
+        const { data: publicProfile } = await Promise.resolve(current.client.rpc('dimension_public_profile', {
+          profile_username: current.profile.username
+        })).catch(() => ({}));
+        previousSectionPhotos.push(...sectionsEditor.photoPaths(publicProfile?.sections));
+      }
+
       const { data, error } = await current.client.rpc('dimension_save_profile', {
         profile_username: username.value.trim(),
         details,
@@ -706,10 +716,14 @@
       const abandonedTracks = new Set([current.profile?.draft.track, current.profile?.publicTrack]);
       const abandonedBackgrounds = new Set([current.profile?.draft?.background, current.profile?.publicBackground]);
       current.profile = data;
+      const savedSectionPhotos = new Set(sectionsEditor.photoPaths(data?.draft?.sections));
+      sectionsEditor.discardPhotos(current.client, previousSectionPhotos.filter(path => !savedSectionPhotos.has(path)));
+      uploadedSectionPhotos.length = 0;
       uploaded = null;
       uploadedTrack = null;
       if (state !== current) return;
       if (action !== 'unpublish') {
+        sectionsEditor.commitPhotos(details.sections);
         if (backgroundSelection || current.removeBackground) {
           clearSavedBackground();
           savedBackground = backgroundSelection;
@@ -745,6 +759,7 @@
         }
       }
     } catch (error) {
+      sectionsEditor.discardPhotos(current.client, uploadedSectionPhotos);
       if (uploaded) void bucket.remove([uploaded]).catch(() => {});
       if (uploadedTrack) void tracks.remove([uploadedTrack]).catch(() => {});
       if (state === current) status.textContent = error.message;

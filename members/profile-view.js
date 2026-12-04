@@ -293,7 +293,12 @@
     return [{ title: 'About me', body: profile.bio, kind: 'about', links: [] }, ...sections];
   }
 
-  function renderSection(section) {
+  function sectionPhotoPosition(element, { x, y }) {
+    element.style.setProperty('--photo-x', x + '%');
+    element.style.setProperty('--photo-y', y + '%');
+  }
+
+  function renderSection(section, loadSectionPhoto) {
     if (typeof section?.title !== 'string' || !section.title.trim()) return null;
     const content = document.createElement('section');
     content.className = 'member-profile-section';
@@ -310,6 +315,34 @@
     const heading = document.createElement('h2');
     heading.textContent = section.title;
     content.append(heading);
+
+    const photo = section.photo;
+    if (typeof photo?.path === 'string' && photo.path && loadSectionPhoto && [photo.x, photo.y].every(value => Number.isInteger(value) && value >= 0 && value <= 100)) {
+      const stage = document.createElement('div');
+      stage.className = 'member-section-photo-stage';
+      const image = new Image();
+      image.className = 'member-section-photo-placement';
+      image.alt = typeof photo.alt === 'string' ? photo.alt : '';
+      image.decoding = 'async';
+      sectionPhotoPosition(image, photo);
+      stage.append(image);
+      panel.append(stage);
+      function load() {
+        void Promise.resolve(loadSectionPhoto(photo.path)).then(url => {
+          if (!url) { stage.remove(); return; }
+          image.addEventListener('error', () => stage.remove(), { once: true });
+          image.src = url;
+        }).catch(() => stage.remove());
+      }
+      if (document.body.classList.contains('member-public-page') && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          load();
+        }, { rootMargin: '240px' });
+        observer.observe(stage);
+      } else load();
+    }
 
     if (typeof section.body === 'string' && section.body.trim()) {
       const body = document.createElement('p');
@@ -418,7 +451,7 @@
     }
   }
 
-  function render(container, profile, avatarUrl) {
+  function render(container, profile, avatarUrl, loadSectionPhoto) {
     applyGlows(container, profile);
     container.style.setProperty('--ember-color', emberColor(profile.emberColor));
     container.classList.toggle('member-lite-effects', liteEffects);
@@ -523,7 +556,7 @@
     if (presence) void window.dimensionDiscordPresence.refresh(presence);
 
     for (const section of profileSections(profile)) {
-      const content = renderSection(section);
+      const content = renderSection(section, loadSectionPhoto);
       if (content) container.append(content);
     }
     if (enabled && username) {
@@ -545,5 +578,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, emberColor, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
+  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionPhotoPosition, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, emberColor, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
 })();
