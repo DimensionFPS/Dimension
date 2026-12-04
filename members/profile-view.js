@@ -502,7 +502,8 @@
       links.append(item);
     }
     appendCustomLinks(links, profile.customLinks, true);
-    const { enabled, username } = window.dimensionAniList.settings(profile.anilist);
+    const anilist = window.dimensionAniList;
+    const { enabled, username } = anilist?.settings(profile.anilist) || {};
     const previousList = container.querySelector(':scope > .member-anilist');
     if (enabled && username) {
       const item = document.createElement('li');
@@ -524,9 +525,9 @@
       if (content) container.append(content);
     }
     if (enabled && username) {
-      const list = previousList?.dataset.anilistUsername === username ? previousList : window.dimensionAniList.render(username);
-      window.dimensionAniList.applyAppearance(list, profile.anilistAppearance);
-      window.dimensionAniList.applyNote(list, profile.anilistNote);
+      const list = previousList?.dataset.anilistUsername === username ? previousList : anilist.render(username);
+      anilist.applyAppearance(list, profile.anilistAppearance);
+      anilist.applyNote(list, profile.anilistNote);
       container.append(list);
     }
     container.hidden = false;

@@ -1,6 +1,7 @@
 (() => {
   const page = document.querySelector('.member-page');
   const status = document.getElementById('profile-status');
+  const retry = document.getElementById('retry-profile');
   const container = document.getElementById('member-profile');
   const { username, config, request, profile: profileRequest } = window.dimensionPublicProfileData;
 
@@ -63,13 +64,14 @@
     const profileNav = document.querySelector('.member-profile-nav');
     profileNav.querySelector('.member-profile-invite').hidden = profile.profileLayout?.showInvite === false;
     const track = profile.track ? loadTrack(profile.track).catch(() => null) : null;
-    if (profile.background) {
-      const background = window.dimensionBackground;
+    const background = window.dimensionBackground;
+    if (profile.background && background) {
       const show = background.player(document.getElementById('public-background'));
       show(background.url(profile.background, username), background.format(profile.background));
     }
-    if (window.dimensionProfileEffects.normalize(profile.backgroundEffect) !== 'none') {
-      const showEffects = window.dimensionProfileEffects.player(document.getElementById('public-effects'));
+    const effects = window.dimensionProfileEffects;
+    if (effects && effects.normalize(profile.backgroundEffect) !== 'none') {
+      const showEffects = effects.player(document.getElementById('public-effects'));
       showEffects(profile.backgroundEffect);
     }
     window.dimensionProfile.render(container, profile);
@@ -138,5 +140,9 @@
     }
   }
 
-  showProfile().catch(() => { finish('Could not load this profile. Please try again.'); });
+  retry.addEventListener('click', () => location.reload());
+  showProfile().catch(() => {
+    finish('Could not load this profile. Please try again.');
+    retry.hidden = false;
+  });
 })();

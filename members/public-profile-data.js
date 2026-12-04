@@ -9,14 +9,27 @@
       signal: AbortSignal.timeout(timeout),
       headers: { apikey: config.publishableKey, ...options.headers }
     }).then(response => {
-      if (!response.ok) throw new Error('Profile request failed');
+      if (!response.ok) {
+        const error = new Error('Profile request failed');
+        error.status = response.status;
+        throw error;
+      }
       return response;
     });
   }
 
-  const profile = username && config
-    ? request('/rest/v1/rpc/dimension_public_profile?' + new URLSearchParams({ profile_username: username }), { cache: 'no-store' })
-      .then(response => response.json()).catch(() => undefined)
-    : null;
+  async function readProfile() {
+    const path = '/rest/v1/rpc/dimension_public_profile?' + new URLSearchParams({ profile_username: username });
+    for (const timeout of [5000, 7000]) {
+      try {
+        const response = await request(path, { cache: 'no-store', timeout });
+        return await response.json();
+      } catch (error) {
+        if (error.status && error.status < 500) return;
+      }
+    }
+  }
+
+  const profile = username && config ? readProfile() : null;
   window.dimensionPublicProfileData = { username, config, request, profile };
 })();
